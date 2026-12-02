@@ -1,6 +1,7 @@
 import type { CatalogConfig } from "@/types/catalog";
 import { catalogColorCSS } from "./appearance";
 import { catalogColorStylesCSS } from "./colorStyles";
+import { comparisonStyles } from "./comparisonStyles";
 
 export function documentStyles(c: CatalogConfig) {
   const short = c.paper === "A4" ? 210 : 148,
@@ -64,6 +65,7 @@ body[data-adaptive="true"] .layout-spotlight .description,body[data-adaptive="tr
 .product-module .cards{height:auto}
 .product-module.layout-rows .card-heading h2{font-size:13pt}
 ${catalogColorStylesCSS}
+${comparisonStyles}
 @page{size:${width}mm ${height}mm;margin:0}@media print{body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{margin:0;box-shadow:none}}
 `;
 }

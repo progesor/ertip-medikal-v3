@@ -463,12 +463,13 @@ export function CatalogEditor() {
       )}
       {exportFormat === "comparison-pdf" && (
         <p className={styles.exportHelp}>
-          Tek palet, 7 yerleşim ve 5 renk düzeni: 35 sayfalık A4 demo.
-          Seçiminizdeki ilk 9 gerçek ürün kullanılır; her kombinasyon bir
+          Tek palet, 7 yerleşim ve 5 renk düzeni: 35 tasarım örneği içeren A4
+          demo. Seçiminizdeki ilk 9 gerçek ürün kullanılır; her kombinasyon bir
           sayfadır. Vitrin, yan yana, satırlar, 4/6/9 ürünlü ızgara ve iki
           bölümlü sayfa karşılaştırılır. Yoğun sayfalarda açıklama gizlenir,
-          teknik özellikler azaltılır. En az 9 ürün seçin. Çalışmanızın sayfa
-          planı ve tasarım ayarları değişmez.
+          teknik özellikler azaltılır. Uzun içerikler otomatik uyarlanır;
+          gerekirse tam ürün adı ve kodları için ek liste oluşturulur. En az 9
+          ürün seçin. Çalışmanızın sayfa planı ve tasarım ayarları değişmez.
         </p>
       )}
       {error && (

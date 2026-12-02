@@ -1,3 +1,4 @@
+import { comparisonPaginationScript } from "./comparisonPagination";
 // Plain JavaScript shared by server-side preview and PDF layout.
 export const catalogPaginationScript = String.raw`
 async function paginateCatalog() {
@@ -18,6 +19,7 @@ async function paginateCatalog() {
     sheet.dataset.plan = plan.dataset.plan || "";
     sheet.dataset.title = plan.dataset.title || "";
     sheet.dataset.kind = plan.dataset.kind;
+    if(Number(plan.dataset.fit)>0) sheet.dataset.fit=plan.dataset.fit;
     sheet.style.setProperty("--accent",plan.dataset.accent);
     sheet.dataset.colorStyle = plan.dataset.colorStyle || "classic";
     for (const declaration of (plan.dataset.colors || "").split(";")) {
@@ -39,6 +41,14 @@ async function paginateCatalog() {
     grid.style.setProperty("--cols", columns);
     grid.style.setProperty("--rows", rows);
     root.appendChild(sheet);
+    if(Number(plan.dataset.fit)>=2) {
+      const note=document.createElement("p");note.className="comparison-note";
+      const en=document.documentElement.lang==="en";
+      note.textContent=Number(plan.dataset.fit)>=5
+        ? (en?"Demo: abbreviated names/codes, if any, appear in full in the appendix.":"Demo: kısaltılan ürün adı/kodu varsa tam hali ek ürün listesindedir.")
+        : (en?"Demo: descriptions and specifications are condensed to fit this layout.":"Demo: açıklama ve teknik bilgiler bu yerleşime göre özetlenmiştir.");
+      sheet.appendChild(note);
+    }
     if ((document.body.dataset.bands === "true" || plan.dataset.forceBand === "true") && plan.dataset.title) {
       const band = document.createElement("div"); band.className = "section-band";
       const title = document.createElement("h2"); title.textContent = plan.dataset.title;
@@ -125,7 +135,7 @@ async function paginateCatalog() {
       placed++;
     }
   }
-  async function modularPage(plan) {
+  async function modularPage(plan, single = false) {
     const modules = Array.from(plan.content.children);
     const entries = modules.flatMap(module => Array.from(module.querySelectorAll(".card")).map(card => ({module,card})));
     const capacity = Number(plan.dataset.density);
@@ -197,6 +207,7 @@ async function paginateCatalog() {
       }
       return true;
     }
+    if(single) return attempt(entries);
     let offset=0;
     while(offset<entries.length) {
       let placed=false;
@@ -210,7 +221,10 @@ async function paginateCatalog() {
     }
   }
 
-  for (const plan of document.querySelectorAll("template.planned")) {
+  ${comparisonPaginationScript}
+  const plans = document.querySelectorAll("template.planned");
+  if(document.body.dataset.comparison === "true") await comparisonPages(plans);
+  else for (const plan of plans) {
     if (plan.dataset.kind === "divider") {
       const sheet = plan.content.firstElementChild.cloneNode(true);
       identify(sheet, plan); root.appendChild(sheet); continue;

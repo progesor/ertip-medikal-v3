@@ -5,7 +5,7 @@ import type { CatalogSnapshot, CatalogSVGPage } from "@/types/catalog";
 import { renderCatalog } from "./render";
 import { catalogConfigSchema } from "./schema";
 import { catalogImageTargets } from "./imageSizing";
-import { comparisonSnapshot, catalogComparisonPageCount } from "./comparison";
+import { comparisonSnapshot, comparisonPages } from "./comparison";
 
 // Resolve filesystem assets at runtime; bundlers otherwise turn require.resolve into module IDs.
 const resolveAsset = process
@@ -157,15 +157,25 @@ async function prepareDocument(
         "Sayfaya sığmayan içerik var. Daha az ürünlü düzen seçin. " +
           result.overflow.slice(0, 200),
       );
-    if (
-      snapshot.exportFormat === "comparison-pdf" &&
-      (result.pages !== catalogComparisonPageCount ||
-        new Set(result.sheets.map((sheet) => sheet.id)).size !==
-          catalogComparisonPageCount)
-    )
-      throw Error(
-        "Karşılaştırma örnekleri tek sayfaya sığmadı. Ürün seçiminizde daha kısa başlık ve teknik özelliklere sahip en az 9 ürün kullanın.",
+    if (snapshot.exportFormat === "comparison-pdf") {
+      const expected = comparisonPages(snapshot);
+      const samples = result.sheets.filter(
+        (sheet) => sheet.kind === "products",
       );
+      if (
+        samples.length !== expected.length ||
+        expected.some((plan) => {
+          const sheet = samples.find((sample) => sample.id === plan.id);
+          return (
+            !sheet ||
+            JSON.stringify(sheet.productIds) !== JSON.stringify(plan.productIds)
+          );
+        })
+      )
+        throw Error(
+          "Karşılaştırma sayfaları doğrulanamadı. Dosyayı yeniden oluşturun.",
+        );
+    }
     const data =
       mode !== "preview"
         ? await page.pdf({

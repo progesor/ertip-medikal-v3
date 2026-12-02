@@ -22,8 +22,15 @@ ile açılır. Kapak havası, ürün yoğunluğu ve sayfa planı ayrı ayarlard�
 - Demoda 6/9 ürünlü ve bölümlü sayfalarda kısa açıklama gizlenir; teknik
   özellik sayısı yoğun sayfalarda iki, diğerlerinde dört ile sınırlanır.
   Varyasyonlar, paketleme, bağlantılar ve ölçü ekleri kapatılır. Bu değişiklikler
-  yalnızca demo dosyasına uygulanır. Uzun içerik bir örneği birden fazla sayfaya
-  taşırırsa eksik bir örnek sunmak yerine anlaşılır bir hata verilir.
+  yalnızca demo dosyasına uygulanır. Uzun içeriklerde motor sırasıyla boşlukları
+  sıkılaştırır, açıklama/tablo metinlerini özetler, teknik satırları azaltır ve
+  okunabilir alt sınırlar içinde başlık yazısını ayarlar. Aynı yerleşimin beş
+  rengi aynı uyarlama düzeyini ve aynı metin sınırlarını kullanır.
+  Aşırı uzun ad/kodların da sığmadığı son durumda örnek sayfasında üç noktayla
+  kısaltma yapılır; tam ad ve kodlar otomatik ek ürün listesinde korunur.
+  Böylece 35 tasarım örneği korunur; gerektiğinde ek liste sayfaları eklenir.
+  Özetlenen örnek sayfalarında açıklayıcı not bulunur. Ürün seçimini değiştirmek
+  gerekmez; kaynak ürünlerin hiçbir alanı güncellenmez.
 - Demo dosyası mevcut iş kuyruğunda hazırlanır; dosya arşivinden indirilir
   ve mevcut yönetici silme yetkisiyle silinebilir.
 
