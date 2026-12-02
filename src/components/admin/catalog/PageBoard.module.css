@@ -453,3 +453,44 @@
   gap: 12px;
   align-items: center;
 }
+
+/* Keep editing controls on the admin theme; coloured surfaces represent printed paper. */
+.sheet[data-color-style="bands"] .visual {
+  background: var(--accent-wash);
+}
+.sheet[data-color-style="bands"] .productEdit > span:last-child {
+  border-left: 4px solid var(--accent);
+  padding-left: 8px;
+}
+.sheet[data-color-style="cards"] {
+  border: 6px solid var(--accent-soft);
+}
+.sheet[data-color-style="cards"] .productEdit > span:last-child {
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 10px;
+  border-radius: 4px;
+}
+.sheet[data-color-style="cards"] .productEdit code {
+  color: inherit;
+}
+.sheet[data-color-style="editorial"] {
+  border-left: 8px solid var(--accent);
+}
+.sheet[data-color-style="editorial"] .visual {
+  background: var(--accent-soft);
+  border-bottom: 4px solid var(--secondary);
+  border-radius: 0;
+}
+.sheet[data-color-style="duotone"] .card {
+  border-top: 4px solid var(--accent);
+}
+.sheet[data-color-style="duotone"] .visual {
+  background: var(--secondary-soft);
+}
+.sheet[data-color-style="duotone"] .productEdit code {
+  background: var(--secondary);
+  color: var(--on-secondary);
+  padding: 4px 6px;
+  border-radius: 3px;
+}

@@ -52,7 +52,7 @@ export const catalogSVGScript = String.raw`(() => {
       if(s.backgroundColor!=="rgba(0, 0, 0, 0)" && s.backgroundColor!=="transparent")content+=rect(b,s.backgroundColor,parseFloat(s.borderTopLeftRadius)||0);
       if(el.classList.contains("cover")){
         const p=getComputedStyle(el,"::before");
-        if(p.content!=="none"){
+        if(p.content!=="none" && p.display!=="none"){
           const w=parseFloat(p.width),h=parseFloat(p.height),x=b.x+parseFloat(p.left),y=b.y+parseFloat(p.top);
           const origin=p.transformOrigin.split(" ").map(parseFloat);
           content+='<g opacity="'+p.opacity+'" transform="translate('+n(x+origin[0])+' '+n(y+origin[1])+') '+(p.transform==="none"?"":p.transform)+' translate('+n(-origin[0])+' '+n(-origin[1])+')">'+rect({x:0,y:0,w,h},p.backgroundColor)+'</g>';

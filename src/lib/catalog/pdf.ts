@@ -5,6 +5,7 @@ import type { CatalogSnapshot, CatalogSVGPage } from "@/types/catalog";
 import { renderCatalog } from "./render";
 import { catalogConfigSchema } from "./schema";
 import { catalogImageTargets } from "./imageSizing";
+import { comparisonSnapshot, catalogComparisonPageCount } from "./comparison";
 
 // Resolve filesystem assets at runtime; bundlers otherwise turn require.resolve into module IDs.
 const resolveAsset = process
@@ -102,6 +103,8 @@ async function prepareDocument(
     ...snapshot,
     config: catalogConfigSchema.parse(snapshot.config),
   };
+  if (snapshot.exportFormat === "comparison-pdf")
+    snapshot = comparisonSnapshot(snapshot);
   const { chromium } = await import("playwright-core");
   const executablePath =
     process.env.CATALOG_CHROMIUM_PATH ||
@@ -153,6 +156,15 @@ async function prepareDocument(
       throw Error(
         "Sayfaya sığmayan içerik var. Daha az ürünlü düzen seçin. " +
           result.overflow.slice(0, 200),
+      );
+    if (
+      snapshot.exportFormat === "comparison-pdf" &&
+      (result.pages !== catalogComparisonPageCount ||
+        new Set(result.sheets.map((sheet) => sheet.id)).size !==
+          catalogComparisonPageCount)
+    )
+      throw Error(
+        "Karşılaştırma örnekleri tek sayfaya sığmadı. Ürün seçiminizde daha kısa başlık ve teknik özelliklere sahip en az 9 ürün kullanın.",
       );
     const data =
       mode !== "preview"

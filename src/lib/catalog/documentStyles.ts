@@ -1,4 +1,6 @@
 import type { CatalogConfig } from "@/types/catalog";
+import { catalogColorCSS } from "./appearance";
+import { catalogColorStylesCSS } from "./colorStyles";
 
 export function documentStyles(c: CatalogConfig) {
   const short = c.paper === "A4" ? 210 : 148,
@@ -6,7 +8,7 @@ export function documentStyles(c: CatalogConfig) {
   const width = c.orientation === "portrait" ? short : long,
     height = c.orientation === "portrait" ? long : short;
   return `
-:root{--accent:${c.color};--ink:#172b3a;--muted:#6b7a86;--line:#dce3e8;--page-w:${width}mm;--page-h:${height}mm;--cover-bg:${c.coverDesign.background};--cover-fg:${c.coverDesign.foreground}}
+:root{${catalogColorCSS(c.color, c.secondaryColor)};--ink:#172b3a;--muted:#6b7a86;--line:#dce3e8;--page-w:${width}mm;--page-h:${height}mm;--cover-bg:${c.coverDesign.background};--cover-fg:${c.coverDesign.foreground}}
 *{box-sizing:border-box}body{margin:0;background:#e5e9ef;color:var(--ink);font-family:${c.font === "serif" ? '"Catalog Serif",Georgia,serif' : '"Catalog Sans",Arial,sans-serif'};font-size:9pt;line-height:1.4}
 h1,h2,h3,p{margin:0}img{display:block;max-width:100%;object-fit:contain}a{color:var(--accent);text-decoration:none}
 .sheet{width:var(--page-w);height:var(--page-h);padding:10mm 11mm 14mm;background:white;position:relative;overflow:hidden;break-after:page;margin:6mm auto;box-shadow:0 1mm 5mm #0001}
@@ -61,6 +63,7 @@ body[data-adaptive="true"] .layout-spotlight .description,body[data-adaptive="tr
 .module-heading p{font-size:8pt;color:var(--muted);margin-top:1.5mm;white-space:pre-line;overflow-wrap:anywhere}
 .product-module .cards{height:auto}
 .product-module.layout-rows .card-heading h2{font-size:13pt}
+${catalogColorStylesCSS}
 @page{size:${width}mm ${height}mm;margin:0}@media print{body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{margin:0;box-shadow:none}}
 `;
 }

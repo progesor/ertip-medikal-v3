@@ -19,6 +19,11 @@ async function paginateCatalog() {
     sheet.dataset.title = plan.dataset.title || "";
     sheet.dataset.kind = plan.dataset.kind;
     sheet.style.setProperty("--accent",plan.dataset.accent);
+    sheet.dataset.colorStyle = plan.dataset.colorStyle || "classic";
+    for (const declaration of (plan.dataset.colors || "").split(";")) {
+      const [key,value] = declaration.split(":");
+      if(key && value) sheet.style.setProperty(key,value);
+    }
     sheet.style.setProperty("--image-scale",plan.dataset.imageScale+"%");
     if (sheet.dataset.title && !sections.has(sheet.dataset.title)) sections.set(sheet.dataset.title, sheet);
   }
@@ -128,6 +133,7 @@ async function paginateCatalog() {
       const copyPlan = {dataset:{...plan.dataset,title:""}};
       const current = newSheet(copyPlan,batch.length,"grid");
       current.sheet.dataset.title = plan.dataset.title || "";
+      if(document.body.dataset.comparison === "true") current.sheet.querySelector(".page-head span").textContent=plan.dataset.title;
       current.sheet.classList.add("modular");
       current.grid.className = "module-stack";
       current.grid.removeAttribute("style");
@@ -240,6 +246,7 @@ async function paginateCatalog() {
     for (const [title, target] of sections) {
       if (!toc) {toc=tocTemplate.content.firstElementChild.cloneNode(true);toc.dataset.kind="toc";toc.dataset.title=document.documentElement.lang==="en"?"Contents":"İçindekiler";root.insertBefore(toc,reference);}
       const row=document.createElement("a");row.className="toc-row";row.href="#"+target.dataset.anchor;
+      for (const key of ["--accent", "--accent-ink", "--accent-soft", "--on-accent"]) row.style.setProperty(key,getComputedStyle(target).getPropertyValue(key));
       const label=document.createElement("span");label.textContent=title;
       const number=document.createElement("b");number.dataset.target=target.dataset.anchor;
       row.append(label,number);toc.querySelector(".toc-list").appendChild(row);

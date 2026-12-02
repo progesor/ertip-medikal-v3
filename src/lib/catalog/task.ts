@@ -30,6 +30,9 @@ export const catalogPDFTask: TaskConfig<{
       const editable =
         (output.snapshot as unknown as CatalogSnapshot).exportFormat ===
         "editable-svg";
+      const comparison =
+        (output.snapshot as unknown as CatalogSnapshot).exportFormat ===
+        "comparison-pdf";
       const result = await (
         editable ? generateEditableCatalog : generateCatalogPDF
       )(output.snapshot as unknown as CatalogSnapshot);
@@ -42,7 +45,11 @@ export const catalogPDFTask: TaskConfig<{
           name:
             "ertip-catalog-" +
             output.id +
-            (editable ? "-editable.zip" : ".pdf"),
+            (editable
+              ? "-editable.zip"
+              : comparison
+                ? "-comparison.pdf"
+                : ".pdf"),
           mimetype: editable ? "application/zip" : "application/pdf",
           size: result.data.length,
         },
@@ -54,7 +61,7 @@ export const catalogPDFTask: TaskConfig<{
         "Catalog export failed",
       );
       const message =
-        error instanceof Error && error.message.startsWith("Sayfaya")
+        error instanceof Error && /^(Sayfaya|Karşılaştırma)/.test(error.message)
           ? error.message
           : "Dosya oluşturulamadı. Görselleri ve aktarım sunucusunu kontrol edip tekrar deneyin.";
       await payload.update({

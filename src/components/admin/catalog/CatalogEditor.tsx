@@ -39,6 +39,7 @@ import styles from "./CatalogEditor.module.css";
 import { PageBoard } from "./PageBoard";
 import { PagePlan } from "./PagePlan";
 import { CoverDesigner } from "./CoverDesigner";
+import { CatalogAppearance } from "./CatalogAppearance";
 import { applyCatalogPreset, catalogPresets } from "@/lib/catalog/presets";
 import type { CatalogPagePreview } from "@/types/catalog";
 
@@ -114,9 +115,9 @@ export function CatalogEditor() {
   const [search, setSearch] = useState("");
   const [editedProduct, setEditedProduct] = useState<number | null>(null);
   const [busy, setBusy] = useState("");
-  const [exportFormat, setExportFormat] = useState<"pdf" | "editable-svg">(
-    "pdf",
-  );
+  const [exportFormat, setExportFormat] = useState<
+    "pdf" | "editable-svg" | "comparison-pdf"
+  >("pdf");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [zoom, setZoom] = useState(65);
@@ -275,7 +276,9 @@ export function CatalogEditor() {
           setNotice(
             exportFormat === "editable-svg"
               ? "Düzenlenebilir paket sıraya alındı. Hazır olunca dosya arşivinden indirebilirsiniz."
-              : "PDF sıraya alındı. Bu ekrandan ayrılabilirsiniz.",
+              : exportFormat === "comparison-pdf"
+                ? "Tasarım karşılaştırması sıraya alındı. Hazır olunca dosya arşivinden indirebilirsiniz."
+                : "PDF sıraya alındı. Bu ekrandan ayrılabilirsiniz.",
           );
           await loadOutputs();
         } else setNotice("Çalışma kaydedildi.");
@@ -424,11 +427,16 @@ export function CatalogEditor() {
               value={exportFormat}
               disabled={!!busy}
               onChange={(e) =>
-                setExportFormat(e.target.value as "pdf" | "editable-svg")
+                setExportFormat(
+                  e.target.value as "pdf" | "editable-svg" | "comparison-pdf",
+                )
               }
             >
               <option value="pdf">PDF · Gönderime hazır</option>
               <option value="editable-svg">Düzenlenebilir · SVG + PDF</option>
+              <option value="comparison-pdf">
+                Demo · Tasarım karşılaştırması
+              </option>
             </select>
           </label>
           <button
@@ -439,7 +447,9 @@ export function CatalogEditor() {
             <Download size={16} />{" "}
             {exportFormat === "editable-svg"
               ? "Düzenlenebilir paket oluştur"
-              : "PDF oluştur"}
+              : exportFormat === "comparison-pdf"
+                ? "Karşılaştırma PDF’i oluştur"
+                : "PDF oluştur"}
           </button>
         </div>
       </header>
@@ -449,6 +459,16 @@ export function CatalogEditor() {
           metinler, gruplu ürünler, gömülü görseller, fontlar ve referans PDF
           tek ZIP paketinde. Açmadan önce paketteki fontları kurun. Harici
           değişiklikler stüdyoya geri aktarılmaz.
+        </p>
+      )}
+      {exportFormat === "comparison-pdf" && (
+        <p className={styles.exportHelp}>
+          Tek palet, 7 yerleşim ve 5 renk düzeni: 35 sayfalık A4 demo.
+          Seçiminizdeki ilk 9 gerçek ürün kullanılır; her kombinasyon bir
+          sayfadır. Vitrin, yan yana, satırlar, 4/6/9 ürünlü ızgara ve iki
+          bölümlü sayfa karşılaştırılır. Yoğun sayfalarda açıklama gizlenir,
+          teknik özellikler azaltılır. En az 9 ürün seçin. Çalışmanızın sayfa
+          planı ve tasarım ayarları değişmez.
         </p>
       )}
       {error && (
@@ -1062,6 +1082,12 @@ export function CatalogEditor() {
                   kullanılır. Tüm bilgiler seçilirse sığmayan ürün için ek
                   vitrin sayfası oluşturulur.
                 </p>
+                <CatalogAppearance
+                  config={config}
+                  disabled={!!busy}
+                  onChange={configure}
+                />
+                <h3>Kapak havası</h3>
                 <div className={styles.themes}>
                   {(
                     [
@@ -1117,15 +1143,6 @@ export function CatalogEditor() {
                   ["6", "6 · Kompakt"],
                   ["9", "9 · Yoğun"],
                 ])}
-                <label>
-                  Vurgu rengi
-                  <input
-                    type="color"
-                    value={config.color}
-                    disabled={!!busy}
-                    onChange={(e) => configure({ color: e.target.value })}
-                  />
-                </label>
                 {labelSelect("Yazı tipi", "font", [
                   ["sans", "Inter · Modern"],
                   ["serif", "Source Serif · Klasik"],

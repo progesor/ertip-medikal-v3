@@ -2,6 +2,13 @@ import { z } from "zod";
 
 const id = z.number().int().positive();
 const density = z.enum(["1", "2", "4", "6", "9"]);
+export const catalogColorStyleSchema = z.enum([
+  "classic",
+  "bands",
+  "cards",
+  "editorial",
+  "duotone",
+]);
 export const catalogSectionSchema = z.object({
   id: z.string().min(1).max(80),
   title: z.string().max(150).default(""),
@@ -38,6 +45,7 @@ export const catalogPageSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional(),
+  colorStyle: catalogColorStyleSchema.optional(),
   imageScale: z.number().int().min(60).max(100).optional(),
   description: z.enum(["short", "none"]).optional(),
   specLimit: z.number().int().min(1).max(30).optional(),
@@ -50,6 +58,12 @@ export const catalogConfigSchema = z.object({
   productIds: z.array(id).max(2000).default([]),
   includeChildren: z.boolean().default(true),
   theme: z.enum(["corporate", "premium", "compact"]).default("corporate"),
+  colorStyle: catalogColorStyleSchema.default("classic"),
+  colorMode: z.enum(["single", "category"]).default("single"),
+  secondaryColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default("#16a6b6"),
   color: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)

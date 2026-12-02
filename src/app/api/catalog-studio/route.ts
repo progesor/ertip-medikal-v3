@@ -168,6 +168,7 @@ export async function POST(request: Request) {
       if (
         body.format !== undefined &&
         body.format !== "pdf" &&
+        body.format !== "comparison-pdf" &&
         body.format !== "editable-svg"
       )
         return reply("Geçersiz aktarım biçimi.", 400);
@@ -188,7 +189,13 @@ export async function POST(request: Request) {
       );
       if (!snapshot.products.length)
         return reply("Yayımlanmış en az bir ürün seçin.", 400);
+      if (body.format === "comparison-pdf" && snapshot.products.length < 9)
+        return reply(
+          "Karşılaştırma PDF’i için en az 9 yayımlanmış ürün seçin. Tüm ürünler seçeneğini kullanabilirsiniz.",
+          400,
+        );
       if (
+        body.format !== "comparison-pdf" &&
         !resolvePages(snapshot.products, snapshot.config).some(
           (page) => page.kind === "products" && page.productIds.length,
         )
@@ -241,7 +248,11 @@ async function queueOutput(
       req,
       depth: 0,
       data: {
-        title: snapshot.title,
+        title:
+          snapshot.title +
+          (snapshot.exportFormat === "comparison-pdf"
+            ? " · Tasarım karşılaştırması"
+            : ""),
         catalog: catalogId,
         status: "queued",
         snapshot: JSON.parse(JSON.stringify(snapshot)),

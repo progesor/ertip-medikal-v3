@@ -1,6 +1,7 @@
 import type { CatalogSnapshot } from "@/types/catalog";
 import { DEFAULT_IMAGE_OPTIMIZATION_PROFILES } from "@/lib/imageOptimization/config";
 import { resolvePages } from "./pagePlan";
+import { comparisonPages } from "./comparison";
 
 export function catalogImageTargets(
   snapshot: CatalogSnapshot,
@@ -24,7 +25,9 @@ export function catalogImageTargets(
     targets.set(id, Math.max(targets.get(id) || 0, target));
   };
   const products = new Map(snapshot.products.map((p) => [p.id, p]));
-  for (const page of resolvePages(snapshot.products, snapshot.config)) {
+  for (const page of snapshot.exportFormat === "comparison-pdf"
+    ? comparisonPages(snapshot)
+    : resolvePages(snapshot.products, snapshot.config)) {
     if (page.kind !== "products") continue;
     const count = Math.min(page.productIds.length, Number(page.density));
     const width =

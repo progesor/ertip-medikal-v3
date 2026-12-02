@@ -8,7 +8,13 @@ import type {
 import { catalogPaginationScript } from "./paginate";
 import { documentStyles } from "./documentStyles";
 import { resolvePages } from "./pagePlan";
+import { comparisonPages } from "./comparison";
 import { selectCatalogSpecs } from "./specs";
+import {
+  catalogColorCSS,
+  catalogPageColor,
+  catalogCategoryColor,
+} from "./appearance";
 
 export function escape(value: unknown) {
   return String(value ?? "").replace(
@@ -60,9 +66,11 @@ export function renderCatalog(
       ? ""
       : '<section class="sheet cover ' +
         c.cover +
+        '" data-color-style="' +
+        c.colorStyle +
         '" data-kind="cover" data-title="' +
         escape(en ? "Cover" : "Kapak") +
-        '"><div class="cover-top"><b>' +
+        '"><div class="cover-color-block" aria-hidden="true"></div><div class="cover-color-disc" aria-hidden="true"></div><div class="cover-top"><b>' +
         escape(c.coverDesign.eyebrow) +
         "</b><span>" +
         escape(c.coverDesign.edition) +
@@ -124,6 +132,8 @@ export function renderCatalog(
     return (
       '<article class="card" data-product="' +
       p.id +
+      '" style="' +
+      escape(catalogColorCSS(catalogPageColor(c, plan, p), c.secondaryColor)) +
       '"><header class="card-heading"><h2>' +
       escape(p.title) +
       "</h2>" +
@@ -159,9 +169,21 @@ export function renderCatalog(
     );
   }
   const byId = new Map(products.map((p) => [p.id, p]));
-  const plans = resolvePages(products, c);
+  const plans =
+    snapshot.exportFormat === "comparison-pdf"
+      ? comparisonPages(snapshot)
+      : resolvePages(products, c);
   const planned = plans
     .map((plan, index) => {
+      const representative =
+        byId.get(plan.productIds[0]) ||
+        products.find(
+          (p) =>
+            (c.groupLevel === "top"
+              ? p.sectionTitle || p.category
+              : p.category) === plan.title,
+        );
+      const accent = catalogPageColor(c, plan, representative);
       const attributes =
         ' data-plan="' +
         escape(plan.id) +
@@ -174,7 +196,11 @@ export function renderCatalog(
         '" data-kind="' +
         plan.kind +
         '" data-accent="' +
-        escape(plan.accent || c.color) +
+        escape(accent) +
+        '" data-color-style="' +
+        (plan.colorStyle || c.colorStyle) +
+        '" data-colors="' +
+        escape(catalogColorCSS(accent, c.secondaryColor)) +
         '" data-image-scale="' +
         (plan.imageScale ?? 100) +
         '" data-manual="' +
@@ -209,6 +235,17 @@ export function renderCatalog(
                   section.columns +
                   '" data-layout="' +
                   section.layout +
+                  '" style="' +
+                  escape(
+                    catalogColorCSS(
+                      plan.accent ||
+                        catalogCategoryColor(
+                          c,
+                          byId.get(section.productIds[0]),
+                        ),
+                      c.secondaryColor,
+                    ),
+                  ) +
                   '"><header class="module-heading"><h2>' +
                   escape(section.title) +
                   "</h2>" +
@@ -241,7 +278,9 @@ export function renderCatalog(
     "</title><style>" +
     fontCSS +
     documentStyles(c) +
-    '</style></head><body data-toc="' +
+    '</style></head><body data-comparison="' +
+    (snapshot.exportFormat === "comparison-pdf") +
+    '" data-toc="' +
     c.toc +
     '" data-bands="' +
     c.categoryDividers +
@@ -257,7 +296,9 @@ export function renderCatalog(
     head +
     '<div class="cards"></div>' +
     footer +
-    '</section></template><template id="toc-template"><section class="sheet toc">' +
+    '</section></template><template id="toc-template"><section class="sheet toc" data-color-style="' +
+    c.colorStyle +
+    '">' +
     head +
     "<h1>" +
     (en ? "Contents" : "İçindekiler") +
@@ -270,7 +311,9 @@ export function renderCatalog(
     "</section></template>" +
     planned +
     (c.backCover
-      ? '<template id="back-template"><section class="sheet back"><h2>ERTIP</h2><p>' +
+      ? '<template id="back-template"><section class="sheet back" data-color-style="' +
+        c.colorStyle +
+        '"><h2>ERTIP</h2><p>' +
         escape(c.footer) +
         '</p><p class="edition">' +
         escape(snapshot.title) +

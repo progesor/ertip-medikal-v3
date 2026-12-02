@@ -21,6 +21,11 @@ import type {
 } from "@/types/catalog";
 import { automaticPages } from "@/lib/catalog/pagePlan";
 import {
+  catalogColorStyles,
+  catalogColorVariables,
+  catalogPageColor,
+} from "@/lib/catalog/appearance";
+import {
   moveCatalogPage,
   moveCatalogProduct,
   moveCatalogProducts,
@@ -414,9 +419,18 @@ export function PageBoard({
                 className={styles.sheet}
                 data-layout={page.layout}
                 data-divider={page.kind === "divider"}
+                data-color-style={page.colorStyle || config.colorStyle}
                 style={
                   {
                     "--page-accent": page.accent || config.color,
+                    ...catalogColorVariables(
+                      catalogPageColor(
+                        config,
+                        page,
+                        byId.get(page.productIds[0]),
+                      ),
+                      config.secondaryColor,
+                    ),
                   } as React.CSSProperties
                 }
                 onDragOver={(e) => accept(e, "canvas-" + page.id)}
@@ -497,6 +511,12 @@ export function PageBoard({
                               <article
                                 key={id}
                                 className={styles.card}
+                                style={
+                                  catalogColorVariables(
+                                    catalogPageColor(config, page, product),
+                                    config.secondaryColor,
+                                  ) as React.CSSProperties
+                                }
                                 data-selected={selectedIds.includes(id)}
                                 data-over={over === "product-" + id}
                                 draggable={!disabled}
@@ -806,6 +826,26 @@ export function PageBoard({
               </>
             )}
             <label>
+              Sayfanın renk düzeni
+              <select
+                value={page.colorStyle || ""}
+                disabled={disabled}
+                onChange={(e) =>
+                  patch({
+                    colorStyle: (e.target.value ||
+                      undefined) as CatalogPage["colorStyle"],
+                  })
+                }
+              >
+                <option value="">Genel katalog ayarı</option>
+                {catalogColorStyles.map((style) => (
+                  <option key={style.id} value={style.id}>
+                    {style.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
               Sayfa vurgu rengi
               <input
                 type="color"
@@ -819,6 +859,7 @@ export function PageBoard({
               onClick={() =>
                 patch({
                   accent: undefined,
+                  colorStyle: undefined,
                   imageScale: undefined,
                   description: undefined,
                   specLimit: undefined,
