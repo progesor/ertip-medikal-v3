@@ -14,6 +14,7 @@ import {
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { pack, unpack } from "./archive.mjs";
+import { prepareSqlForServer } from "./sqlCompatibility.mjs";
 import {
   deleteBackupRecord,
   archiveFile,
@@ -165,6 +166,14 @@ export async function execute(
           "--file",
           sql,
         ]);
+      if (value !== "media")
+        await prepareSqlForServer(
+          sql,
+          Number(
+            (await db.query("SHOW server_version_num")).rows[0]
+              .server_version_num,
+          ),
+        );
       if (value !== "sql") await copyMedia(mediaRoot(), media);
       if (value === "full") await db.query("COMMIT");
       await saveJSON(path.join(stage, "manifest.json"), manifest);
@@ -188,6 +197,14 @@ export async function execute(
       await cp(value, archiveFile(id), { force: false, errorOnExist: true });
       return await register(id, action, manifest);
     }
+    if (kind !== "media")
+      await prepareSqlForServer(
+        sql,
+        Number(
+          (await db.query("SHOW server_version_num")).rows[0]
+            .server_version_num,
+        ),
+      );
     if (marker && marker.archiveId !== manifest.archiveId)
       throw Error(
         "Kurtarmayı tamamlamak için önce aynı paketi tekrar yükleyin.",
