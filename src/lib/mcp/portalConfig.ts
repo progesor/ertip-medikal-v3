@@ -1,5 +1,4 @@
 import type { MCPPluginConfig } from "@payloadcms/plugin-mcp";
-import { UnauthorizedError } from "payload";
 import { z } from "zod";
 import { adminsOnly } from "@/access/roles";
 import { portalTools } from "./portalTools";
@@ -56,11 +55,8 @@ export const portalMcp: MCPPluginConfig = {
     "site-settings": settings,
     themeSettings: settings,
   },
-  overrideAuth: async (_req, resolve) => {
-    const access = await resolve();
-    if (access.enableAPIKey !== true) throw new UnauthorizedError();
-    return access;
-  },
+  // The plugin validates the key index and its owner. Payload 3.93 revokes
+  // keys by clearing their index; enableAPIKey is only a legacy field.
   mcp: {
     serverOptions: {
       serverInfo: { name: "ertip-medikal", version: "2.0.0" },

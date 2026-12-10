@@ -40,7 +40,8 @@ async function authorize(request: Request, downloadId?: string | null) {
     validId(downloadId) &&
     authorization?.startsWith("Bearer ")
   ) {
-    // Use the plugin's SHA-256 API key index and recheck the owner on each download.
+    // Like the MCP plugin, validate the key index (cleared on revocation).
+    // Recheck the download permission and owner role on each request.
     const apiKeyIndex = createHmac("sha256", payload.secret)
       .update(authorization.slice(7).trim())
       .digest("hex");
@@ -57,7 +58,6 @@ async function authorize(request: Request, downloadId?: string | null) {
       where: {
         and: [
           { apiKeyIndex: { equals: apiKeyIndex } },
-          { enableAPIKey: { equals: true } },
           { "payload-mcp-tool.getSiteBackupDownload": { equals: true } },
         ],
       },

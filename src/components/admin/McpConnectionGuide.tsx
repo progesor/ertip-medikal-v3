@@ -65,8 +65,9 @@ export function McpConnectionGuide({ payload }: ServerProps) {
             kullanacağı işlemleri seçin.
           </li>
           <li>
-            API anahtarını etkinleştirip kaydedin. Anahtarı istemcinizin gizli
-            anahtar alanına kopyalayın.
+            Bağlantıyı kaydedin ve API anahtarını oluşturun. Gösterilen anahtarı
+            istemcinizin gizli anahtar alanına kopyalayın; daha sonra tekrar
+            görüntülenmez.
           </li>
           <li>
             İstemcide Streamable HTTP bağlantısını seçin. Sunucu adresi{" "}
