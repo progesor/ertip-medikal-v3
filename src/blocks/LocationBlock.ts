@@ -43,10 +43,25 @@ export const LocationBlock: Block = {
         {
           type: "row",
           fields: [
-            { name: "phone", type: "text", label: "Telefon", admin: { width: "33%" } },
+            { name: "phone", type: "text", label: "Ana Telefon", admin: { width: "33%" } },
             { name: "email", type: "text", label: "E-Posta", admin: { width: "33%" } },
             { name: "workingHours", type: "text", label: "Çalışma Saatleri", admin: { width: "34%" } },
           ]
+        },
+        {
+          name: "additionalPhones",
+          dbName: "page_location_phones",
+          type: "array",
+          label: "Ek Telefonlar",
+          labels: { singular: "Telefon", plural: "Telefonlar" },
+          admin: {
+            description: "Aynı lokasyon için başka telefonlar ekleyin. Her biri ayrı aranabilir bağlantı olarak gösterilir. Seçili sayfa diline özeldir.",
+            components: { RowLabel: "/components/admin/AdminArrayRowLabel#AdminArrayRowLabel" },
+          },
+          fields: [
+            { name: "label", type: "text", label: "Etiket (isteğe bağlı)", admin: { placeholder: "Uluslararası Satış" } },
+            { name: "phone", type: "text", label: "Telefon Numarası", required: true },
+          ],
         },
         {
           name: "mapUrl",

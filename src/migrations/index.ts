@@ -22,6 +22,7 @@ import * as migration_20261117_100119_localized_media_and_address from './202611
 import * as migration_20261117_101059_english_link_defaults from './20261117_101059_english_link_defaults';
 import * as migration_20261117_115358_news_homepage_visibility from './20261117_115358_news_homepage_visibility';
 import * as migration_20261119_141442_catalog_studio from './20261119_141442_catalog_studio';
+import * as migration_20261210_100948_localized_contact_phones from './20261210_100948_localized_contact_phones';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261119_141442_catalog_studio.up,
     down: migration_20261119_141442_catalog_studio.down,
-    name: '20261119_141442_catalog_studio'
+    name: '20261119_141442_catalog_studio',
+  },
+  {
+    up: migration_20261210_100948_localized_contact_phones.up,
+    down: migration_20261210_100948_localized_contact_phones.down,
+    name: '20261210_100948_localized_contact_phones'
   },
 ];

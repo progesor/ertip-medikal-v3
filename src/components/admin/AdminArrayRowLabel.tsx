@@ -10,6 +10,7 @@ import {
   Mail,
   MessageSquareQuote,
   PackageSearch,
+  Phone,
   ShieldCheck,
   Sparkles,
   Star,
@@ -51,6 +52,7 @@ const getKind = (path: string, globalSlug?: string) => {
   if (path.includes("stats")) return "stats";
   if (path.includes("certificates")) return "certificates";
   if (path.includes("departments")) return "departments";
+  if (path.includes("additionalPhones")) return "phones";
   if (path.includes("locations")) return "locations";
   if (path.includes("members")) return "members";
   if (path.includes("testimonials")) return "testimonials";
@@ -166,6 +168,11 @@ export function AdminArrayRowLabel() {
       icon: MapPin,
       meta: firstText(row, ["address", "phone", "email"]) || "Lokasyon bilgisi",
       title: firstText(row, ["title", "name"]) || `Lokasyon ${index}`,
+    },
+    phones: {
+      icon: Phone,
+      title: firstText(row, ["label", "phone"]) || `Telefon ${index}`,
+      meta: firstText(row, ["phone"]) || "Telefon numarası girin",
     },
     logos: {
       icon: Star,

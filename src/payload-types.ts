@@ -932,6 +932,16 @@ export interface Page {
                   email?: string | null;
                   workingHours?: string | null;
                   /**
+                   * Aynı lokasyon için başka telefonlar ekleyin. Her biri ayrı aranabilir bağlantı olarak gösterilir. Seçili sayfa diline özeldir.
+                   */
+                  additionalPhones?:
+                    | {
+                        label?: string | null;
+                        phone: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  /**
                    * Harita Yerleştirme (Embed) kısmındaki src="" içindeki linki buraya yapıştırın.
                    */
                   mapUrl?: string | null;
@@ -2200,6 +2210,13 @@ export interface PagesSelect<T extends boolean = true> {
                     phone?: T;
                     email?: T;
                     workingHours?: T;
+                    additionalPhones?:
+                      | T
+                      | {
+                          label?: T;
+                          phone?: T;
+                          id?: T;
+                        };
                     mapUrl?: T;
                     id?: T;
                   };
@@ -2705,11 +2722,17 @@ export interface SiteSetting {
     headerCtaLabel?: string | null;
     headerCtaHref?: string | null;
   };
+  /**
+   * Bu bilgiler seçili içerik diline özeldir. Türkçe ve İngilizce için ayrı telefon, e-posta ve adres kaydedebilirsiniz.
+   */
   contact?: {
     email?: string | null;
     phone?: string | null;
     address?: string | null;
   };
+  /**
+   * WhatsApp numarası, mesajı ve buton ayarları seçili içerik diline göre kaydedilir. Genel telefon numarasından bağımsızdır.
+   */
   floatingAction?: {
     /**
      * Sitenin sağ veya sol alt köşesinde sabit hızlı iletişim butonu gösterir.
@@ -2741,7 +2764,7 @@ export interface SiteSetting {
     showHelperText?: boolean | null;
     helperText?: string | null;
     /**
-     * WhatsApp ve telefon için ülke kodu ile boşluksuz girin. Örn: 905315149711
+     * Seçili dilde kullanılacak WhatsApp / telefon hattı. Ülke koduyla girin (örn. 905315149711); diğer dildeki numara değişmez.
      */
     phoneNumber?: string | null;
     /**

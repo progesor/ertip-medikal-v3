@@ -166,9 +166,12 @@ export const SiteSettings: GlobalConfig = {
               name: "contact",
               label: "İletişim Bilgileri",
               type: "group",
+              admin: {
+                description: "Bu bilgiler seçili içerik diline özeldir. Türkçe ve İngilizce için ayrı telefon, e-posta ve adres kaydedebilirsiniz.",
+              },
               fields: [
-                { name: "email", type: "email", label: "E-Posta Adresi" },
-                { name: "phone", type: "text", label: "Telefon Numarası" },
+                { name: "email", type: "email", localized: true, label: "E-Posta Adresi" },
+                { name: "phone", type: "text", localized: true, label: "Telefon Numarası" },
                 { name: "address", type: "textarea", localized: true, label: "Açık Adres" },
               ],
             },
@@ -176,6 +179,9 @@ export const SiteSettings: GlobalConfig = {
               name: "floatingAction",
               label: "Hızlı İletişim Butonu",
               type: "group",
+              admin: {
+                description: "WhatsApp numarası, mesajı ve buton ayarları seçili içerik diline göre kaydedilir. Genel telefon numarasından bağımsızdır.",
+              },
               fields: [
                 {
                   name: "enabled",
@@ -337,7 +343,7 @@ export const SiteSettings: GlobalConfig = {
                   label: "Telefon / WhatsApp Numarası",
                   admin: {
                     description:
-                      "WhatsApp ve telefon için ülke kodu ile boşluksuz girin. Örn: 905315149711",
+                      "Seçili dilde kullanılacak WhatsApp / telefon hattı. Ülke koduyla girin (örn. 905315149711); diğer dildeki numara değişmez.",
                   },
                 },
                 {

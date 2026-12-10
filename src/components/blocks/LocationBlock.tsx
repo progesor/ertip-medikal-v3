@@ -1,22 +1,6 @@
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
-
-type LocationLayoutMode = "auto" | "single-column" | "two-column" | "grid";
-
-type LocationItem = {
-  title?: string;
-  address?: string;
-  phone?: string;
-  email?: string;
-  workingHours?: string;
-  mapUrl?: string;
-};
-
-type LocationBlockProps = {
-  title?: string;
-  layoutMode?: LocationLayoutMode;
-  locations?: LocationItem[];
-};
+import type { LocationBlockProps, LocationItem, LocationLayoutMode } from "@/types/location";
 
 type LocationLabels = {
   fallbackTitle: string;
@@ -86,9 +70,15 @@ function ContactRows({
 }) {
   const rowClass = compact ? "items-start gap-3" : "items-start gap-4";
   const iconClass = compact ? "h-5 w-5" : "h-6 w-6";
-  const phone = readText(location.phone);
+  const phones = [
+    { phone: location.phone },
+    ...(location.additionalPhones || []),
+  ].flatMap((entry) => {
+    const phone = readText(entry.phone);
+    const href = phone ? createPhoneHref(phone) : undefined;
+    return phone && href ? [{ phone, href, label: readText("label" in entry ? entry.label : undefined) }] : [];
+  });
   const email = readText(location.email);
-  const phoneHref = phone ? createPhoneHref(phone) : undefined;
 
   return (
     <div className={compact ? "space-y-4" : "space-y-5"}>
@@ -98,17 +88,17 @@ function ContactRows({
           <p className="leading-relaxed text-text-muted">{location.address}</p>
         </div>
       )}
-      {phone && phoneHref && (
-        <div className={`flex ${rowClass}`}>
+      {phones.map((entry, index) => (
+        <div key={`${entry.href}-${index}`} className={`flex ${rowClass}`}>
           <Phone className={`${iconClass} shrink-0 text-primary`} />
-          <a
-            href={phoneHref}
-            className="font-medium text-text-muted transition-colors hover:text-primary"
-          >
-            {phone}
-          </a>
+          <div className="min-w-0">
+            {entry.label && <p className="mb-1 text-sm text-text-muted">{entry.label}</p>}
+            <a href={entry.href} className="break-words font-medium text-text-muted transition-colors hover:text-primary">
+              {entry.phone}
+            </a>
+          </div>
         </div>
-      )}
+      ))}
       {email && (
         <div className={`flex ${rowClass}`}>
           <Mail className={`${iconClass} shrink-0 text-primary`} />
@@ -218,7 +208,7 @@ function SingleLocationLayout({
   );
 }
 
-function resolveLayoutMode(mode: LocationLayoutMode | undefined, count: number) {
+function resolveLayoutMode(mode: LocationLayoutMode | null | undefined, count: number) {
   if (mode && mode !== "auto") return mode;
   if (count === 1) return "single-column";
   if (count === 2) return "two-column";
