@@ -448,7 +448,7 @@ export default async function ProductsPage({ searchParams }: Props) {
                               aria-current={
                                 currentPage === pageNumber ? "page" : undefined
                               }
-                              className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold transition-all ${
+                              className={`flex h-8 w-7 items-center justify-center rounded-lg text-sm font-bold transition-all sm:w-8 ${
                                 currentPage === pageNumber
                                   ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
                                   : "text-text-muted hover:bg-surface-muted hover:text-text-main"
