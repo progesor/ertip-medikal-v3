@@ -664,7 +664,7 @@ export interface Page {
              */
             categories?: (number | Category)[] | null;
             cardStyle?: ('overlay' | 'card' | 'minimal') | null;
-            imageRatio?: ('4:3' | '16:9' | '1:1' | '3:4') | null;
+            imageRatio?: ('4:3' | '3:2' | '16:9' | '1:1' | '3:4') | null;
             alignment?: ('center' | 'left') | null;
             showDescription?: boolean | null;
             showProductCount?: boolean | null;

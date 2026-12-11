@@ -86,6 +86,7 @@ export const ProductCategoryShowcaseBlock: Block = {
           defaultValue: "4:3",
           options: [
             { label: "4:3", value: "4:3" },
+            { label: "3:2 — Ürün fotoğrafı", value: "3:2" },
             { label: "16:9", value: "16:9" },
             { label: "Kare", value: "1:1" },
             { label: "Dikey", value: "3:4" },

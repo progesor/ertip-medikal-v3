@@ -27,7 +27,7 @@ type ProductCategoryShowcaseProps = {
   columns?: "2" | "3" | "4" | null;
   categories?: CategoryRelation[] | null;
   cardStyle?: "overlay" | "card" | "minimal" | null;
-  imageRatio?: "4:3" | "16:9" | "1:1" | "3:4" | null;
+  imageRatio?: "3:2" | "4:3" | "16:9" | "1:1" | "3:4" | null;
   alignment?: "left" | "center" | null;
   showDescription?: boolean | null;
   showProductCount?: boolean | null;
@@ -55,6 +55,7 @@ function relationIds(value: unknown) {
 }
 
 const ratioClasses = {
+  "3:2": "aspect-[3/2]",
   "4:3": "aspect-[4/3]",
   "16:9": "aspect-video",
   "1:1": "aspect-square",
@@ -243,14 +244,14 @@ export async function ProductCategoryShowcaseBlock({
                     "border-border/40 bg-surface-inverse shadow-lg shadow-surface-inverse/10 hover:-translate-y-1 hover:shadow-xl",
                 )}
               >
-                <div className={cn("product-media relative overflow-hidden", ratioClasses[resolvedRatio], compact && "max-h-52")}>
+                <div className={cn("product-media relative w-full overflow-hidden", ratioClasses[resolvedRatio])}>
                   {image ? (
                     <Image
                       src={image.url!}
                       alt={image.alt || category.title}
                       fill
                       className={resolvedCardStyle === "overlay" ? "object-cover" : "object-contain"}
-                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      sizes={`${compact ? "(max-width: 767px) 50vw" : "(max-width: 767px) 100vw"}, (max-width: 1279px) 50vw, ${resolvedColumns === "4" ? "25vw" : resolvedColumns === "2" ? "50vw" : "33vw"}`}
                     />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 via-primary/10 to-surface-muted text-primary">
