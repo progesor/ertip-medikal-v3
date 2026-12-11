@@ -401,7 +401,7 @@ export default async function ProductsPage({ searchParams }: Props) {
                 </div>
 
                 {totalPages > 1 && (
-                  <div className="mt-8 flex flex-wrap items-center justify-center gap-1 sm:gap-2">
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-0.5 sm:gap-2">
                     {hasPrevPage && prevPage ? (
                       <Link
                         href={buildPageUrl(prevPage)}
