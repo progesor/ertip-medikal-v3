@@ -137,7 +137,7 @@ export function TeamBlock({
   const resolvedLayout = resolveLayout(layoutMode, members.length);
 
   return (
-    <section className="bg-background py-24">
+    <section className="bg-background py-12 md:py-16">
       <div className="container mx-auto max-w-7xl px-4">
         {title && (
           <div className="mb-16 text-center">

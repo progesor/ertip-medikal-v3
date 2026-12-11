@@ -447,7 +447,7 @@ export function ProductView({ product }: any) {
   ]);
 
   return (
-    <div className="container relative mx-auto max-w-7xl px-4 pt-12">
+    <div className="container relative mx-auto max-w-7xl px-4 pt-6 md:pt-8">
       {verifiedDoc && (
         <div className="fixed inset-0 z-[100] flex flex-col bg-surface-inverse/95 p-2 backdrop-blur-md sm:p-8">
           <div className="mx-auto flex w-full max-w-6xl flex-col justify-between gap-4 rounded-t-3xl bg-surface p-4 shadow-2xl sm:flex-row sm:items-center">

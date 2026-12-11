@@ -185,7 +185,7 @@ export async function HeroBlock({
       <div
         className={cn(
           "relative flex w-full items-center overflow-hidden",
-          heightClasses[resolvedHeight],
+          isHome ? heightClasses[resolvedHeight] : "min-h-0 py-10 md:py-14",
           isVideo && mobileUrl && "max-md:flex-col max-md:gap-6 max-md:pt-12 max-md:pb-0",
         )}
       >
@@ -262,7 +262,7 @@ export async function HeroBlock({
             {showBreadcrumb && !isHome && pageTitle && (
               <nav
                 className={cn(
-                  "mb-7 flex max-w-full items-center gap-2 overflow-x-auto whitespace-nowrap text-sm font-medium",
+                  "mb-5 flex max-w-full items-center gap-2 overflow-x-auto whitespace-nowrap text-sm font-medium",
                   classes.breadcrumb,
                 )}
                 aria-label={locale === "en" ? "Breadcrumb" : "Sayfa yolu"}
@@ -287,7 +287,7 @@ export async function HeroBlock({
               </div>
             )}
 
-            <h1 className="text-4xl font-black leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
+            <h1 className={cn("font-bold leading-[1.1] tracking-tight", isHome ? "text-4xl md:text-6xl lg:text-7xl" : "text-3xl md:text-5xl")}>
               {heading}
             </h1>
 

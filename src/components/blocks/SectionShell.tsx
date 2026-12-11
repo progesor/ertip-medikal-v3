@@ -33,8 +33,8 @@ const backgroundClasses = {
 const spacingClasses = {
   none: "py-0",
   compact: "py-10 md:py-12",
-  standard: "py-16 md:py-20",
-  large: "py-20 md:py-28",
+  standard: "py-12 md:py-16",
+  large: "py-14 md:py-20",
 } as const;
 
 const widthClasses = {

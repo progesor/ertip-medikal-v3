@@ -52,18 +52,18 @@ export function CertificateGridBlock({
   };
 
   return (
-    <section className="py-24 bg-surface-muted/40">
+    <section className="py-12 md:py-16 bg-surface-muted/40">
       <div className="container mx-auto px-4 max-w-[1400px]">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-8 md:mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/5 border border-primary/10 text-primary font-bold text-sm mb-6 shadow-sm">
             <CheckCircle2 className="w-5 h-5" /> {dictionary.trustBadge}
           </div>
-          <h2 className="text-4xl md:text-5xl font-black text-text-main mb-4 tracking-tight">
+          <h2 className="text-3xl md:text-4xl font-bold text-text-main mb-4 tracking-tight">
             {title || dictionary.defaultTitle}
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 md:gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5">
           {certificates.map((certificate, index) => (
             <div
               key={certificate.id || index}

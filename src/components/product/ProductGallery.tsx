@@ -92,7 +92,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
   return (
     <>
       <div className="flex flex-col gap-4">
-        <div className="group relative aspect-square overflow-hidden rounded-[var(--radius-2xl)] border border-border/80 bg-surface-muted/80 p-8 shadow-sm shadow-surface-inverse/5">
+        <div className="product-media group relative aspect-[4/3] overflow-hidden rounded-[var(--radius-xl)] border border-border/80">
           <button
             type="button"
             onClick={() => setIsFullscreenOpen(true)}
@@ -107,7 +107,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
               <button
                 type="button"
                 onClick={goToPrevious}
-                className="absolute left-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border/80 bg-surface/90 text-text-muted opacity-0 shadow-sm backdrop-blur transition hover:border-primary hover:text-primary group-hover:opacity-100 focus:opacity-100"
+                className="absolute left-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border/80 bg-surface/90 text-text-muted opacity-100 shadow-sm backdrop-blur transition md:opacity-0 hover:border-primary hover:text-primary group-hover:opacity-100 focus:opacity-100"
                 aria-label={dictionary.gallery.previous}
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -116,7 +116,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
               <button
                 type="button"
                 onClick={goToNext}
-                className="absolute right-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border/80 bg-surface/90 text-text-muted opacity-0 shadow-sm backdrop-blur transition hover:border-primary hover:text-primary group-hover:opacity-100 focus:opacity-100"
+                className="absolute right-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border/80 bg-surface/90 text-text-muted opacity-100 shadow-sm backdrop-blur transition md:opacity-0 hover:border-primary hover:text-primary group-hover:opacity-100 focus:opacity-100"
                 aria-label={dictionary.gallery.next}
               >
                 <ChevronRight className="h-5 w-5" />
@@ -128,7 +128,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
             src={currentImage.url}
             alt={currentImage.alt || productTitle || dictionary.gallery.productImage}
             fill
-            className="object-contain p-4 transition duration-300 group-hover:scale-[1.02]"
+            className="object-contain"
             sizes="(max-width: 1024px) 100vw, 50vw"
             quality={85}
             preload={normalizedIndex === 0}
@@ -142,19 +142,20 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
         </div>
 
         {hasMultipleImages && (
-          <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
+          <div className="flex gap-2 overflow-x-auto pb-2">
             {safeImages.map((image, index) => (
               <button
                 key={`${image.url}-${index}`}
                 type="button"
                 onClick={() => setCurrentIndex(index)}
                 className={cn(
-                  "relative aspect-square overflow-hidden rounded-[var(--radius-xl)] bg-surface-muted transition-all",
+                  "product-media relative h-16 w-20 shrink-0 overflow-hidden rounded-lg transition-colors sm:h-20 sm:w-24",
                   normalizedIndex === index
                     ? "border-2 border-primary ring-2 ring-primary/20"
                     : "border border-border hover:border-primary/60",
                 )}
                 aria-label={`${index + 1}. ${dictionary.gallery.showImageSuffix}`}
+                aria-pressed={normalizedIndex === index}
               >
                 <Image
                   src={image.thumbnailUrl || image.url}
@@ -164,8 +165,8 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
                     dictionary.gallery.productThumbnail
                   }
                   fill
-                  className="object-contain p-2"
-                  sizes="(max-width: 640px) 25vw, 160px"
+                  className="object-contain"
+                  sizes="96px"
                   quality={70}
                 />
               </button>

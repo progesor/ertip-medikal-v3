@@ -176,7 +176,7 @@ export async function MediaTextBlock({
             alt={media?.alt || title}
             fill
             className={
-              imageFit === "contain" ? "object-contain p-6" : "object-cover"
+              imageFit === "contain" ? "object-contain" : "object-cover"
             }
             sizes={sizes}
             quality={80}
@@ -288,7 +288,7 @@ export async function MediaTextBlock({
 
   return (
     <section
-      className={`relative overflow-hidden py-16 md:py-24 lg:py-28 ${classes.section}`}
+      className={`relative overflow-hidden py-12 md:py-16 lg:py-20 ${classes.section}`}
     >
       <div
         className="pointer-events-none absolute inset-0 overflow-hidden"

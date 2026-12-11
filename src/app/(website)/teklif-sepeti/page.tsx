@@ -99,7 +99,7 @@ export default function QuoteCartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24 pt-12">
+    <div className="min-h-screen bg-background pb-16 pt-6 md:pt-9">
       <div className="mb-8 py-2">
         <div className="container mx-auto max-w-7xl px-4 text-center">
           <h1 className="mb-2 text-3xl font-bold text-text-main">
@@ -111,7 +111,7 @@ export default function QuoteCartPage() {
 
       <div className="container mx-auto max-w-7xl px-4">
         {cartItems.length === 0 ? (
-          <div className="flex flex-col items-center rounded-[var(--radius-3xl)] border border-border/80 bg-surface p-16 text-center shadow-sm shadow-surface-inverse/5">
+          <div className="flex flex-col items-center rounded-[var(--radius-3xl)] border border-border/80 bg-surface px-5 py-12 md:p-12 text-center shadow-sm shadow-surface-inverse/5">
             <ShoppingCart className="mb-6 h-20 w-20 text-text-muted/30" />
             <h3 className="mb-2 text-2xl font-bold text-text-main">
               {dictionary.quote.emptyTitle}
@@ -154,13 +154,13 @@ export default function QuoteCartPage() {
                     >
                       <Link
                         href={productHref}
-                        className="relative h-24 w-24 shrink-0 rounded-[var(--radius-xl)] bg-surface-muted/70 p-2 transition-opacity hover:opacity-80"
+                        className="product-media relative h-24 w-28 shrink-0 overflow-hidden rounded-[var(--radius-xl)] transition-opacity hover:opacity-80"
                       >
                         <Image
                           src={item.image || "/placeholder.jpg"}
                           alt={itemTitle}
                           fill
-                          className="object-contain mix-blend-multiply"
+                          className="object-contain"
                           unoptimized
                         />
                       </Link>

@@ -136,14 +136,14 @@ function LocationCard({
       <MapFrame
         location={location}
         labels={labels}
-        className="h-60 border-b border-border"
+        className="order-last h-64 border-t border-border lg:order-first lg:border-b lg:border-t-0"
       />
 
       <div
         className={
           compact
             ? "flex flex-1 flex-col p-6"
-            : "flex flex-1 flex-col p-8 md:p-10"
+            : "flex flex-1 flex-col p-5 sm:p-8"
         }
       >
         <h3
@@ -176,16 +176,16 @@ function SingleLocationLayout({
         <MapFrame
           location={location}
           labels={labels}
-          className="h-[360px] lg:h-full lg:min-h-[500px] lg:border-r lg:border-border"
+          className="order-last h-64 border-t border-border lg:order-first lg:h-full lg:min-h-[400px] lg:border-r lg:border-t-0"
         />
 
-        <div className="flex flex-col justify-center p-8 md:p-12">
-          <div className="mb-8 inline-flex w-fit items-center gap-2 rounded-full border border-primary/10 bg-primary/5 px-4 py-2 text-sm font-bold text-primary">
+        <div className="flex flex-col justify-center p-5 sm:p-8 md:p-10">
+          <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-primary/10 bg-primary/5 px-4 py-2 text-sm font-bold text-primary">
             <MapPin className="h-4 w-4" />
             {labels.primaryLocation}
           </div>
 
-          <h3 className="mb-6 text-3xl font-black leading-tight text-text-main md:text-4xl">
+          <h3 className="mb-5 text-2xl font-bold leading-tight text-text-main md:text-3xl">
             {location.title}
           </h3>
 
@@ -242,11 +242,11 @@ export async function LocationBlock({
   const resolvedLayout = resolveLayoutMode(layoutMode, locations.length);
 
   return (
-    <section className="bg-surface-muted/50 py-24">
+    <section className="bg-surface-muted/50 py-12 md:py-16">
       <div className="container mx-auto max-w-7xl px-4">
         {title && (
-          <div className="mb-16 text-center">
-            <h2 className="text-3xl font-black tracking-tight text-text-main md:text-5xl">
+          <div className="mb-8 text-center md:mb-10">
+            <h2 className="text-3xl font-bold tracking-tight text-text-main md:text-4xl">
               {title}
             </h2>
             <div className="mx-auto mt-6 h-1.5 w-20 rounded-full bg-primary" />

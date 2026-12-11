@@ -40,7 +40,7 @@ export async function ContactFormBlock({
   const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
 
   return (
-    <section className="bg-surface-muted/50 py-24">
+    <section className="bg-surface-muted/50 py-12 md:py-16">
       <div className="container mx-auto max-w-7xl px-4">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-20">
           <div className="space-y-10 lg:col-span-5">

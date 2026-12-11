@@ -128,7 +128,7 @@ export default async function NewsDetailPage({ params }: Args) {
   }
 
   return (
-    <article className="pb-24 bg-background min-h-screen">
+    <article className="pb-16 bg-background min-h-screen">
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         <Link
           href={getNewsPath(locale)}
@@ -138,9 +138,9 @@ export default async function NewsDetailPage({ params }: Args) {
         </Link>
       </div>
 
-      <div className="container mx-auto px-4 mb-16">
+      <div className="container mx-auto px-4 mb-10">
         <div className="relative w-full max-w-5xl mx-auto rounded-[var(--radius-3xl)] overflow-hidden shadow-2xl bg-surface-inverse">
-          <div className="aspect-[16/9] md:aspect-[21/9] relative">
+          <div className="relative min-h-72 md:min-h-96">
             {imageUrl && (
               <>
                 <Image
@@ -155,7 +155,7 @@ export default async function NewsDetailPage({ params }: Args) {
               </>
             )}
 
-            <div className="absolute bottom-0 left-0 w-full p-8 md:p-16 text-surface-inverse-foreground z-10">
+            <div className="relative flex min-h-72 w-full flex-col justify-end p-5 md:min-h-96 md:p-12 text-surface-inverse-foreground z-10">
               <div className="flex flex-wrap items-center gap-4 mb-6">
                 {categoryTitle && (
                   <Badge className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-1.5 text-sm border-0">
@@ -167,7 +167,7 @@ export default async function NewsDetailPage({ params }: Args) {
                   {formattedDate}
                 </div>
               </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-balance">
+              <h1 className="text-2xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-balance">
                 {newsItem.title}
               </h1>
             </div>

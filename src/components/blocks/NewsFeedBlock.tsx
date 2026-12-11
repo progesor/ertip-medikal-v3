@@ -49,10 +49,10 @@ export async function NewsFeedBlock({
   ]);
 
   return (
-    <section className="py-16 md:py-24 bg-background relative">
+    <section className="py-12 md:py-16 bg-background relative">
       <div className="container mx-auto px-4 max-w-7xl">
-        <div className="max-w-3xl mx-auto text-center mb-12 space-y-4">
-          <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-text-main">
+        <div className="max-w-3xl mx-auto text-center mb-8 space-y-4">
+          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-text-main">
             {title}
           </h2>
           {description && (

@@ -195,7 +195,7 @@ export async function ProductCategoryShowcaseBlock({
         subtitle={subtitle}
         alignment={alignment}
         inverse={inverse}
-        className={resolvedLayout === "compact" ? "mb-7 md:mb-9" : "mb-12 md:mb-16"}
+        className="mb-7 md:mb-9"
       />
 
       {categories.length === 0 ? (
@@ -203,7 +203,7 @@ export async function ProductCategoryShowcaseBlock({
           {resolvedEmptyStateText}
         </div>
       ) : (
-        <div className={cn("grid gap-6", columnClasses[resolvedColumns], resolvedLayout === "compact" && "grid-cols-2 gap-3 md:gap-5")}>
+        <div className={cn("grid gap-4 md:gap-5", columnClasses[resolvedColumns], resolvedLayout === "compact" && "grid-cols-2 gap-3 md:gap-5")}>
           {categories.map((category, index) => {
             if (!category) return null;
             const image = typeof category.image === "object" && category.image?.url ? category.image : null;
@@ -243,13 +243,13 @@ export async function ProductCategoryShowcaseBlock({
                     "border-border/40 bg-surface-inverse shadow-lg shadow-surface-inverse/10 hover:-translate-y-1 hover:shadow-xl",
                 )}
               >
-                <div className={cn("relative overflow-hidden", ratioClasses[resolvedRatio], compact && "max-h-52")}>
+                <div className={cn("product-media relative overflow-hidden", ratioClasses[resolvedRatio], compact && "max-h-52")}>
                   {image ? (
                     <Image
                       src={image.url!}
                       alt={image.alt || category.title}
                       fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      className={resolvedCardStyle === "overlay" ? "object-cover" : "object-contain"}
                       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                     />
                   ) : (
