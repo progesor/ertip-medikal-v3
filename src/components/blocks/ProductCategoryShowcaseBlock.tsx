@@ -288,10 +288,10 @@ export async function ProductCategoryShowcaseBlock({
                 {resolvedCardStyle !== "overlay" && (
                   <div className={cn(compact ? "p-3 sm:p-5" : "p-6 md:p-7")}>
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className={cn("font-bold text-current", compact ? "text-base leading-snug md:text-xl" : "text-xl md:text-2xl")}>
+                      <h3 className={cn("min-w-0 break-words font-bold text-current", compact ? "text-sm leading-snug sm:text-base md:text-xl" : "text-xl md:text-2xl")}>
                         {category.title}
                       </h3>
-                      <ArrowUpRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                      <ArrowUpRight className={cn("h-5 w-5 shrink-0 text-primary transition-transform group-hover:-translate-y-1 group-hover:translate-x-1", compact && "hidden sm:block")} />
                     </div>
                     {showDescription && category.description && (
                       <p className="mt-3 line-clamp-3 leading-6 text-current opacity-70">
