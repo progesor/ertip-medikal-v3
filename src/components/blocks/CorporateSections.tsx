@@ -36,7 +36,7 @@ async function Actions({ buttons }: { buttons: Section<"hero">["buttons"] }) {
     <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
       {buttons.map(({ id, link, label, style }, index) => link && label && (
         <Link key={id || index} href={localizeInternalHref(link, locale)}
-          className={cn("group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors sm:px-6",
+          className={cn("group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors max-[420px]:flex-auto min-[421px]:px-4 sm:px-6",
             index === 0 && style !== "outline"
               ? "border-white bg-white text-slate-950 hover:border-sky-100 hover:bg-sky-100"
               : "border-white/50 hover:border-white hover:bg-white/10")}>
@@ -69,7 +69,7 @@ export async function ProfileCover({ block, pageTitle, skyline }: {
         <div className={skyline ? styles.introCopy : "max-w-3xl"}>
           {block.eyebrow && <p className={styles.kicker}>{block.eyebrow}</p>}
           <h1 className="text-balance text-[clamp(2rem,4.1vw,3.75rem)] font-semibold leading-[1.1] tracking-[-0.04em]">{block.heading}</h1>
-          {block.subheading && <p className="mt-5 max-w-xl text-pretty leading-relaxed text-white/85 md:text-lg md:leading-relaxed">{block.subheading}</p>}
+          {block.subheading && <p className="mt-5 max-w-xl text-pretty leading-relaxed text-white/95 md:text-lg md:leading-relaxed">{block.subheading}</p>}
           {block.buttons?.length ? <div className="mt-7"><Actions buttons={block.buttons} /></div> : null}
         </div>
       </div>
@@ -143,13 +143,17 @@ export function ProfileValues({ block }: { block: Section<"features"> }) {
           {block.features.map((item, index) => {
             const Icon = featureIcons[item.icon || "star"] || featureIcons.star;
             return (
-              <div key={item.id || index} className="border-t border-primary/20 pt-5">
-                <h3 className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-                  <Icon aria-hidden className="size-6 shrink-0 text-primary" strokeWidth={1.6} />
-                  {item.featureTitle}
-                </h3>
-                {item.featureDescription && <p className={styles.detail}>{item.featureDescription}</p>}
-                <More {...item} />
+              <div key={item.id || index} className="flex items-start gap-4 border-t border-primary/20 pt-5">
+                <Icon aria-hidden className="mt-0.5 size-6 shrink-0 text-primary" strokeWidth={1.6} />
+                <div>
+                  {item.featureDescription ? (
+                    <>
+                      <h3 className="text-lg font-semibold tracking-tight">{item.featureTitle}</h3>
+                      <p className={styles.detail}>{item.featureDescription}</p>
+                    </>
+                  ) : <p className="text-pretty leading-relaxed text-text-main/90">{item.featureTitle}</p>}
+                  <More {...item} />
+                </div>
               </div>
             );
           })}

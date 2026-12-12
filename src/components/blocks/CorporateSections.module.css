@@ -22,10 +22,10 @@
   pointer-events: none;
   position: absolute;
   inset: 0 0 0 auto;
-  width: min(69%, 74rem);
+  width: min(69%, 72rem);
   z-index: -1;
-  background: url("/illustrations/bosphorus.svg") right bottom / 100% auto no-repeat;
-  mask-image: linear-gradient(90deg, transparent 1%, #000 44%);
+  background: url("/illustrations/bosphorus.svg") right bottom / contain no-repeat;
+  mask-image: linear-gradient(90deg, transparent 2%, rgb(0 0 0 / .27) 29%, #000 48%);
 }
 
 .intro {
@@ -171,8 +171,11 @@
   box-shadow: 0 0 0 6px hsl(var(--primary) / .12);
 }
 
-@media (min-width: 1700px) {
-  .strait { width: calc(50% + 17rem); background-size: 75rem auto; background-position: left bottom; mask-image: linear-gradient(90deg, transparent, black 30rem, black 61rem, transparent 75rem); }
+@media (min-width: 1680px) {
+  .strait {
+    right: max(0px, (100% - 114rem) / 2);
+    mask-image: linear-gradient(90deg, transparent 8%, #000 46%, #000 85%, transparent);
+  }
 }
 
 @media (max-width: 899px) {
@@ -198,9 +201,10 @@
 @media (max-width: 767px) {
   .intro { padding-block: 1.25rem 2.75rem; }
   .introCopy { width: auto; }
-  .withArt { padding-bottom: min(54vw, 19rem); }
+  .withArt { padding-bottom: min(66vw, 23.5rem); }
   .strait {
     width: min(120%, 43rem);
+    background-size: 100% auto;
     background-position: right bottom;
     mask-image: linear-gradient(to top, black 70%, transparent 95%);
   }

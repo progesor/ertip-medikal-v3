@@ -9,7 +9,7 @@ Türkçe ve İngilizce sayfa düzenleri birbirinden bağımsızdır. İkinci dil
 Sağ sütundaki **Sayfa görünümü** her iki dil için ortaktır. Seçim, metinleri, görselleri, bölüm sırasını ve kayıtlı bölüm ayarlarını korur.
 
 - **Standart** ile her bölüm kendi yerleşim ayarlarını kullanır. Hakkımızda sayfasının önceki görünümüne dönmek için bu seçeneği seçip yayımlayın.
-- **Kurumsal** kapak, görselli metin, sabit istatistikler, ürün grupları, özellikler, tarihçe ve iletişim çağrısına ortak bir düzen uygular. Fotoğraflı tarihçe ve özellikler, animasyonlu istatistikler, açılır metinler ve görselli kapaklar kendi ayarlarını kullanmaya devam eder.
+- **Kurumsal** kapak, görselli metin, sabit istatistikler, ürün grupları, özellikler, tarihçe ve iletişim çağrısına ortak bir düzen uygular. Kuruluş yılı gibi değerler ilk kareden itibaren doğru görünsün diye bu düzende sayılar sabit kalır. Fotoğraflı tarihçe ve özellikler, açılır metinler ve görselli kapaklar kendi ayarlarını kullanmaya devam eder.
 - **Kurumsal · İstanbul** aynı düzene Boğaz çizimini ekler. Çizimi görmek için kapak bölümünün masaüstü ve mobil görsel alanlarını boş bırakın.
 
 Test sitesinde [standart görünümü](https://ertip.progesor.net/tr/about-us?view=standard) kayıt değiştirmeden inceleyebilirsiniz.

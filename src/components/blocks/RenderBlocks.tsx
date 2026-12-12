@@ -120,7 +120,7 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "testimonial":
         return <TestimonialBlock key={key} {...props} />;
       case "stats":
-        if (corporate && !props.animateValues) return <ProfileNumbers key={key} block={props} />;
+        if (corporate) return <ProfileNumbers key={key} block={props} />;
         return <StatsBlock key={key} {...props} />;
       case "gallery":
         return <GalleryBlock key={key} {...props} />;
