@@ -158,28 +158,28 @@ export const ImageOptimizationSettings: GlobalConfig = {
           label: "Boyut ve Kalite Profilleri",
           admin: {
             description:
-              "Görseller kırpılmaz; yalnızca en-boy oranı korunarak belirtilen azami genişliğe küçültülür.",
+              "En-boy oranı korunur. Ekrandaki alan, piksel yoğunluğu ve kadraja göre yeterli genişlikteki en küçük profil kullanılır. Küçük kaynak dosyalar büyütülmez.",
           },
           fields: [
             profileFields(
               "thumbnail",
               "Küçük Görseller",
-              "Logo, avatar ve küçük önizleme alanları.",
+              "Logo, renk seçenekleri, galeri küçük resimleri ve film önizlemeleri.",
             ),
             profileFields(
               "card",
               "Kart Görselleri",
-              "Ürün kataloğu, haber ve benzeri kartlar.",
+              "Katalog ve ürün kartları, mobil ürün fotoğrafları ve kategori görselleri.",
             ),
             profileFields(
               "content",
               "İçerik Görselleri",
-              "Sayfa galerileri, ekip ve sertifika görselleri.",
+              "Ürün galerileri, teknik çizimler, karşılaştırmalar ve sayfa modülleri.",
             ),
             profileFields(
               "fullscreen",
               "Büyük / Tam Ekran Görseller",
-              "Ürün detay ana görseli, hero ve lightbox görüntüleri.",
+              "Büyütülmüş kadrajlar, tam ekran galeriler ve geniş kapak görselleri.",
             ),
           ],
         },

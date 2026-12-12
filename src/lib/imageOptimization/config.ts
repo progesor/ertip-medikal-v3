@@ -189,17 +189,31 @@ export function isSupportedImageMimeType(value: unknown): value is string {
   );
 }
 
+type FileIdentity = {
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+};
+
+export function mediaBytesChanged(before: FileIdentity | undefined, after: FileIdentity, uploaded: boolean) {
+  return uploaded || !before || before.filename !== after.filename ||
+    before.mimeType !== after.mimeType || before.filesize !== after.filesize ||
+    before.width !== after.width || before.height !== after.height;
+}
+
 export function selectImageOptimizationProfile(
   requestedWidth: number,
   settings: NormalizedImageOptimizationSettings,
 ): ImageOptimizationProfile {
   const safeWidth = clampInteger(requestedWidth, 1_280, 1, 7_680);
 
-  for (const profile of IMAGE_OPTIMIZATION_PROFILES) {
-    if (safeWidth <= settings.profiles[profile].width) return profile;
-  }
-
-  return "fullscreen";
+  // Editors can set each width independently, including non-ascending values.
+  const ascending = [...IMAGE_OPTIMIZATION_PROFILES].sort((a, b) =>
+    settings.profiles[a].width - settings.profiles[b].width);
+  return ascending.find(profile => safeWidth <= settings.profiles[profile].width) ??
+    ascending[ascending.length - 1];
 }
 
 export function getOptimizedImageRelativePath(

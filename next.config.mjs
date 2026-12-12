@@ -130,6 +130,10 @@ const nextConfig = {
     // resolved by our manual, admin-controlled media delivery endpoint.
     loader: "custom",
     loaderFile: "./src/lib/imageOptimization/loader.ts",
+    // Include card/content boundaries so a slightly smaller slot does not
+    // jump to the next CMS profile simply because of Next's default buckets.
+    imageSizes: [32, 48, 64, 96, 128, 256, 320],
+    deviceSizes: [384, 640, 750, 768, 828, 900, 1080, 1200, 1440, 1600, 1920, 2400, 3840],
     qualities: [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95],
   },
 };

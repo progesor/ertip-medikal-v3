@@ -2,7 +2,7 @@ import { preventUsedImageDeletion } from "@/lib/media/usage";
 import type { CollectionConfig } from "payload";
 import path from "path";
 import { getAnonymousMediaReadAccess } from "@/lib/security/protectedMedia";
-import { isSupportedImageMimeType } from "@/lib/imageOptimization/config";
+import { isSupportedImageMimeType, mediaBytesChanged } from "@/lib/imageOptimization/config";
 import {
   markImageOptimizationStale,
   removeOptimizedMediaVariants,
@@ -76,7 +76,9 @@ export const Media: CollectionConfig = {
       },
     ],
     afterChange: [
-      async ({ doc, req }) => {
+      async ({ doc, previousDoc, operation, req }) => {
+        // Localized alt/caption edits must not discard ready public images.
+        if (operation === "update" && !mediaBytesChanged(previousDoc, doc, Boolean(req.file))) return doc;
         await markRasterMediaChanged({
           id: doc.id,
           mimeType: doc.mimeType,

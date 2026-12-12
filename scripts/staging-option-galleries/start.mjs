@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 
 // Start the storefront immediately after schema migration. The standalone
-// staging worker publishes each product only after verifying its entire gallery.
+// staging worker uses the saved CMS profiles to prepare new gallery images.
 const site = (
   process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
   process.env.NEXT_PUBLIC_SERVER_URL?.trim()

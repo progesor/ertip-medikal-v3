@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useSiteLocale, useUiDictionary } from "@/providers/SiteLocaleProvider";
 
+import { gallerySizes } from "@/lib/imageOptimization/display";
 import { gallerySwipe } from "@/lib/catalog/gallery-swipe";
 import { showGalleryOnRight } from "@/lib/catalog/gallery-layout";
 import type { Product } from "@/payload-types";
@@ -236,7 +237,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
             fill
             className="object-contain"
             style={focusStyle(currentImage)}
-            sizes={currentImage.focus ? "1280px" : "(max-width: 1024px) 100vw, 50vw"}
+            sizes={gallerySizes("main", right, currentImage.focus?.zoom)}
             quality={85}
             preload={normalizedIndex === 0}
           />
@@ -283,7 +284,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
                     fill
                     className="object-contain"
                     style={focusStyle(image)}
-                    sizes={image.focus || right ? "240px" : "96px"}
+                    sizes={gallerySizes("thumbnail", right, image.focus?.zoom)}
                     quality={70}
                   />
                 </button>
@@ -378,7 +379,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
                 fill
                 className={currentImage.focus ? "" : "object-contain p-4 md:p-8"}
                 style={focusStyle(currentImage)}
-                sizes={currentImage.focus ? "1280px" : "100vw"}
+                sizes={gallerySizes("fullscreen", right, currentImage.focus?.zoom)}
                 quality={85}
               />
             </div>
@@ -412,7 +413,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
                     fill
                     className={image.focus ? "" : "object-contain p-1"}
                     style={focusStyle(image)}
-                    sizes={image.focus ? "160px" : "64px"}
+                    sizes={gallerySizes("strip", right, image.focus?.zoom)}
                     quality={70}
                   />
                 </button>

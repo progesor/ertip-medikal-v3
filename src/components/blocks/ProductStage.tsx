@@ -1,3 +1,4 @@
+import { stageSizes } from "@/lib/imageOptimization/display";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -73,7 +74,7 @@ export async function ProductStage({ block }: { block: Section<"productStage"> }
                 ? "group grid grid-cols-[32%_1fr] items-center gap-4 rounded-2xl border border-border/60 bg-background p-2.5 hover:border-primary/40 md:block md:p-3"
                 : "group block"}>
                 {item.image && <div className={`relative overflow-hidden rounded-xl bg-surface-muted ${compact ? "aspect-square md:aspect-[3/2]" : "aspect-[3/2]"}`}>
-                  <Image src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, (max-width: 1280px) 45vw, 600px"
+                  <Image src={item.image} alt="" fill sizes={stageSizes(items.length, compact)}
                     className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
                 </div>}
                 <div className={compact ? "py-1 md:px-1 md:pt-4" : "pt-4"}>

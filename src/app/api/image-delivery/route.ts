@@ -167,6 +167,7 @@ export async function GET(request: NextRequest) {
     Boolean(settings.activeFingerprint) &&
     settings.activeFingerprint === currentFingerprint &&
     (settings.status === "ready" ||
+      settings.status === "running" ||
       settings.status === "partial" ||
       settings.status === "stale");
 
@@ -195,6 +196,7 @@ export async function GET(request: NextRequest) {
     headers: {
       "Content-Type": getOptimizedImageContentType(settings.format),
       "Content-Length": String(optimized.byteLength),
+      "X-Image-Profile": profile,
       "Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
       ETag: `\"${settings.activeFingerprint}-${media.id}-${profile}\"`,
       "X-Content-Type-Options": "nosniff",
