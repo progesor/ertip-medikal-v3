@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chairViews } from "@/lib/catalog/chair-gallery";
-import { finishSwatch } from "@/lib/catalog/finish-swatch";
+import type { presentAttribute } from "@/lib/catalog/finish-swatch";
 import { ProductFacts } from "./ProductFacts";
 import { CopySelection, ProductSupport } from "./SelectionActions";
 import { VariantBrowser } from "./VariantBrowser";
@@ -360,6 +360,8 @@ export function ProductView({ product }: any) {
 
   const sharePath = shareSelection(getProductsPath(locale, product.slug), currentVariant, rows);
 
+  const shownAttributes: ReturnType<typeof presentAttribute>[] = product.attributes ?? [];
+  const hasColorOptions = shownAttributes.some(attribute => attribute.colorOption);
   const mediaVariant = useMemo(() => {
     if (!hasCompleteVariantSelection || !currentVariant) return null;
 
@@ -371,8 +373,8 @@ export function ProductView({ product }: any) {
     }
 
     if (product.inheritVariantImagesFromPrevious === false) return null;
-    // Never show a different upholstery colour as the selected variant.
-    if (attributes.some(({name}) => /renk|döşeme|colou?r|upholstery/i.test(name))) return null;
+    // Never inherit a previous colour, even in text-only mode.
+    if (hasColorOptions) return null;
 
     const currentIndex = product.variants.indexOf(currentVariant);
 
@@ -393,7 +395,7 @@ export function ProductView({ product }: any) {
   }, [
     currentVariant,
     hasCompleteVariantSelection,
-    attributes,
+    hasColorOptions,
     product.inheritVariantImagesFromPrevious,
     product.variants,
   ]);
@@ -511,8 +513,7 @@ export function ProductView({ product }: any) {
     });
   }, [chairColour, currentVariant?.title, mediaVariant, product.title, locale]);
 
-  const hasUpholstery = attributes.some(({ name }) => /renk|döşeme|colou?r|upholstery/i.test(name));
-  const selectedPhoto = hasUpholstery && mediaVariant === currentVariant ? variantImages[0] : null;
+  const selectedPhoto = hasColorOptions && mediaVariant === currentVariant ? variantImages[0] : null;
 
   const displayedProductImages = useMemo(() => {
     if (product.chairModel && selectedPhoto) {
@@ -671,7 +672,7 @@ export function ProductView({ product }: any) {
               {locale === "en" ? "Equipment may vary with your selection." : "Donanım seçiminize göre değişebilir."}
             </p>
           )}
-          {currentVariant && hasUpholstery && !selectedPhoto && (
+          {currentVariant && hasColorOptions && !selectedPhoto && (
             <p className="mt-3 flex gap-2 text-sm text-text-muted"><Info className="size-4 shrink-0" />
               {locale === "en" ? "General product photo. Your selected colour and options are listed in the summary." : "Genel ürün fotoğrafı. Seçtiğiniz renk ve donanımı seçim özetinde görebilirsiniz."}
             </p>
@@ -700,13 +701,13 @@ export function ProductView({ product }: any) {
             )}
             {(!rows.length || canAddToCart) && <CopySelection key={sharePath} locale={locale} href={sharePath} />}
           </div>
-          {Array.isArray(product.attributes) && product.attributes.length > 0 && (
+          {shownAttributes.length > 0 && (
             <div className="space-y-4">
               {unresolved && <p role="status" className="rounded-lg bg-surface-muted p-3 text-sm font-semibold">
                 {ambiguous ? (locale === "en" ? "This code has multiple options. Select the exact model below." : "Bu kod birden çok seçeneğe ait. Aşağıdaki listeden modeli seçin.") :
                   locale === "en" ? "This selection is unavailable. Choose another option." : "Bu seçim bulunamadı. Lütfen yeni bir seçim yapın."}
               </p>}
-              {product.attributes.map((attribute: any, index: number) => {
+              {shownAttributes.map((attribute, index) => {
                 const earlier = attributes.slice(0, index);
                 const available = keyedSelections?.filter(selection =>
                   earlier.every(({ name }) => selection[name] === selectedAttrs[name])
@@ -714,8 +715,7 @@ export function ProductView({ product }: any) {
                 const values = String(attribute.values || "").split("-").map(value => value.trim())
                   .filter(value => value && (!available || available.some(selection => selection[attribute.name] === value)));
 
-                const upholstery = attribute.name === "Döşeme" && values.length > 0 &&
-                  values.every(value => finishSwatch(Boolean(product.chairModel), product.slug, value));
+                const hasSwatches = values.some(value => Object.hasOwn(attribute.swatches, value));
 
                 function choose(value: string) {
                   if (selectedAttrs[attribute.name] === value) return;
@@ -736,17 +736,19 @@ export function ProductView({ product }: any) {
                     <legend className="mb-2 text-sm font-semibold text-text-main">
                       {catalogLabel(attribute.name, locale)}{dimensionLabel(attribute.name, values)}
                     </legend>
-                    <div className={upholstery
+                    <div className={hasSwatches
                       ? "grid grid-cols-3 gap-2 min-[360px]:grid-cols-4 sm:grid-cols-6 lg:grid-cols-5 xl:grid-cols-6"
                       : "flex flex-wrap gap-2"}>
                       {values.map(value => (
                         <label key={value} className="min-w-0 cursor-pointer">
                           <input name={`option-${index}`} type="radio" className="peer sr-only"
                             value={value} checked={selectedAttrs[attribute.name] === value} onChange={() => choose(value)} />
-                          {upholstery ? (
-                            <span className="flex h-full min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-surface px-1 py-1.5 text-center text-xs font-medium leading-tight text-text-main transition-colors hover:border-primary/70 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-bold peer-checked:ring-1 peer-checked:ring-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
-                              <span aria-hidden className="h-6 w-full max-w-14 rounded-md border border-text-main/10 shadow-inner"
-                                style={{ backgroundColor: finishSwatch(Boolean(product.chairModel), product.slug, value) }} />
+                          {hasSwatches ? (
+                            <span className="flex h-full min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-surface px-1 py-1.5 text-center text-xs font-medium leading-tight text-text-main [overflow-wrap:anywhere] transition-colors hover:border-primary/70 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-bold peer-checked:ring-1 peer-checked:ring-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
+                              {Object.hasOwn(attribute.swatches, value) && (
+                                <span aria-hidden className="h-6 w-full max-w-14 rounded-md border border-text-main/10 shadow-inner"
+                                  style={{ backgroundColor: attribute.swatches[value] }} />
+                              )}
                               {catalogLabel(value, locale)}
                             </span>
                           ) : (
@@ -757,10 +759,10 @@ export function ProductView({ product }: any) {
                         </label>
                       ))}
                     </div>
-                    {upholstery && selectedPhoto && (
+                    {hasSwatches && selectedPhoto && selectedAttrs[attribute.name] && (
                       <a href="#product-gallery" className="mt-3 flex min-h-12 items-center gap-3 rounded-xl bg-surface-muted pr-2 text-sm font-semibold text-primary lg:hidden">
                         <Image key={selectedPhoto.url} src={selectedPhoto.url} width={56} height={56} alt="" className="size-14 rounded-lg object-contain" />
-                        <span>{en ? "View in " : ""}{catalogLabel(selectedAttrs[attribute.name], locale)}{en ? "" : " rengini gör"}</span>
+                        <span>{en ? "View selection · " : "Seçimi gör · "}{catalogLabel(selectedAttrs[attribute.name], locale)}</span>
                       </a>
                     )}
                   </fieldset>

@@ -23,9 +23,8 @@ export function chairPreview(slug: string, attributes: unknown) {
   function photos(variant: CatalogVariant) {
     if (variant.isActive === false) return [];
     const colour = getVariantSelection(options, variant)["Döşeme"];
-    const finish = chairFinishes.get(colour);
-    if (!finish) return [];
-    const { tone } = finish;
+    const tone = chairFinishes.get(colour);
+    if (!tone) return [];
     return [{ image: { url: `/showroom/chairs/${model}-${tone}.webp` } }];
   }
   return { model, photos };

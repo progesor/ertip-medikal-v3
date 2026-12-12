@@ -2,19 +2,18 @@ import type { ChairModel } from "./chair-photos";
 import type { SiteLocale } from "../i18n/config";
 import type { ProductGalleryImage } from "@/types/product-gallery";
 
-// Representative upholstery samples from the studio backrests, independent of the UI theme.
 export const chairFinishes = new Map([
-  ["Beyaz", { tone: "white", swatch: "#eceaeb" }],
-  ["Mavi", { tone: "blue", swatch: "#99d7e7" }],
-  ["Bordo", { tone: "burgundy", swatch: "#6c2537" }],
-  ["Siyah", { tone: "black", swatch: "#323233" }],
-  ["Koyu Gri", { tone: "dark-gray", swatch: "#535257" }],
-  ["Turuncu", { tone: "orange", swatch: "#f69115" }],
-  ["Açık Yeşil", { tone: "light-green", swatch: "#c3df89" }],
-  ["Açık Gri", { tone: "light-gray", swatch: "#bfc1c5" }],
-  ["Mürdüm", { tone: "plum", swatch: "#9c3565" }],
-  ["Vizon", { tone: "taupe", swatch: "#937f74" }],
-  ["Bej", { tone: "beige", swatch: "#dfdaca" }],
+  ["Beyaz", "white"],
+  ["Mavi", "blue"],
+  ["Bordo", "burgundy"],
+  ["Siyah", "black"],
+  ["Koyu Gri", "dark-gray"],
+  ["Turuncu", "orange"],
+  ["Açık Yeşil", "light-green"],
+  ["Açık Gri", "light-gray"],
+  ["Mürdüm", "plum"],
+  ["Vizon", "taupe"],
+  ["Bej", "beige"],
 ]);
 
 // Each model has a fixed studio framing. Zoom into the selected upholstery itself

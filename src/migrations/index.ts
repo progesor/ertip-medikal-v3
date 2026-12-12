@@ -25,6 +25,7 @@ import * as migration_20261119_141442_catalog_studio from './20261119_141442_cat
 import * as migration_20261210_100948_localized_contact_phones from './20261210_100948_localized_contact_phones';
 import * as migration_20261211_172000_category_photo_ratio from './20261211_172000_category_photo_ratio';
 import * as migration_20261212_113824_product_gallery_layout from './20261212_113824_product_gallery_layout';
+import * as migration_20261212_133631_variant_color_options from './20261212_133631_variant_color_options';
 
 export const migrations = [
   {
@@ -160,6 +161,11 @@ export const migrations = [
   {
     up: migration_20261212_113824_product_gallery_layout.up,
     down: migration_20261212_113824_product_gallery_layout.down,
-    name: '20261212_113824_product_gallery_layout'
+    name: '20261212_113824_product_gallery_layout',
+  },
+  {
+    up: migration_20261212_133631_variant_color_options.up,
+    down: migration_20261212_133631_variant_color_options.down,
+    name: '20261212_133631_variant_color_options'
   },
 ];

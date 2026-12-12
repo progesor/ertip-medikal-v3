@@ -1,3 +1,5 @@
+import { getThemeSettings } from "@/lib/catalog/theme-settings";
+import { presentAttribute } from "@/lib/catalog/finish-swatch";
 import { chairPreview } from "@/lib/catalog/chair-photos";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { stoolPreview } from "@/lib/catalog/stool-photos";
@@ -188,14 +190,18 @@ export default async function ProductDetailPage({ params }: Args) {
 
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
-  const [studio, ...details] = await studioImages(slug, product.title);
+  const [[studio, ...details], theme] = await Promise.all([
+    studioImages(slug, product.title),
+    getThemeSettings(payload),
+  ]);
   // studioImages is populated only on the test host. Keep live CMS media authoritative.
   const chair = studio && chairPreview(slug, product.attributes);
   const optionPhotos = chair?.photos ?? (studio && stoolPreview(slug, product.attributes));
   const closeUps = studio && !optionPhotos ? studioDetails(studio, locale) : [];
   const productForClient = {
     id: product.id, slug: product.slug, title: product.title, description: product.description,
-    shortDescription: product.shortDescription, specs: product.specs, attributes: product.attributes,
+    shortDescription: product.shortDescription, specs: product.specs,
+    attributes: product.attributes?.map(attribute => presentAttribute(attribute, theme.variantColors)),
     width: product.width, height: product.height, depth: product.depth, weight: product.weight,
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
     mainImage: studio ?? product.mainImage,

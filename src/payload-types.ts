@@ -350,6 +350,19 @@ export interface Product {
     | {
         name: string;
         values: string;
+        /**
+         * Otomatik seçim Renk, Kapak rengi ve Döşeme gibi özelliklerde renkleri gösterir. Başka bir özellik için Renkleri göster seçeneğini kullanın.
+         */
+        swatchMode?: ('auto' | 'color' | 'text') | null;
+        swatchColors?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -1706,6 +1719,8 @@ export interface ProductsSelect<T extends boolean = true> {
     | {
         name?: T;
         values?: T;
+        swatchMode?: T;
+        swatchColors?: T;
         id?: T;
       };
   triggerVariantGeneration?: T;
@@ -2926,6 +2941,15 @@ export interface ThemeSetting {
    * Kartların, butonların ve formların ne kadar yuvarlak hatlı olacağını belirler.
    */
   borderRadius: 'sharp' | 'subtle' | 'modern' | 'premium' | 'soft' | 'bubbly' | 'pill';
+  variantColors?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3148,6 +3172,7 @@ export interface EmailSettingsSelect<T extends boolean = true> {
 export interface ThemeSettingsSelect<T extends boolean = true> {
   colorPalette?: T;
   borderRadius?: T;
+  variantColors?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

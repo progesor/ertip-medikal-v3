@@ -13,6 +13,7 @@ import { FloatingActionButton } from "@/components/layout/FloatingActionButton";
 
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
+import { getThemeSettings } from "@/lib/catalog/theme-settings";
 import { themePalettes, radiusConfig } from "@/lib/themeConfig";
 import { serverEnv } from "@/lib/config/env";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
@@ -81,9 +82,7 @@ export default async function RootLayout({
   const payload = await getPayload({ config: configPromise });
 
   const [themeSettings, uiDictionary] = await Promise.all([
-    payload
-      .findGlobal({ slug: "themeSettings" })
-      .catch(() => ({ colorPalette: "dark-luxury", borderRadius: "modern" })),
+    getThemeSettings(payload),
     getResolvedUiDictionary(locale),
   ]);
 

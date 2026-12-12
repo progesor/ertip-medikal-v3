@@ -1,0 +1,71 @@
+.panel {
+  padding: 1rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+}
+.panel p {
+  margin: 0.35rem 0 0.75rem;
+  color: var(--theme-elevation-700);
+  font-size: 0.92rem;
+}
+.panel summary, .panel button, .panel input[type="color"] {
+  cursor: pointer;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.cell, .cell label, .add {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.cell {
+  flex-wrap: wrap;
+  background: var(--theme-input-bg, var(--theme-bg));
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s);
+  padding: 0.6rem;
+}
+.cell label {
+  flex: 1 1 7rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel input[type="color"] {
+  flex: none;
+  width: 2.6rem;
+  height: 2.35rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.panel input[type="text"] {
+  background: var(--theme-input-bg, var(--theme-bg));
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: var(--style-radius-s);
+  padding: 0.4rem;
+  color: inherit;
+}
+.hex {
+  width: 5.8rem;
+  font-family: var(--font-mono);
+}
+.panel button {
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  color: var(--theme-elevation-800);
+  padding: 0.3rem;
+}
+.panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.add {
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}

@@ -1,3 +1,4 @@
+import { validatePalette } from "@/lib/catalog/finish-swatch";
 import { GlobalConfig } from "payload";
 
 export const ThemeSettings: GlobalConfig = {
@@ -92,7 +93,15 @@ export const ThemeSettings: GlobalConfig = {
           "Kartların, butonların ve formların ne kadar yuvarlak hatlı olacağını belirler.",
       },
     },
-    // İŞTE YENİ EKLENEN CANLI ÖNİZLEME ALANI
+    {
+      name: "variantColors",
+      label: "Ortak varyasyon renkleri",
+      type: "json",
+      validate: validatePalette,
+      admin: {
+        components: { Field: "/components/admin/PaletteField#PaletteField" },
+      },
+    },
     {
       name: "themePreview",
       type: "ui",

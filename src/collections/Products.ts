@@ -1,4 +1,5 @@
 import type { CollectionConfig, TextFieldSingleValidation } from "payload";
+import { validatePalette } from "@/lib/catalog/finish-swatch";
 import { metaFields } from "@/fields/meta";
 import { slugField } from "@/fields/slug";
 
@@ -346,6 +347,30 @@ export const Products: CollectionConfig = {
                   type: "textarea",
                   label: "Değerler",
                   required: true,
+                },
+                {
+                  name: "swatchMode",
+                  label: "Seçeneklerin görünümü",
+                  type: "select",
+                  defaultValue: "auto",
+                  options: [
+                    { label: "Otomatik", value: "auto" },
+                    { label: "Renkleri göster", value: "color" },
+                    { label: "Sadece metin", value: "text" },
+                  ],
+                  admin: {
+                    isClearable: false,
+                    description: "Otomatik seçim Renk, Kapak rengi ve Döşeme gibi özelliklerde renkleri gösterir. Başka bir özellik için Renkleri göster seçeneğini kullanın.",
+                  },
+                },
+                {
+                  name: "swatchColors",
+                  label: "Ürüne özel renkler",
+                  type: "json",
+                  validate: validatePalette,
+                  admin: {
+                    components: { Field: "/components/admin/PaletteField#PaletteField" },
+                  },
                 },
               ],
             },
