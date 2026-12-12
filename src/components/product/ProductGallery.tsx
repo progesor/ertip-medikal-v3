@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes } from "react";
 import Image from "next/image";
 import {
   ChevronLeft,
@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useUiDictionary } from "@/providers/SiteLocaleProvider";
 
+import { gallerySwipe } from "@/lib/catalog/gallery-swipe";
 import { showGalleryOnRight } from "@/lib/catalog/gallery-layout";
 import type { Product } from "@/payload-types";
 import type { ProductGalleryImage } from "@/types/product-gallery";
@@ -33,6 +34,9 @@ type ProductGalleryProps = {
 };
 
 export function ProductGallery({ images, productTitle, layout = "bottom" }: ProductGalleryProps) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swiped = useRef(false);
   const thumbnails = useRef<HTMLDivElement>(null);
   const fullscreenThumbnails = useRef<HTMLDivElement>(null);
   const dictionary = useUiDictionary();
@@ -83,31 +87,49 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
     });
   }, [safeImages.length]);
 
-  useEffect(() => {
-    if (!isFullscreenOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsFullscreenOpen(false);
+  const swipe: HTMLAttributes<HTMLDivElement> = hasMultipleImages ? {
+    style: { touchAction: "pan-y pinch-zoom" },
+    onPointerDown(event) {
+      swiped.current = false;
+      if (!event.isPrimary || event.button !== 0) {
+        drag.current = null;
+        return;
       }
-
-      if (event.key === "ArrowLeft") {
-        goToPrevious();
+      drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (event.target instanceof Element) event.target.setPointerCapture(event.pointerId);
+    },
+    onPointerCancel() { drag.current = null; },
+    onPointerUp(event) {
+      const start = drag.current;
+      drag.current = null;
+      if (!start || start.id !== event.pointerId) return;
+      const step = gallerySwipe(event.clientX - start.x, event.clientY - start.y);
+      if (!step) return;
+      swiped.current = true;
+      if (step > 0) goToNext();
+      else goToPrevious();
+    },
+    onClickCapture(event) {
+      // The pointer release can also generate a click on the expand button.
+      if (swiped.current && event.detail > 0) {
+        event.preventDefault();
+        event.stopPropagation();
       }
+      swiped.current = false;
+    },
+  } : {};
 
-      if (event.key === "ArrowRight") {
-        goToNext();
-      }
-    };
-
+  useLayoutEffect(() => {
+    const panel = modal.current;
+    if (!isFullscreenOpen || !panel) return;
+    const previous = document.body.style.overflow;
+    panel.showModal();
     document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-
     return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
+      panel.close();
+      document.body.style.overflow = previous;
     };
-  }, [goToNext, goToPrevious, isFullscreenOpen]);
+  }, [isFullscreenOpen]);
 
   if (!safeImages.length || !currentImage) {
     return (
@@ -122,17 +144,19 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
       <div className={right
         ? "grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,4fr)_minmax(0,1fr)]"
         : "flex flex-col gap-4"}>
-        <div className={cn(
+        <div {...swipe} className={cn(
           "product-media group relative overflow-hidden rounded-[var(--radius-xl)] border border-border/80",
           right && !shortColumn ? "aspect-square" : "aspect-[4/3]",
         )}>
           <button
             type="button"
             onClick={() => setIsFullscreenOpen(true)}
-            className="absolute right-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-surface/90 text-text-muted shadow-sm backdrop-blur transition hover:border-primary hover:text-primary"
+            className="absolute inset-0 z-10 cursor-zoom-in rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
             aria-label={dictionary.gallery.expand}
           >
-            <Expand className="h-4 w-4" />
+            <span className="absolute right-3 top-3 grid size-11 place-items-center rounded-full border border-border/80 bg-surface/90 text-text-muted shadow-sm backdrop-blur transition group-hover:border-primary group-hover:text-primary">
+              <Expand aria-hidden className="size-4" />
+            </span>
           </button>
 
           {hasMultipleImages && (
@@ -169,7 +193,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
           />
 
           {hasMultipleImages && !right && !hasDetailViews && (
-            <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border/70 bg-surface/90 px-3 py-1 text-xs font-bold text-text-muted shadow-sm backdrop-blur">
+            <div className="pointer-events-none absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border/70 bg-surface/90 px-3 py-1 text-xs font-bold text-text-muted shadow-sm backdrop-blur">
               {normalizedIndex + 1} / {safeImages.length}
             </div>
           )}
@@ -221,7 +245,13 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
       </div>
 
       {isFullscreenOpen && (
-        <div className="fixed inset-0 z-[120] flex flex-col bg-surface-inverse/95 p-4 backdrop-blur-xl">
+        <dialog ref={modal} aria-label={productTitle || dictionary.gallery.productImageTitle}
+          className="fixed inset-0 m-0 flex h-dvh max-h-none w-full max-w-none flex-col bg-surface-inverse/95 p-4 backdrop:bg-surface-inverse/60"
+          onCancel={() => setIsFullscreenOpen(false)}
+          onKeyDown={event => {
+            if (event.key === "ArrowLeft") goToPrevious();
+            if (event.key === "ArrowRight") goToNext();
+          }}>
           <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 pb-4">
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-surface-inverse-foreground">
@@ -244,8 +274,8 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
             </button>
           </div>
 
-          <div className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center overflow-hidden rounded-[var(--radius-2xl)] border border-surface-inverse-foreground/10 bg-surface-inverse/60"
-            style={hasDetailViews ? { containerType: "size" } : undefined}>
+          <div {...swipe} className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center overflow-hidden rounded-[var(--radius-2xl)] border border-surface-inverse-foreground/10 bg-surface-inverse/60"
+            style={{ ...swipe.style, containerType: hasDetailViews ? "size" : undefined }}>
             {hasMultipleImages && (
               <>
                 <button
@@ -273,6 +303,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
               : "absolute inset-0"}>
               <Image
                 src={currentImage.url}
+                draggable={false}
                 alt={currentImage.alt || productTitle || dictionary.gallery.productImage}
                 fill
                 className={currentImage.focus ? "" : "object-contain p-4 md:p-8"}
@@ -319,7 +350,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
               ))}
             </div>
           )}
-        </div>
+        </dialog>
       )}
     </>
   );
