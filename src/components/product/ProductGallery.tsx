@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useUiDictionary } from "@/providers/SiteLocaleProvider";
+import { useSiteLocale, useUiDictionary } from "@/providers/SiteLocaleProvider";
 
 import { gallerySwipe } from "@/lib/catalog/gallery-swipe";
 import { showGalleryOnRight } from "@/lib/catalog/gallery-layout";
@@ -31,9 +31,10 @@ type ProductGalleryProps = {
   images: ProductGalleryImage[];
   productTitle?: string;
   layout?: Product["galleryLayout"];
+  landscapeDetails?: boolean;
 };
 
-export function ProductGallery({ images, productTitle, layout = "bottom" }: ProductGalleryProps) {
+export function ProductGallery({ images, productTitle, layout = "bottom", landscapeDetails = false }: ProductGalleryProps) {
   const opener = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -41,6 +42,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
   const thumbnails = useRef<HTMLDivElement>(null);
   const fullscreenThumbnails = useRef<HTMLDivElement>(null);
   const dictionary = useUiDictionary();
+  const locale = useSiteLocale();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
 
@@ -154,7 +156,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
         : "flex flex-col gap-4"}>
         <div {...swipe} className={cn(
           "product-media group relative overflow-hidden rounded-[var(--radius-xl)] border border-border/80",
-          right && !shortColumn ? "aspect-square" : "aspect-[4/3]",
+          landscapeDetails ? "aspect-[3/2]" : right && !shortColumn ? "aspect-square" : "aspect-[4/3]",
         )}>
           <button
             type="button"
@@ -170,7 +172,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
             </span>
           </button>
 
-          {hasMultipleImages && (
+          {hasMultipleImages && !landscapeDetails && (
             <>
               <button
                 type="button"
@@ -255,6 +257,29 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
         )}
       </div>
 
+      {landscapeDetails && (
+        <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+          <p role="status" aria-atomic="true" className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 tabular-nums text-text-muted">{normalizedIndex + 1} / {safeImages.length}</span>
+            <span className="truncate font-semibold">
+              {currentImage.focus?.label || (normalizedIndex === 0
+                ? (locale === "en" ? "Overview" : "Genel görünüm")
+                : dictionary.gallery.productImage)}
+            </span>
+          </p>
+          <div className="flex shrink-0 gap-1">
+            <button type="button" onClick={goToPrevious} aria-label={dictionary.gallery.previous}
+              className="grid size-11 place-items-center rounded-full border border-border text-primary hover:bg-surface-muted">
+              <ChevronLeft aria-hidden className="size-5" />
+            </button>
+            <button type="button" onClick={goToNext} aria-label={dictionary.gallery.next}
+              className="grid size-11 place-items-center rounded-full border border-border text-primary hover:bg-surface-muted">
+              <ChevronRight aria-hidden className="size-5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {isFullscreenOpen && (
         <dialog ref={modal} aria-label={productTitle || dictionary.gallery.productImageTitle}
           className="fixed inset-0 m-0 flex h-dvh max-h-none w-full max-w-none flex-col bg-surface-inverse/95 p-4 backdrop:bg-surface-inverse/60"
@@ -326,9 +351,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
           </div>
 
           {hasMultipleImages && (
-            <div ref={fullscreenThumbnails} className={cn("mx-auto mt-4 flex w-full max-w-7xl gap-2 overflow-x-auto pb-1",
-              hasDetailViews && "justify-center"
-            )}>
+            <div ref={fullscreenThumbnails} className="mx-auto mt-4 flex w-full max-w-7xl gap-2 overflow-x-auto pb-1">
               {safeImages.map((image, index) => (
                 <button
                   key={`fullscreen-${image.url}-${index}`}
@@ -337,7 +360,8 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
                   aria-pressed={normalizedIndex === index}
                   className={cn(
                     "relative overflow-hidden rounded-[var(--radius)] bg-surface-inverse-foreground/10 transition",
-                    hasDetailViews ? "aspect-square w-16" : "size-16 shrink-0",
+                    "size-16 shrink-0",
+                    hasDetailViews && "first:ml-auto last:mr-auto",
                     normalizedIndex === index
                       ? "border-2 border-primary"
                       : "border border-surface-inverse-foreground/15 opacity-70 hover:opacity-100",

@@ -29,9 +29,17 @@ export function CopySelection({ href, locale }: { href: string; locale: SiteLoca
   }
   return (
     <>
-      <button type="button" onClick={copy} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+      <button type="button" onClick={copy}
+        className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline sm:gap-1.5">
         {feedback === "copied" ? <Check aria-hidden className="size-4" /> : <Link2 aria-hidden className="size-4" />}
-        <span aria-live="polite">{feedback === "copied" ? (en ? "Link copied" : "Kopyalandı") : (en ? "Copy link" : "Bağlantıyı kopyala")}</span>
+        <span aria-live="polite">
+          {feedback === "copied" ? (en ? "Link copied" : "Kopyalandı") : en ? "Copy link" : (
+            <>
+              <span className="hidden sm:inline">Bağlantıyı kopyala</span>
+              <span className="sm:hidden"><span className="sr-only">Bağlantıyı </span>Kopyala</span>
+            </>
+          )}
+        </span>
       </button>
       {feedback === "manual" && (
         <label className="basis-full text-sm">

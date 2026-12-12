@@ -528,13 +528,20 @@ export function ProductView({ product }: any) {
       ...sharedProductImages,
     ];
 
-    return images.filter((image) => {
+    const unique = images.filter((image) => {
       if (seenUrls.has(image.url)) return false;
 
       seenUrls.add(image.url);
       return true;
     });
+    const [main, ...rest] = unique;
+    // Close-ups share the original URL. Only append them if that photo is still the lead.
+    if (product.studioDetails?.length && main?.url === product.studioDetails[0].url) {
+      return [main, ...product.studioDetails, ...rest];
+    }
+    return unique;
   }, [
+    product.studioDetails,
     locale,
     selectedPhoto,
     product.chairModel,
@@ -652,6 +659,7 @@ export function ProductView({ product }: any) {
                 : "default"
           }
           images={displayedProductImages}
+          landscapeDetails={Boolean(product.studioDetails?.length && displayedProductImages[1]?.focus)}
           layout={product.galleryLayout}
           productTitle={
             variantImages.length > 0
@@ -684,15 +692,16 @@ export function ProductView({ product }: any) {
             </p>
           )}
 
-          <div className="-mt-2 flex flex-wrap items-center gap-x-5 border-b border-border/80 pb-1">
+          <div className="-mt-2 flex flex-wrap items-center gap-x-3 border-b border-border/80 pb-1 text-xs sm:gap-x-5 sm:text-sm">
             {hasSpecs && <button type="button" onClick={() => showSection("description", "product-specs")}
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-              <Ruler aria-hidden className="size-4" />
-              {en ? "Specifications" : "Teknik özellikler"}
+              className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline sm:gap-1.5">
+              <Ruler aria-hidden className="hidden size-4 sm:block" />
+              <span className="sm:hidden">{en ? "Specs" : "Özellikler"}</span>
+              <span className="hidden sm:inline">{en ? "Specifications" : "Teknik özellikler"}</span>
             </button>}
             {rows.length > 1 && (
               <button type="button" onClick={() => showSection("variants", "product-information")}
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+                className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline sm:gap-1.5">
                 {en ? "Models" : "Modeller"} ({rows.length})
               </button>
             )}
@@ -854,7 +863,8 @@ export function ProductView({ product }: any) {
           )}
         </TabsList>
 
-        <TabsContent value="description" className="max-w-none">
+        {/* Keep the specs mounted for a jump from another tab and retain the expanded rows. */}
+        <TabsContent value="description" forceMount hidden={activeTab !== "description"} className="max-w-none">
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3 lg:gap-12">
             <div className="min-w-0 space-y-8 leading-relaxed text-text-muted lg:col-span-2">
               {product.description ? (

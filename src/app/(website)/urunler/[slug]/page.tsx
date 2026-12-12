@@ -1,6 +1,7 @@
 import { chairPreview } from "@/lib/catalog/chair-photos";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { stoolPreview } from "@/lib/catalog/stool-photos";
+import { studioDetails } from "@/lib/catalog/studio-details";
 import { studioImages } from "@/lib/catalog/showroom";
 import { publicDocuments, productSchema } from "@/lib/catalog/presentation";
 import { serverEnv } from "@/lib/config/env";
@@ -197,6 +198,7 @@ export default async function ProductDetailPage({ params }: Args) {
     width: product.width, height: product.height, depth: product.depth, weight: product.weight,
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
     mainImage: studio ?? product.mainImage,
+    studioDetails: studio && !optionPhotos ? studioDetails(studio, locale) : [],
     chairModel: chair?.model,
     galleryLayout: product.galleryLayout ?? "auto",
     gallery: optionPhotos ? [] : [...details.map(image => ({ image })), ...(product.gallery ?? [])],
