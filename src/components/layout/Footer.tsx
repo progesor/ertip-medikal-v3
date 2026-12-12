@@ -121,7 +121,7 @@ export async function Footer() {
             </div>
           )}
           {contacts.map((column, i) => (
-            <div key={column.id || i} className="min-w-0 border-t border-current/15 py-5 text-sm md:border-0 md:py-0 lg:order-last">
+            <div key={column.id || i} className="min-w-0 border-t border-surface-inverse-foreground/15 py-5 text-sm md:border-0 md:py-0 lg:order-last">
               <h2 className="mb-2 text-base font-semibold md:mb-3">{column.title}</h2>
               <div className="flex flex-wrap items-center gap-x-5">
                 {column.showPhone && contact?.phone && (
@@ -159,13 +159,13 @@ export async function Footer() {
           ))}
         </div>
 
-        <div className="border-current/15 md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:border-t md:py-3">
+        <div className="border-surface-inverse-foreground/15 md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:border-t md:py-3">
           {legal.length > 0 && (
             <FooterMenu title={en ? "Legal" : "Yasal"} legal>
               <FooterLinks items={legal} legal />
             </FooterMenu>
           )}
-          <div className="flex flex-col gap-1 border-t border-current/15 pt-5 text-xs leading-relaxed md:-order-1 md:border-0 md:pt-0">
+          <div className="flex flex-col gap-1 border-t border-surface-inverse-foreground/15 pt-5 text-xs leading-relaxed md:-order-1 md:border-0 md:pt-0">
             <p className="opacity-70">{footer?.copyright}</p>
           </div>
           {credit && (

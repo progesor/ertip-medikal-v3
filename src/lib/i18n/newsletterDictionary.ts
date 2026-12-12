@@ -2,7 +2,7 @@ import type { SiteLocale } from "@/lib/i18n/config";
 
 const newsletterDictionaries = {
   tr: {
-    emailPlaceholder: "E-Posta adresinizi girin...",
+    emailPlaceholder: "E-posta adresiniz",
     error: "Bir hata oluştu. Lütfen tekrar deneyin.",
     connectionError: "Bağlantı hatası yaşandı.",
     subscribing: "Kayıt...",
@@ -10,7 +10,7 @@ const newsletterDictionaries = {
     defaultButton: "Kayıt Ol",
   },
   en: {
-    emailPlaceholder: "Enter your email address...",
+    emailPlaceholder: "Email address",
     error: "Something went wrong. Please try again.",
     connectionError: "A connection error occurred.",
     subscribing: "Subscribing...",

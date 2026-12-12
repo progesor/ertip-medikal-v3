@@ -73,7 +73,7 @@ export function NewsletterFormClient({ buttonText }: { buttonText?: string | nul
         />
       </div>
 
-      <div className="relative min-w-0 flex-[1_1_10rem]">
+      <div className="relative min-w-0 flex-[1_1_11rem]">
         <Input
           name="email"
           type="email"

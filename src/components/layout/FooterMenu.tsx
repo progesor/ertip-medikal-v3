@@ -11,7 +11,7 @@ export function FooterMenu({ title, children, legal = false }: {
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   return (
-    <nav aria-label={title} className="border-t border-current/15 md:border-0">
+    <nav aria-label={title} className="border-t border-surface-inverse-foreground/15 md:border-0">
       <button type="button" aria-expanded={expanded} aria-controls={id}
         onClick={() => setExpanded(value => !value)}
         className="flex min-h-[3.25rem] w-full items-center justify-between gap-3 text-left text-sm font-semibold md:hidden">
