@@ -142,6 +142,13 @@ test("document search and language filters work together and reset", async ({ pa
   await expect(zoom).toBeEnabled();
   await page.keyboard.press("ArrowLeft");
   await expect(dialog).toHaveAccessibleName("ISO 13485 · English");
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect.poll(() => dialog.getByAltText("ISO 13485 · English", { exact: true })
+    .evaluate(img => img.getBoundingClientRect().height)).toBeGreaterThan(260);
+  await expect(zoom).toBeInViewport();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await dialog.getByRole("button", { name: "2 / 2 · ISO 13485 - Capillus LLC · English" }).click();
+  await expect(dialog).toHaveAccessibleName("ISO 13485 - Capillus LLC · English");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(card).toBeFocused();

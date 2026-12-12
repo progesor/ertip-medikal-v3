@@ -136,8 +136,8 @@ export function CertificateGridBlock({ title, certificates, first }: { title?: s
         </div>
       </div>
       {viewing && current && (
-        <CertificateViewer doc={current} groupLabel={current.group ? labels[current.group] : dictionary.document}
-          index={position} count={list.length} onMove={move} onClose={() => setViewing(false)} />
+        <CertificateViewer documents={list} groupLabel={current.group ? labels[current.group] : dictionary.document}
+          index={position} onMove={move} onClose={() => setViewing(false)} />
       )}
     </section>
   );

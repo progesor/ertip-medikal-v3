@@ -29,7 +29,6 @@
 
 :global(html):has(.viewer[open]) {
   overflow: hidden;
-  scrollbar-gutter: stable;
 }
 
 .preview {
@@ -68,7 +67,20 @@
   padding: 1.25rem clamp(1.25rem, 2.2vw, 2rem);
 }
 
-@media (max-width: 55.99rem) and (orientation: portrait), (max-width: 39.99rem) {
+.thumbnails { display: none; }
+
+@media (min-width: 56rem) and (min-height: 39rem) {
+  :global(html):has(.viewer[open]) { scrollbar-gutter: stable; }
+  .thumbnails {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .5rem;
+    flex-basis: 100%;
+    margin: .25rem 0 1rem;
+  }
+}
+
+@media (max-width: 55.99rem) and (orientation: portrait), (max-width: 30rem) {
   .viewer {
     width: 100%;
     height: 100dvh;
@@ -98,11 +110,17 @@
   .actions { padding: .75rem 1rem max(.75rem, env(safe-area-inset-bottom)); }
 }
 
-@media (max-height: 32rem) and (min-width: 40rem) {
+@media (max-height: 32rem) and (min-width: 30.01rem) and (orientation: landscape) {
   .viewer { width: 100%; height: 100dvh; border-radius: 0; }
-  .viewer[open] { grid-template-columns: minmax(0, 1fr) min(45vw, 21rem); }
+  .viewer[open] { grid-template-columns: minmax(0, 1fr) clamp(15rem, 47vw, 21rem); }
   .info, .nav, .actions { padding: .5rem .875rem; }
-  .info .title { font-size: 1.125rem; margin: .5rem 0; }
+  .info .title { font-size: 1.125rem; line-height: 1.3; margin: .5rem 0; }
   .info .meta { margin-top: .5rem; }
   .preview { padding: .5rem; }
+  .actions { padding-inline: .5rem; }
+  .actions > :is(button,a) { padding-inline: .25rem; font-size: .8125rem; }
+}
+
+@media (max-height: 32rem) and (max-width: 34rem) {
+  .actions svg { display: none; }
 }

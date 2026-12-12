@@ -9,10 +9,9 @@ import { useSiteLocale } from "@/providers/SiteLocaleProvider";
 import styles from "./CertificateViewer.module.css";
 
 type ViewerProps = {
-  doc: ReturnType<typeof certificateInfo>;
+  documents: ReturnType<typeof certificateInfo>[];
   groupLabel: string;
   index: number;
-  count: number;
   onMove: (by: number) => void;
   onClose: () => void;
 };
@@ -20,7 +19,10 @@ type ViewerProps = {
 type Zoom = { width: number; height: number; x: number; y: number };
 const control = "grid size-11 shrink-0 place-items-center rounded-full border border-border bg-surface text-text-main shadow-sm transition hover:border-primary/30 hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring";
 
-export function CertificateViewer({ doc, groupLabel, index, count, onMove, onClose }: ViewerProps) {
+export function CertificateViewer({ documents, groupLabel, index, onMove, onClose }: ViewerProps) {
+  const doc = documents[index];
+  const count = documents.length;
+  const firstThumb = Math.max(0, Math.min(index - 2, count - 5));
   const dictionary = getCertificateDictionary(useSiteLocale());
   const dialog = useRef<HTMLDialogElement>(null);
   const pane = useRef<HTMLDivElement>(null);
@@ -58,7 +60,7 @@ export function CertificateViewer({ doc, groupLabel, index, count, onMove, onClo
   }
 
   function move(by: number) {
-    if (count < 2) return;
+    if (count < 2 || by === 0) return;
     setZoom(null);
     setFailed(false);
     setReady(false);
@@ -155,6 +157,23 @@ export function CertificateViewer({ doc, groupLabel, index, count, onMove, onClo
         )}
       </div>
       <div className={`${styles.actions} border-t border-border`}>
+        {count > 1 && (
+          <div className={styles.thumbnails}>
+            {documents.slice(firstThumb, firstThumb + 5).map((item, offset) => {
+              const position = firstThumb + offset;
+              return (
+                <button key={item.id || position} type="button"
+                  aria-label={`${position + 1} / ${count} · ${item.label}`} title={item.label}
+                  aria-current={position === index ? "true" : undefined} onClick={() => move(position - index)}
+                  className="relative grid aspect-[3/4] place-items-center rounded-lg border border-border bg-surface-muted transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring aria-current:border-primary aria-current:ring-1 aria-current:ring-primary">
+                  {item.image?.url
+                    ? <Image src={item.image.url} fill sizes="64px" alt="" className="object-contain p-1.5" />
+                    : <FileText aria-hidden className="size-5" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
         {preview && (
           <button type="button" onClick={() => toggleZoom()} disabled={!ready}
             className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border px-2 text-sm font-semibold text-text-main hover:bg-surface-muted disabled:opacity-50">
