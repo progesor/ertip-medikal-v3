@@ -1,11 +1,16 @@
 import type { Media, Product } from "@/payload-types";
+import type { SiteLocale } from "@/lib/i18n/config";
 import type { CatalogVariant, ProductFilm } from "@/types/product-presentation";
 import { codeKey, codeMatches } from "./selection";
 import samples from "./showroom-media.json";
 
 type Asset = Pick<Media, "id" | "url" | "mimeType" | "alt" | "caption"> | number | null;
 type Variant = CatalogVariant & { variantDetail?: Asset };
-type Preview = { film?: ProductFilm; details?: Record<string, string> };
+type Preview = {
+  film?: ProductFilm;
+  captions?: Record<SiteLocale, string>;
+  details?: Record<string, string>;
+};
 const previews: Record<string, Preview> = samples;
 export const filmTypes = ["video/mp4", "video/webm"];
 export const photoTypes = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
@@ -25,15 +30,19 @@ export function productMedia(
   },
   preview: boolean,
   protectedIds?: ReadonlySet<string>,
+  locale: SiteLocale = "tr",
 ) {
   const sample = preview && product.slug && Object.hasOwn(previews, product.slug) ? previews[product.slug] : undefined;
   const video = publicAsset(product.promoFilm, filmTypes, protectedIds);
+  const previewFilm = !product.promoFilm && sample?.film
+    ? { ...sample.film, caption: sample.captions?.[locale] }
+    : undefined;
   const film: ProductFilm | undefined = video ? {
     landscape: video.url,
     portrait: publicAsset(product.promoFilmMobile, filmTypes, protectedIds)?.url,
     poster: publicAsset(product.promoFilmPoster, photoTypes, protectedIds)?.url,
     caption: video.caption,
-  } : product.promoFilm ? undefined : sample?.film;
+  } : previewFilm;
 
   function closeUp(row: Variant): CatalogVariant["detailPhoto"] {
     if (row.isActive === false) return;

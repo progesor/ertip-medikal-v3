@@ -1,4 +1,69 @@
 {
+  "ertip-crown-fue-micromotor-for-long-hair": {
+    "film": {
+      "landscape": "/showroom/films/crown.mp4",
+      "portrait": "/showroom/films/crown-vertical.mp4",
+      "poster": "/showroom/films/crown.jpg",
+      "animation": true,
+      "durationSeconds": 20
+    },
+    "captions": {
+      "tr": "Gri Crown 710-002 modelinin temsilî 3B animasyonu. Fiziksel tuşlu panel, 3,5 inç TFT LCD ekran ve 10 açı seçeneği gösteriliyor. Oklar sürekli dönüşü ve osilasyonu simgeliyor.",
+      "en": "Illustrative 3D animation of the grey Crown 710-002 with physical controls, a 3.5-inch TFT LCD and 10 angle settings. The arrows illustrate continuous rotation and oscillation."
+    }
+  },
+  "ertip-fue-micromotor": {
+    "film": {
+      "landscape": "/showroom/films/fue.mp4",
+      "portrait": "/showroom/films/fue-vertical.mp4",
+      "poster": "/showroom/films/fue.jpg",
+      "animation": true,
+      "durationSeconds": 20
+    },
+    "captions": {
+      "tr": "Gümüş renkli 210-004 modelinin MH24 piyasemenle temsilî 3B animasyonu. Filmde hız ayarı, ileri ve geri dönüş seçenekleri ile piyasemen gösteriliyor.",
+      "en": "Illustrative 3D animation of the silver 210-004 with the MH24 handpiece. The film shows the speed dial, forward and reverse controls and the handpiece."
+    }
+  },
+  "slotted-motorized-fue-punch-for-long-hair": {
+    "film": {
+      "landscape": "/showroom/films/slotted.mp4",
+      "portrait": "/showroom/films/slotted-vertical.mp4",
+      "poster": "/showroom/films/slotted.jpg",
+      "animation": true,
+      "durationSeconds": 16
+    },
+    "captions": {
+      "tr": "Uzun saç punch’ının yarığını ve yıldız biçimli ağzını gösteren temsilî 3B animasyon. Filmde uç profili büyütülmüştür.",
+      "en": "Illustrative 3D animation of the long-hair punch. The magnified view shows the slot and the star-shaped rim."
+    }
+  },
+  "xs-extra-safe-motorized-fue-punch": {
+    "film": {
+      "landscape": "/showroom/films/xs.mp4",
+      "portrait": "/showroom/films/xs-vertical.mp4",
+      "poster": "/showroom/films/xs.jpg",
+      "animation": true,
+      "durationSeconds": 16
+    },
+    "captions": {
+      "tr": "XS serisinin dışa açılan oval kenarını ve ince duvarını gösteren temsilî 3B animasyon. Filmde uç profili büyütülmüştür.",
+      "en": "Illustrative 3D animation of the XS series. The magnified view shows the flared oval edge and thin wall."
+    }
+  },
+  "crystal-sapphire-recipient-site-blade": {
+    "film": {
+      "landscape": "/showroom/films/sapphire.mp4",
+      "portrait": "/showroom/films/sapphire-vertical.mp4",
+      "poster": "/showroom/films/sapphire.jpg",
+      "animation": true,
+      "durationSeconds": 16
+    },
+    "captions": {
+      "tr": "Kristal safir ucun temsilî 3B animasyonu. Filmde 370 ve 380 serilerinin genişlik ve uç uzunluğu seçenekleri gösteriliyor.",
+      "en": "Illustrative 3D animation of the crystal sapphire tip, showing the width and length options for the 370 and 380 series."
+    }
+  },
   "ertip-soft-tension-implantation-forceps-with-fenestrated-handle": {
     "film": {
       "landscape": "/showroom/films/e21.mp4",
@@ -6,6 +71,10 @@
       "poster": "/showroom/films/e21.jpg",
       "animation": true,
       "durationSeconds": 13
+    },
+    "captions": {
+      "tr": "Temsilî 3B animasyon. Uç biçimi ve hareketi yaklaşık olarak modellenmiştir.",
+      "en": "Illustrative 3D animation. Tip geometry and motion are approximate."
     }
   },
   "ertip-implantation-forceps-with-solid-handle": {

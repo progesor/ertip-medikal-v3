@@ -199,7 +199,7 @@ export default async function ProductDetailPage({ params }: Args) {
   ]);
   const protectedMedia = product.promoFilm || product.variants?.some(row => row.variantDetail)
     ? await getProtectedMediaSnapshot(payload) : undefined;
-  const { film, closeUp } = productMedia(product, preview, protectedMedia?.ids);
+  const { film, closeUp } = productMedia(product, preview, protectedMedia?.ids, locale);
   // studioImages is populated only on the test host. Keep live CMS media authoritative.
   const chair = studio && chairPreview(slug, product.attributes);
   const optionPhotos = chair?.photos ?? (studio && stoolPreview(slug, product.attributes));

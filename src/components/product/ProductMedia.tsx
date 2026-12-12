@@ -100,10 +100,8 @@ export function ProductMedia({ film, rows, selected, select, title }: {
               <source src={film.landscape} />
               <a href={film.landscape}>{filmLabel}</a>
             </video>
-            {(film.animation || film.caption) && <p className="px-4 py-3 text-xs leading-relaxed text-text-muted sm:px-6 sm:text-sm">
-              {film.caption || (en
-                ? "Illustrative 3D animation. Tip geometry and motion are approximate."
-                : "Temsilî 3B animasyon. Uç biçimi ve hareketi yaklaşık olarak modellenmiştir.")}
+            {film.caption && <p className="px-4 py-3 text-xs leading-relaxed text-text-muted sm:px-6 sm:text-sm">
+              {film.caption}
             </p>}
           </>}
           {active && (

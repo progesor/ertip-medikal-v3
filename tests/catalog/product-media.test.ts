@@ -50,15 +50,42 @@ test("unresolved, protected, wrong-type and unsafe uploads stay out of the prese
   assert.equal(productMedia({ slug }, true).closeUp({ variantDetail: promoFilm }), undefined);
 });
 
-test("showroom references two playable MP4 containers and nine full-resolution close-ups", async () => {
-  const film = productMedia({ slug: filmSlug }, true).film;
-  assert.ok(film?.portrait && film.poster && film.animation);
-  for (const url of [film.landscape, film.portrait]) {
-    const bytes = readFileSync("public" + url);
-    assert.equal(bytes.toString("ascii", 4, 8), "ftyp");
-    assert.ok(bytes.indexOf("moov") > 0 && bytes.indexOf("moov") < bytes.indexOf("mdat"));
+test("each film has localized captions, an independent portrait edit and matching durations only in preview", async () => {
+  const files = new Set<string>();
+  for (const [slug, sample] of Object.entries(samples)) {
+    if (!("film" in sample)) continue;
+    assert.equal(productMedia({ slug }, false).film, undefined);
+    const film = productMedia({ slug }, true, undefined, "tr").film;
+    const en = productMedia({ slug }, true, undefined, "en").film;
+    assert.ok(film?.portrait && film.poster && film.animation && film.caption && en?.caption);
+    assert.notEqual(film.caption, en.caption);
+    assert.equal(film.landscape, en.landscape);
+    for (const url of [film.landscape, film.portrait]) {
+      assert.ok(!files.has(url), url);
+      files.add(url);
+      const bytes = readFileSync("public" + url);
+      assert.equal(bytes.toString("ascii", 4, 8), "ftyp");
+      assert.ok(bytes.indexOf("moov") > 0 && bytes.indexOf("moov") < bytes.indexOf("mdat"));
+      const header = bytes.indexOf("mvhd");
+      assert.ok(header > 0);
+      assert.equal(bytes[header + 4], 0);
+      assert.equal(bytes.readUInt32BE(header + 20) / bytes.readUInt32BE(header + 16), film.durationSeconds, url);
+    }
+    assert.equal((await sharp("public" + film.poster).metadata()).width, 800);
   }
-  assert.equal((await sharp("public" + film.poster).metadata()).width, 800);
+  assert.ok(files.size >= 12);
+});
+
+test("the Crown film describes the button-based 710-002 and CMS replacement clears sample captions", () => {
+  const product = { slug: "ertip-crown-fue-micromotor-for-long-hair" };
+  assert.match(productMedia(product, true).film?.caption ?? "", /710-002.*Fiziksel tuşlu.*3,5 inç/);
+  const replacement = productMedia({ ...product, promoFilm: { ...promoFilm, caption: null } }, true);
+  assert.equal(replacement.film?.caption, undefined);
+  assert.equal(replacement.film?.portrait, undefined);
+  assert.equal(replacement.film?.poster, undefined);
+});
+
+test("showroom references nine full-resolution close-ups", async () => {
   const paths = new Set<string>();
   for (const sample of Object.values(samples)) {
     if (!("details" in sample)) continue;
