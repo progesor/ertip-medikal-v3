@@ -70,11 +70,11 @@
       "portrait": "/showroom/films/e21-vertical.mp4",
       "poster": "/showroom/films/e21.jpg",
       "animation": true,
-      "durationSeconds": 13
+      "durationSeconds": 17
     },
     "captions": {
-      "tr": "Temsilî 3B animasyon. Uç biçimi ve hareketi yaklaşık olarak modellenmiştir.",
-      "en": "Illustrative 3D animation. Tip geometry and motion are approximate."
+      "tr": "E21.13-45 modelinin delikli sapını ve uzun yuvasını, 45° açılı 7 mm ekim ucunu ve kolların kapanışını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E21.13-45, showing the fenestrated handle with an elongated slot and how the 7 mm implantation tips angled at 45° meet."
     }
   },
   "ertip-implantation-forceps-with-solid-handle": {
@@ -82,16 +82,49 @@
       "E20.00-45": "/showroom/closeups/E20.00-45.jpg",
       "E20.01-45": "/showroom/closeups/E20.01-45.jpg",
       "E20.01-55": "/showroom/closeups/E20.01-55.jpg"
+    },
+    "film": {
+      "landscape": "/showroom/films/forceps/e20-01-45.mp4",
+      "portrait": "/showroom/films/forceps/e20-01-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e20-01-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E20.01-45 modelinin deliksiz sapını, 45° açılı 5 mm ekim ucunu ve kolların kapanışını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E20.01-45, showing the solid handle and how the 5 mm implantation tips angled at 45° meet."
     }
   },
   "ertip-adson-grooved-graft-extraction-forceps": {
     "details": {
       "E30.21-45": "/showroom/closeups/E30.21-45.jpg"
+    },
+    "film": {
+      "landscape": "/showroom/films/forceps/e30-20-45.mp4",
+      "portrait": "/showroom/films/forceps/e30-20-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e30-20-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E30.20-45 modelinin temsilî 3B animasyonu. Adson sapın enine olukları ile 45° açılı, 8 mm uzunluğundaki kanallı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E30.20-45. See the ribbed Adson handle and the 8 mm grooved tips angled at 45° in close-up."
     }
   },
   "ertip-adson-smooth-tip-graft-extraction-forceps": {
     "details": {
       "E30.30-45": "/showroom/closeups/E30.30-45.jpg"
+    },
+    "film": {
+      "landscape": "/showroom/films/forceps/e30-30-45.mp4",
+      "portrait": "/showroom/films/forceps/e30-30-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e30-30-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E30.30-45 modelinin temsilî 3B animasyonu. Adson sapın enine olukları ile 45° açılı, 8 mm uzunluğundaki tırtıksız uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E30.30-45. See the ribbed Adson handle and the 8 mm smooth tips angled at 45° in close-up."
     }
   },
   "ertip-adson-serrated-graft-extraction-forceps": {
@@ -99,11 +132,319 @@
       "E30.39-45": "/showroom/closeups/E30.39-45.jpg",
       "E30.40-45": "/showroom/closeups/E30.40-45.jpg",
       "E30.41-45": "/showroom/closeups/E30.41-45.jpg"
+    },
+    "film": {
+      "landscape": "/showroom/films/forceps/e30-40-45.mp4",
+      "portrait": "/showroom/films/forceps/e30-40-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e30-40-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E30.40-45 modelinin temsilî 3B animasyonu. Adson sapın enine olukları ile 45° açılı, 8 mm uzunluğundaki tırtıklı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E30.40-45. See the ribbed Adson handle and the 8 mm serrated tips angled at 45° in close-up."
     }
   },
   "ertip-serrated-extraction-forceps-with-fenestrated-handle": {
     "details": {
       "E32.09-45": "/showroom/closeups/E32.09-45.jpg"
+    },
+    "film": {
+      "landscape": "/showroom/films/forceps/e32-10-45.mp4",
+      "portrait": "/showroom/films/forceps/e32-10-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e32-10-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E32.10-45 modelinin temsilî 3B animasyonu. Delikli sap ile 45° açılı, 8 mm uzunluğundaki tırtıklı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E32.10-45. See the fenestrated handle and the 8 mm serrated tips angled at 45° in close-up."
+    }
+  },
+  "ertip-implantation-forceps-with-fenestrated-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e20-11-45.mp4",
+      "portrait": "/showroom/films/forceps/e20-11-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e20-11-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E20.11-45 modelinin delikli sapını, 45° açılı 5 mm ekim ucunu ve kolların kapanışını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E20.11-45, showing the fenestrated handle and how the 5 mm implantation tips angled at 45° meet."
+    }
+  },
+  "ertip-slim-curved-implantation-forceps": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e25-01-55.mp4",
+      "portrait": "/showroom/films/forceps/e25-01-55-vertical.mp4",
+      "poster": "/showroom/films/forceps/e25-01-55.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E25.01-55 modelinin özel tasarım gövdesini, 55° açılı 5 mm ekim ucunu ve kolların kapanışını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E25.01-55, showing the slim handle with three openings and how the 5 mm implantation tips angled at 55° meet."
+    }
+  },
+  "ertip-soft-tension-implantation-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e21-01-45.mp4",
+      "portrait": "/showroom/films/forceps/e21-01-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e21-01-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E21.01-45 modelinin sapındaki uzun yuvayı, 45° açılı 5 mm ekim ucunu ve kolların kapanışını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E21.01-45, showing the solid grip with an elongated rear slot and how the 5 mm implantation tips angled at 45° meet."
+    }
+  },
+  "ertip-serrated-extraction-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e32-00-45.mp4",
+      "portrait": "/showroom/films/forceps/e32-00-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e32-00-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E32.00-45 modelinin temsilî 3B animasyonu. Deliksiz sap ile 45° açılı, 8 mm uzunluğundaki tırtıklı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E32.00-45. See the solid handle and the 8 mm serrated tips angled at 45° in close-up."
+    }
+  },
+  "ertip-soft-tension-serrated-extraction-forceps-with-fenestrated-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e38-10-45.mp4",
+      "portrait": "/showroom/films/forceps/e38-10-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e38-10-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E38.10-45 modelinin temsilî 3B animasyonu. Delikli sap ve arka yuva ile 45° açılı, 6 mm uzunluğundaki tırtıklı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E38.10-45. See the fenestrated grip and rear slot and the 6 mm serrated tips angled at 45° in close-up."
+    }
+  },
+  "ertip-soft-tension-serrated-extraction-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e38-01-45.mp4",
+      "portrait": "/showroom/films/forceps/e38-01-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e38-01-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E38.01-45 modelinin temsilî 3B animasyonu. Deliksiz sap ve arka yuva ile 45° açılı, 8 mm uzunluğundaki tırtıklı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E38.01-45. See the solid grip and rear slot and the 8 mm serrated tips angled at 45° in close-up."
+    }
+  },
+  "ertip-grooved-extraction-forceps-with-fenestrated-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e30-10-45.mp4",
+      "portrait": "/showroom/films/forceps/e30-10-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e30-10-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E30.10-45 modelinin temsilî 3B animasyonu. Delikli sap ile 45° açılı, 8 mm uzunluğundaki kanallı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E30.10-45. See the fenestrated handle and the 8 mm grooved tips angled at 45° in close-up."
+    }
+  },
+  "ertip-grooved-extraction-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e30-00-45.mp4",
+      "portrait": "/showroom/films/forceps/e30-00-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e30-00-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E30.00-45 modelinin temsilî 3B animasyonu. Deliksiz sap ile 45° açılı, 8 mm uzunluğundaki kanallı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E30.00-45. See the solid handle and the 8 mm grooved tips angled at 45° in close-up."
+    }
+  },
+  "ertip-soft-tension-grooved-extraction-forceps-with-fenestrated-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e37-11-45.mp4",
+      "portrait": "/showroom/films/forceps/e37-11-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e37-11-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E37.11-45 modelinin temsilî 3B animasyonu. Delikli sap ve arka yuva ile 45° açılı, 8 mm uzunluğundaki kanallı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E37.11-45. See the fenestrated grip and rear slot and the 8 mm grooved tips angled at 45° in close-up."
+    }
+  },
+  "ertip-soft-tension-grooved-extraction-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e37-01-45.mp4",
+      "portrait": "/showroom/films/forceps/e37-01-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e37-01-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E37.01-45 modelinin temsilî 3B animasyonu. Deliksiz sap ve arka yuva ile 45° açılı, 8 mm uzunluğundaki kanallı uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E37.01-45. See the solid grip and rear slot and the 8 mm grooved tips angled at 45° in close-up."
+    }
+  },
+  "ertip-smooth-tip-extraction-forceps-with-fenestrated-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e35-10-45.mp4",
+      "portrait": "/showroom/films/forceps/e35-10-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e35-10-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E35.10-45 modelinin temsilî 3B animasyonu. Delikli sap ile 45° açılı, 8 mm uzunluğundaki tırtıksız uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E35.10-45. See the fenestrated handle and the 8 mm smooth tips angled at 45° in close-up."
+    }
+  },
+  "ertip-smooth-tip-extraction-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e34-01-45.mp4",
+      "portrait": "/showroom/films/forceps/e34-01-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e34-01-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E34.01-45 modelinin temsilî 3B animasyonu. Deliksiz sap ile 45° açılı, 8 mm uzunluğundaki tırtıksız uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E34.01-45. See the solid handle and the 8 mm smooth tips angled at 45° in close-up."
+    }
+  },
+  "ertip-soft-tension-smooth-tip-extraction-forceps-with-fenestrated-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e36-11-45.mp4",
+      "portrait": "/showroom/films/forceps/e36-11-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e36-11-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E36.11-45 modelinin temsilî 3B animasyonu. Delikli sap ve arka yuva ile 45° açılı, 8 mm uzunluğundaki tırtıksız uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E36.11-45. See the fenestrated grip and rear slot and the 8 mm smooth tips angled at 45° in close-up."
+    }
+  },
+  "ertip-soft-tension-smooth-tip-extraction-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e36-01-45.mp4",
+      "portrait": "/showroom/films/forceps/e36-01-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e36-01-45.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E36.01-45 modelinin temsilî 3B animasyonu. Deliksiz sap ve arka yuva ile 45° açılı, 8 mm uzunluğundaki tırtıksız uç yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of E36.01-45. See the solid grip and rear slot and the 8 mm smooth tips angled at 45° in close-up."
+    }
+  },
+  "ertip-adson-graft-sorting-forceps": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e48-00.mp4",
+      "portrait": "/showroom/films/forceps/e48-00-vertical.mp4",
+      "poster": "/showroom/films/forceps/e48-00.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E48.00 modelinde Adson sapın enine oluklarını ve düz dizim ucunun tırtıklı iç yüzeyini gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E48.00, showing the ribbed Adson handle and serrated inner faces of the straight sorting tips."
+    }
+  },
+  "ertip-graft-sorting-forceps-with-fenestrated-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e45-00.mp4",
+      "portrait": "/showroom/films/forceps/e45-00-vertical.mp4",
+      "poster": "/showroom/films/forceps/e45-00.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E45.00 modelinde delikli sapı ve düz dizim uçlarının kapanışını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E45.00, showing the fenestrated handle and straight sorting tips closing."
+    }
+  },
+  "ertip-graft-sorting-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e40-00.mp4",
+      "portrait": "/showroom/films/forceps/e40-00-vertical.mp4",
+      "poster": "/showroom/films/forceps/e40-00.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E40.00 modelinde deliksiz sapı ve düz dizim uçlarının kapanışını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E40.00, showing the solid handle and straight sorting tips closing."
+    }
+  },
+  "ertip-slim-fenestrated-graft-sorting-forceps": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e44-00.mp4",
+      "portrait": "/showroom/films/forceps/e44-00-vertical.mp4",
+      "poster": "/showroom/films/forceps/e44-00.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E44.00 modelinde ortadaki geniş delik dahil üç açıklığı ve ince dizim uçlarını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E44.00, showing the slim handle with a larger central opening and fine sorting tips."
+    }
+  },
+  "ertip-standard-crescent-forceps": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e50-00.mp4",
+      "portrait": "/showroom/films/forceps/e50-00-vertical.mp4",
+      "poster": "/showroom/films/forceps/e50-00.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E50.00 modelinde deliksiz sapı ve ay biçimli uçların kavisini gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E50.00, showing the solid handle and curved profile of the crescent tips."
+    }
+  },
+  "ertip-fenestrated-grooved-crescent-forceps": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e55-10.mp4",
+      "portrait": "/showroom/films/forceps/e55-10-vertical.mp4",
+      "poster": "/showroom/films/forceps/e55-10.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E55.10 modelinde delikli sapı ve kavisli uçların iç kanalını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E55.10, showing the fenestrated handle and inner grooves of the crescent tips."
+    }
+  },
+  "ertip-grooved-crescent-forceps-with-solid-handle": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e50-10.mp4",
+      "portrait": "/showroom/films/forceps/e50-10-vertical.mp4",
+      "poster": "/showroom/films/forceps/e50-10.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E50.10 modelinde deliksiz sapı ve kavisli uçların iç kanalını gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E50.10, showing the solid handle and inner grooves of the crescent tips."
+    }
+  },
+  "ertip-fenestrated-crescent-forceps": {
+    "film": {
+      "landscape": "/showroom/films/forceps/e55-00.mp4",
+      "portrait": "/showroom/films/forceps/e55-00-vertical.mp4",
+      "poster": "/showroom/films/forceps/e55-00.jpg",
+      "animation": true,
+      "durationSeconds": 17
+    },
+    "captions": {
+      "tr": "E55.00 modelinde delikli sapı ve ay biçimli uçların kavisini gösteren temsilî 3B animasyon.",
+      "en": "Illustrative 3D animation of E55.00, showing the fenestrated handle and curved profile of the crescent tips."
     }
   }
 }

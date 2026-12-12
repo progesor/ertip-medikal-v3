@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import sharp from "sharp";
 import { productMedia } from "../../src/lib/catalog/product-media";
+import photos from "../../src/lib/catalog/showroom.json";
 import samples from "../../src/lib/catalog/showroom-media.json";
 
 const filmSlug = "ertip-soft-tension-implantation-forceps-with-fenestrated-handle";
@@ -74,6 +75,22 @@ test("each film has localized captions, an independent portrait edit and matchin
     assert.equal((await sharp("public" + film.poster).metadata()).width, 800);
   }
   assert.ok(files.size >= 12);
+});
+
+test("every photographed forceps has a film for its own model in both languages", () => {
+  const forceps = Object.keys(photos.products).filter(slug => slug.split("-").includes("forceps"));
+  assert.ok(forceps.length >= 28);
+  for (const slug of forceps) {
+    const tr = productMedia({ slug }, true, undefined, "tr").film;
+    const en = productMedia({ slug }, true, undefined, "en").film;
+    const model = tr?.caption?.match(/^E\d{2}\.\d{2}(?:-\d{2})?\b/)?.[0];
+    assert.ok(model && en?.caption?.includes(model), slug);
+    const name = slug === filmSlug ? "e21" : "forceps/" + model.toLowerCase().replace(".", "-");
+    const path = "/showroom/films/" + name;
+    assert.equal(tr?.landscape, path + ".mp4", slug);
+    assert.equal(tr?.portrait, path + "-vertical.mp4", slug);
+    assert.equal(tr?.poster, path + ".jpg", slug);
+  }
 });
 
 test("the Crown film describes the button-based 710-002 and CMS replacement clears sample captions", () => {
