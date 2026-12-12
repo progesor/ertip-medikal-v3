@@ -357,6 +357,11 @@ export function ProductView({ product }: any) {
     selectable && reference ? matches.find(({ variant }: any) => variant.sku === reference)?.variant : undefined);
   const hasCompleteVariantSelection = Boolean(currentVariant);
   const selectedSku = (options.length ? currentVariant?.sku : product.sku) || "";
+  const modelBadge = selectedSku
+    ? "SKU: " + selectedSku
+    : currentVariant?.title && currentVariant.isActive !== false
+      ? catalogLabel(currentVariant.title, locale)
+      : rows.length ? (locale === "en" ? "Choose options" : "Seçenekleri belirleyin") : "";
   const canAddToCart = options.length === 0 || (hasCompleteVariantSelection && currentVariant.isActive !== false);
 
   const sharePath = shareSelection(getProductsPath(locale, product.slug), currentVariant, rows);
@@ -632,9 +637,9 @@ export function ProductView({ product }: any) {
               {(!rows.length || rows.some(row => row.isActive !== false)) && <span className="inline-flex items-center gap-1.5 font-semibold text-success">
                 <span className="size-2 rounded-full bg-success" />{dictionary.product.inStock}
               </span>}
-              <span className="rounded-full border border-border/70 bg-surface-muted px-2 py-1 font-mono text-xs font-bold text-text-muted">
-                {selectedSku ? "SKU: " + selectedSku : locale === "en" ? "Choose by option" : "Seçenekle belirtin"}
-              </span>
+              {modelBadge && <span aria-live="polite" className={`max-w-full rounded-xl border border-border/70 bg-surface-muted px-2 py-1 text-xs font-semibold text-text-muted [overflow-wrap:anywhere] ${selectedSku ? "font-mono" : ""}`}>
+                {modelBadge}
+              </span>}
               {product.isOriginalErtipProduct !== false && (
                 <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 font-semibold text-primary">
                   <Award className="h-4 w-4" />

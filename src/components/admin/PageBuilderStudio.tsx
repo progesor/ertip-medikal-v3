@@ -22,6 +22,9 @@ type BlockRow = {
   blockType?: string;
   heading?: string;
   title?: string;
+  eyebrow?: string;
+  items?: { title?: string }[];
+  firstItem?: string;
 };
 
 const blockConfig = {
@@ -61,7 +64,7 @@ const rowsFromFields = (fields: Record<string, FormField>) => {
   const rows: Record<number, BlockRow> = {};
 
   Object.entries(fields).forEach(([path, field]) => {
-    const match = path.match(/^layout\.(\d+)\.(blockName|blockType|heading|title)$/);
+    const match = path.replace(/\.items\.0\.title$/, ".firstItem").match(/^layout\.(\d+)\.(blockName|blockType|heading|title|eyebrow|firstItem)$/);
     if (!match) return;
 
     const index = Number(match[1]);
@@ -126,7 +129,7 @@ export function PageBuilderStudio() {
               blockConfig[type as keyof typeof blockConfig] || blockConfig.content;
             const Icon = config.icon;
             const title =
-              row.blockName || row.title || row.heading || `${config.label} bloğu`;
+              row.blockName || row.title || row.heading || row.items?.[0]?.title || row.firstItem || row.eyebrow || config.label;
 
             return (
               <article key={`${type}-${index}`} className="ertip-page-map__item">

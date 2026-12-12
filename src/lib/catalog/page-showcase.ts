@@ -23,13 +23,14 @@ type Picked = {
 export function pickedProduct(row: Picked, locale: SiteLocale, restricted: ReadonlySet<string>) {
   const item = row.product;
   if (!item || typeof item !== "object" || item._status !== "published" || !item.slug || !item.title) return;
-  const image = publicPhoto(row.image, restricted) ?? publicPhoto(item.catalogImage, restricted) ??
-    publicPhoto(item.mainImage, restricted);
+  const source = [row.image, item.catalogImage, item.mainImage].find(media => publicPhoto(media, restricted));
+  const image = typeof source === "object" && source ? source : undefined;
   return {
     title: row.title?.trim() || item.title,
     description: row.description?.trim(),
     href: getProductsPath(locale, item.slug),
-    image: image?.url,
+    image: image?.url?.trim(),
+    panoramic: Boolean(image?.width && image.height && image.width >= image.height * 2),
     film: row.showFilm ? productMedia(item, restricted).film : undefined,
   };
 }

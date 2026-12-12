@@ -7,6 +7,7 @@ import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import { type Section, internalLink, pickedProduct } from "@/lib/catalog/page-showcase";
 import { FilmButton } from "./ClinicInteraction";
+import styles from "./ProductStage.module.css";
 
 export async function ProductStage({ block }: { block: Section<"productStage"> }) {
   const locale = await getRequestLocale();
@@ -39,12 +40,11 @@ export async function ProductStage({ block }: { block: Section<"productStage"> }
   if (spotlight) return (
     <section className="bg-surface-inverse text-surface-inverse-foreground">
       {items.map((item, index) => (
-        <div key={item.key} className="container relative isolate mx-auto grid max-w-7xl items-center overflow-hidden px-4 md:min-h-[26rem] md:grid-cols-[43fr_57fr] lg:min-h-[31rem]">
-          {item.image && <div className="relative -mx-4 aspect-[2/1] overflow-hidden [mask-image:linear-gradient(to_top,transparent,black_20%)] md:absolute md:inset-0 md:-z-10 md:m-0 md:aspect-auto md:[mask-image:linear-gradient(to_right,transparent_8%,black_70%)]">
-            <Image src={item.image} alt="" fill sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover object-right" />
-            <div className="absolute inset-0 hidden bg-gradient-to-r from-surface-inverse via-surface-inverse/50 to-transparent md:block md:w-[64%]" />
+        <div key={item.key} className="container relative isolate mx-auto grid max-w-7xl items-center overflow-hidden px-4 md:min-h-[23rem] md:grid-cols-[42fr_58fr] lg:min-h-[27rem] xl:min-h-[31rem]">
+          {item.image && <div className={item.panoramic ? styles.panorama : styles.photo}>
+            <Image src={item.image} alt="" fill sizes="(max-width: 1280px) 100vw, 1280px" className="object-contain" />
           </div>}
-          <div className="relative pb-9 pt-4 md:py-14">
+          <div className={`relative min-w-0 py-9 [overflow-wrap:anywhere] md:py-14 ${!item.image ? "md:col-span-2" : "max-md:pt-4"}`}>
             {!index && intro}
             <Heading className="mt-3 text-balance text-4xl font-bold leading-[1.06] tracking-[-.045em] lg:text-6xl">{item.title}</Heading>
             {item.description && <p className="mt-4 max-w-md text-pretty leading-relaxed opacity-90 lg:text-lg">{item.description}</p>}
@@ -68,8 +68,8 @@ export async function ProductStage({ block }: { block: Section<"productStage"> }
         {intro}
         <div className={`grid gap-5 lg:gap-7 ${columns}`}>
           {items.map(item => (
-            <article key={item.key} className="flex min-w-0 flex-col">
-              <Link href={item.href} className={compact
+            <article key={item.key} className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
+              <Link href={item.href} className={compact && item.image
                 ? "group grid grid-cols-[32%_1fr] items-center gap-4 rounded-2xl border border-border/60 bg-background p-2.5 hover:border-primary/40 md:block md:p-3"
                 : "group block"}>
                 {item.image && <div className={`relative overflow-hidden rounded-xl bg-surface-muted ${compact ? "aspect-square md:aspect-[3/2]" : "aspect-[3/2]"}`}>

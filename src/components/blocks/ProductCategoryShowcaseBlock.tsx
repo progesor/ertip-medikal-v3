@@ -188,22 +188,24 @@ export async function ProductCategoryShowcaseBlock({
   const categories = selected
     .filter(c => c && countForCategory(String(c.id)).products > 0);
   if (!categories.length && (isHome || layoutMode === "strip")) return null;
+  const inverse = section?.background === "dark" || section?.background === "primary";
   if (layoutMode === "strip" && categories.length) {
     const { ids } = await getProtectedMediaSnapshot(payload);
     const overrides = new Map(tiles?.map(row => [relationId(row.category), row]));
     const en = locale === "en";
     return (
-      <section className="bg-background text-text-main">
-        <div className="container mx-auto max-w-7xl px-4 py-8 md:py-10">
+      <SectionShell section={section} defaultBackground="light" defaultSpacing="compact"
+        className={section?.spacing === "large" ? "py-8 md:py-10" : section?.spacing === "standard" ? "py-6 md:py-8" : section?.spacing === "compact" ? "py-4 md:py-6" : undefined}>
+          {eyebrow && <p className="mb-2 text-xs font-bold uppercase tracking-wider">{eyebrow}</p>}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 md:mb-6">
             <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
               {title || (en ? "Product groups" : "Ürün grupları")}
             </h2>
-            <Link href={getProductsPath(locale)} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary hover:underline">
+            <Link href={getProductsPath(locale)} className={cn("inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:underline", !inverse && "text-primary")}>
               {en ? "All products" : "Tüm ürünler"} <ArrowUpRight className="size-4" aria-hidden />
             </Link>
           </div>
-          {subtitle && <p className="mb-5 max-w-3xl text-text-muted">{subtitle}</p>}
+          {subtitle && <p className="mb-5 max-w-3xl opacity-80">{subtitle}</p>}
           <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:gap-4 lg:grid-cols-6">
             {categories.map(category => {
               if (!category) return null;
@@ -211,7 +213,7 @@ export async function ProductCategoryShowcaseBlock({
               const photo = publicPhoto(tile?.image, ids) ?? publicPhoto(category.image, ids);
               return (
                 <Link key={category.id} href={getProductsPath(locale) + "?category=" + encodeURIComponent(category.slug)}
-                  className="group block rounded-xl hover:text-primary focus-visible:outline-primary">
+                  className="group block rounded-xl hover:underline focus-visible:outline-current">
                   <div className="relative grid aspect-[3/2] place-items-center overflow-hidden rounded-xl bg-surface-muted">
                     {photo?.url ? <Image src={photo.url} alt="" fill
                       sizes="(max-width: 639px) 48vw, (max-width: 1023px) 33vw, (max-width: 1280px) 16vw, 195px"
@@ -221,16 +223,16 @@ export async function ProductCategoryShowcaseBlock({
                   <h3 className="mt-3 text-balance text-sm font-semibold leading-snug xl:text-base">
                     {tile?.title?.trim() || category.title}
                   </h3>
+                  {showDescription && category.description && <p className="mt-1 line-clamp-2 text-sm opacity-80">{category.description}</p>}
+                  {showProductCount && <p className="mt-1 text-sm opacity-80">{countForCategory(String(category.id)).products} {en ? "products" : "ürün"}</p>}
                 </Link>
               );
             })}
           </div>
-        </div>
-      </section>
+      </SectionShell>
     );
   }
   const preview = await showroomPreview();
-  const inverse = section?.background === "dark" || section?.background === "primary";
   const resolvedLayout = layoutMode || "grid";
   const resolvedColumns = columns || "3";
   const resolvedCardStyle = cardStyle || "overlay";
