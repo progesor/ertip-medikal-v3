@@ -48,3 +48,33 @@ test("A SQL package is portable and rejects corruption or a different site's key
     code: "ENOENT",
   });
 });
+
+for (const kind of ["media", "full"]) {
+  test(`${kind} packages preserve nested media and Unicode filenames byte for byte`, async (t) => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "ertip-media-"));
+    const secret = process.env.PAYLOAD_SECRET;
+    t.after(async () => {
+      if (secret === undefined) delete process.env.PAYLOAD_SECRET;
+      else process.env.PAYLOAD_SECRET = secret;
+      await rm(root, { recursive: true, force: true });
+    });
+    process.env.PAYLOAD_SECRET = randomBytes(32).toString("hex");
+    const source = path.join(root, "source");
+    const restored = path.join(root, "restored");
+    const relative = path.join("media", "ürünler", "Döşeme Şeması.webp");
+    await mkdir(path.dirname(path.join(source, relative)), { recursive: true });
+    await mkdir(restored);
+    const bytes = randomBytes(131073);
+    await writeFile(path.join(source, relative), bytes);
+    await writeFile(path.join(source, "manifest.json"), JSON.stringify({ kind }));
+    const sql = "SELECT 'şema';\n";
+    await writeFile(path.join(source, "database.sql"), sql);
+    const archive = path.join(root, "catalog.ertip");
+    await pack(source, kind, archive);
+    assert.equal(await unpack(archive, restored, path.join(root, "verified.gz")), kind);
+    assert.deepEqual(await readFile(path.join(restored, relative)), bytes);
+    const database = path.join(restored, "database.sql");
+    if (kind === "full") assert.equal(await readFile(database, "utf8"), sql);
+    else await assert.rejects(readFile(database), { code: "ENOENT" });
+  });
+}

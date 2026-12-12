@@ -41,3 +41,26 @@ Bir süreci kısa adımlarla açıklayın. Ana düğmeyi ve diğer bağlantılar
 Bir cihazın ön görünüşünü, ölçü şemasını veya parça detayını eklemek için bu bölümü kullanın. Başlık ve ana görsel gereklidir. Açıklama ve telefon görseli isteğe bağlıdır. Telefon görseli 640 pikselin altındaki ekranlarda gösterilir. Boş bırakırsanız ana görsel kullanılır.
 
 Bu bölümü [ürün düzenleyicisindeki Teknik çizimler sekmesinden](urun-gorsel-eslestirme.md) de ekleyebilirsiniz. Her bölümün görünürlüğü, sırası ve içeriği kendi sayfasında ve dilinde yönetilir.
+
+## İletişim ve konum
+
+**Site Yapılandırması → Site Ayarları** içindeki iletişim alanlarını her dil için doldurun. **İletişim ve Talep Bloğu** içinde telefon ve e-posta boşsa bu bilgiler kullanılır. Bir sayfada farklı bir hat göstermek için modüldeki **Hızlı İletişim Bilgileri** alanlarını doldurun. Bu alanlar formun gönderim adresini değiştirmez.
+
+- **Sertifikalar bağlantısını göster** seçeneği belge sayfasına giden bağlantıyı açar. Açıklama isteğe bağlıdır.
+- **Lokasyon ve İletişim** bölümünü aynı sayfaya eklediğinizde adres kısayolu ilk dolu konum bölümüne gider. Her ofis için çalışma saatini ve harita adresini kontrol edin.
+- Ürün sayfasından gelen ziyaretçinin ürün kodu forma taşınır. Teknik destek seçeneği için konular arasına Türkçede **Teknik destek**, İngilizcede **Technical support** satırı ekleyin.
+
+## Sertifika galerisi
+
+Her belge için adı, kart görselini ve varsa düzenleyen kurumu belirleyin. Belge grubu filtreler için kullanılır. Grup seçilmezse belge genel listede kalır. **Belgenin yazıldığı dil** alanına taramanın üzerindeki dili girin. Sayfanın Türkçe veya İngilizce olması bu seçimi etkilemez. İki dilde düzenlenmiş tek belge için **Türkçe ve İngilizce** seçin. Dili doğrulayamadığınızda alanı boş bırakın.
+
+Kart açıldığında ziyaretçi varsa PDF dosyasını, yoksa görseli inceler. Yalnızca herkese açık belgeleri kullanın. Arama belge adı, açıklaması ve kurum adını kapsar.
+
+## Katalog ve Ürünler menüsü
+
+**Ürün Yönetimi → Kategoriler** bölümünden bir kategori açın.
+
+- **Katalog sayfa başlığı** boşsa kategori adı kullanılır. Kısa açıklama ve kategori görseli ürünlerden önce görünür. Görsel için yatay 3:2 kadraj önerilir.
+- **Ürünler menüsünde gösterim** bölümünde bir sıra numarası girin. Küçük sayılar önce görünür. 10, 20, 30 gibi aralıklar bırakabilirsiniz. Sayıyı silerseniz kategori menüden kalkar ve katalogda kalır.
+- Kısa menü adını ve menü açıklamasını iki dilde ayrı düzenleyin. Sıra numarası iki dil için ortaktır. Sayfa içerisindeki kategori vitrinlerinin seçimleri bağımsızdır.
+- Yeni bir kategori için o dilde başlığı ve bağlantısı bulunan en az bir ürün yayımlayın. Yayımlanmış ürün içeren alt kategoriler de hesaba katılır.

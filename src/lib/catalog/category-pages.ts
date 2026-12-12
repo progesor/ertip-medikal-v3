@@ -11,7 +11,7 @@ export function categoryPath(locale: SiteLocale, slug?: string, page = 1) {
   return getProductsPath(locale) + (params.size ? "?" + params : "");
 }
 
-// Count a product once per branch even if assigned to both a parent and a child.
+// Include each parent once, even when assigned alongside its children.
 export function publishedCategories<T extends Node>(rows: T[], products: Member[]) {
   const parents = new Map(rows.map(row => [row.id, typeof row.parent === "number" ? row.parent : row.parent?.id]));
   const used = new Set<number>();
@@ -37,4 +37,13 @@ export function categoryScope(rows: Node[], active?: Node) {
     }
   }
   return [...ids];
+}
+
+export function categoryIntro(text?: string | null) {
+  const content = text?.trim() || "";
+  if (content.length <= 150) return { lead: content, rest: "" };
+  const end = content.search(/[.!?](?=\s)|\n/);
+  const breakAt = end >= 0 && end < 150 ? end + 1 : content.lastIndexOf(" ", 145);
+  if (breakAt < 1) return { lead: "", rest: content };
+  return { lead: content.slice(0, breakAt).trim(), rest: content.slice(breakAt).trim() };
 }

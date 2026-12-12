@@ -1,6 +1,6 @@
 import { cache } from "react";
 import Image from "next/image";
-import { categoryPath, categoryScope, publishedCategories } from "@/lib/catalog/category-pages";
+import { categoryIntro, categoryPath, categoryScope, publishedCategories } from "@/lib/catalog/category-pages";
 import { publicPhoto } from "@/lib/catalog/product-media";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import type { SiteLocale } from "@/lib/i18n/config";
@@ -71,9 +71,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   })).slug : undefined;
   return {
     title: heading + (currentPage > 1 ? ` · ${en ? "Page" : "Sayfa"} ${currentPage}` : ""),
-    description: active?.description?.trim() || (en
-      ? `Explore ${heading.toLowerCase()} in the Ertip Medical catalog. View models and request a quote.`
-      : `Ertıp Medikal ürün kataloğunda ${heading} seçeneklerini inceleyin. Ürün kodları ve teknik bilgilere ulaşın, teklif isteyin.`),
+    description: categoryIntro(active?.description).lead || (en
+      ? "Explore Ertip Medical devices, instruments and clinic equipment. View product codes, specifications and options, then request a quote."
+      : "Ertıp Medikal kataloğunda cihazları, el aletlerini ve klinik ekipmanlarını inceleyin. Ürün kodlarına ve teknik özelliklere ulaşın, teklif isteyin."),
     alternates: {
       canonical,
       ...(!active || alternateSlug ? { languages: { [locale]: canonical, [other]: categoryPath(other, alternateSlug, currentPage) } } : {}),
@@ -154,6 +154,7 @@ export default async function ProductsPage({ searchParams }: Props) {
   const activeCategory = categories.find(
     (category: any) => category.slug === categorySlug,
   );
+  const intro = categoryIntro(query ? "" : activeCategory?.description);
   const categoryIds = categoryScope(categories, activeCategory);
   const cover = activeCategory && !query ? await Promise.all([
     payload.findByID({ collection: "categories", id: activeCategory.id, locale, fallbackLocale: false, depth: 1, select: { image: true } }),
@@ -228,23 +229,31 @@ export default async function ProductsPage({ searchParams }: Props) {
     <div className="min-h-screen bg-background pb-16 pt-6 md:pb-20 md:pt-9">
       <div className="container mx-auto max-w-7xl px-4">
         {activeCategory ? (
-          <div className="mb-5 flex items-center gap-4 md:mb-7 md:gap-7">
-            <div className="min-w-0 flex-1">
+          <div className={`mb-4 grid items-center gap-x-3 md:mb-7 md:gap-x-7 ${cover ? "grid-cols-[minmax(0,1fr)_min(30%,16rem)]" : "grid-cols-1"}`}>
+            <div className="min-w-0">
               <Link href={catalogPath} className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-primary hover:underline">
                 <ChevronLeft className="size-4" aria-hidden />{labels.heading}
               </Link>
               <h1 className="mt-1 text-balance text-2xl font-bold leading-tight tracking-tight text-text-main [overflow-wrap:anywhere] md:text-4xl">
                 {activeCategory.catalogHeading?.trim() || activeCategory.title}
               </h1>
-              {!query && activeCategory.description?.trim() && (
-                <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-text-muted md:text-base">
-                  {activeCategory.description}
-                </p>
-              )}
             </div>
-            {cover && <div className="product-media relative aspect-[3/2] w-[30%] max-w-64 shrink-0 overflow-hidden rounded-2xl border border-border/60 max-sm:mt-8 max-sm:self-start">
+            {cover && <div className="product-media relative aspect-[3/2] w-full overflow-hidden rounded-2xl border border-border/60 md:col-start-2 md:row-span-2 md:row-start-1">
               <Image src={cover.url} alt="" fill sizes="(max-width: 860px) 30vw, 256px" className="object-contain" />
             </div>}
+            {(intro.lead || intro.rest) && (
+              <div className="col-span-full mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-text-muted [overflow-wrap:anywhere] md:col-span-1 md:self-start md:text-base">
+                {intro.lead && <p>{intro.lead}</p>}
+                {intro.rest && <details className="group/intro">
+                  <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-primary hover:underline [&::-webkit-details-marker]:hidden">
+                    <span className="group-open/intro:hidden">{locale === "en" ? "Read more" : "Devamını oku"}</span>
+                    <span className="hidden group-open/intro:inline">{locale === "en" ? "Show less" : "Daha az göster"}</span>
+                    <ChevronDown className="size-4 group-open/intro:rotate-180" aria-hidden />
+                  </summary>
+                  <p className="whitespace-pre-line">{intro.rest}</p>
+                </details>}
+              </div>
+            )}
           </div>
         ) : <h1 className="mb-5 text-3xl font-bold tracking-tight text-text-main md:mb-7">{labels.heading}</h1>}
         <div className="grid gap-5 lg:grid-cols-[244px_minmax(0,1fr)] lg:items-start lg:gap-7">

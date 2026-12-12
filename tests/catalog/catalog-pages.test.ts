@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { categoryPath, categoryScope, publishedCategories } from "../../src/lib/catalog/category-pages";
+import { categoryIntro, categoryPath, categoryScope, publishedCategories } from "../../src/lib/catalog/category-pages";
 import { certificateInfo, certificateMatches } from "../../src/lib/catalog/certificates";
 
 test("category pages include descendants once, with no orphaned empty branches or infinite cycles", () => {
@@ -32,4 +32,12 @@ test("certificate filters are independent of filenames and search name, issuer a
   assert.ok(certificateMatches(doc, "ISO-13485", "en"));
   assert.equal(certificateMatches(doc, "9001", "en"), false);
   assert.equal(certificateMatches(doc, "", "other"), false);
+});
+
+test("long introductions keep a complete opening sentence and all remaining text", () => {
+  const first = "0.9 mm çap seçeneği.";
+  const rest = "Diğer çaplar ve tipler. ".repeat(9).trim();
+  assert.deepEqual(categoryIntro(first + " " + rest), { lead: first, rest });
+  assert.deepEqual(categoryIntro(first), { lead: first, rest: "" });
+  assert.deepEqual(categoryIntro(null), { lead: "", rest: "" });
 });
