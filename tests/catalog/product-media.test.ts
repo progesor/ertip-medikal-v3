@@ -92,6 +92,29 @@ test("every photographed forceps has a film for its own model in both languages"
   }
 });
 
+test("the punch range and Versi holder use the matching preview without masking CMS uploads", () => {
+  const models = {
+    "smooth-edged-motorized-fue-punch": "110-094-303",
+    "serrated-motorized-fue-punch": "110-094 S-303",
+    "xss-serrated-motorized-fue-punch": "110-094-XSS-303",
+    "smooth-edged-manual-fue-punch": "310-900-304",
+    "star-tipped-manual-fue-punch": "310-900 S-304",
+    "v-tipped-manual-beard-fue-punch": "310-900 B-304",
+    "versi-manual-punch-holder": "180-004",
+  };
+  for (const [slug, code] of Object.entries(models)) {
+    const film = productMedia({ slug }, true).film;
+    const name = code.toLowerCase().replaceAll(" ", "-");
+    assert.ok(film, slug);
+    assert.ok(film.landscape.startsWith("/showroom/films/punches/" + name + "-v"), slug);
+    assert.ok(film.caption?.includes(code), slug);
+    assert.ok(productMedia({ slug }, true, undefined, "en").film?.caption?.includes(code), slug);
+    assert.equal(productMedia({ slug, promoFilm }, true).film?.landscape, promoFilm.url);
+  }
+  assert.equal(productMedia({ slug: "xs-extra-safe-motorized-fue-punch" }, true).film?.landscape, "/showroom/films/xs.mp4");
+  assert.equal(productMedia({ slug: "slotted-motorized-fue-punch-for-long-hair" }, true).film?.landscape, "/showroom/films/slotted.mp4");
+});
+
 test("the Crown film describes the button-based 710-002 and CMS replacement clears sample captions", () => {
   const product = { slug: "ertip-crown-fue-micromotor-for-long-hair" };
   assert.match(productMedia(product, true).film?.caption ?? "", /710-002.*Fiziksel tuşlu.*3,5 inç/);

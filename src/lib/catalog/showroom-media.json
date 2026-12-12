@@ -446,5 +446,96 @@
       "tr": "E55.00 modelinde delikli sapı ve ay biçimli uçların kavisini gösteren temsilî 3B animasyon.",
       "en": "Illustrative 3D animation of E55.00, showing the fenestrated handle and curved profile of the crescent tips."
     }
+  },
+  "smooth-edged-motorized-fue-punch": {
+    "film": {
+      "landscape": "/showroom/films/punches/110-094-303-v1.mp4",
+      "portrait": "/showroom/films/punches/110-094-303-v1-vertical.mp4",
+      "poster": "/showroom/films/punches/110-094-303-v1.jpg",
+      "animation": true,
+      "durationSeconds": 18
+    },
+    "captions": {
+      "tr": "110-094-303 kodlu 0,9 × 4 mm modelin temsilî 3B animasyonu. Düz ağız ve ince duvarlı uç profili yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of 110-094-303 (0.9 × 4 mm), showing the smooth circular rim and thin wall in close-up."
+    }
+  },
+  "serrated-motorized-fue-punch": {
+    "film": {
+      "landscape": "/showroom/films/punches/110-094-s-303-v1.mp4",
+      "portrait": "/showroom/films/punches/110-094-s-303-v1-vertical.mp4",
+      "poster": "/showroom/films/punches/110-094-s-303-v1.jpg",
+      "animation": true,
+      "durationSeconds": 18
+    },
+    "captions": {
+      "tr": "110-094 S-303 kodlu 0,9 × 4 mm modelin temsilî 3B animasyonu. Yıldız biçimli ağız ve tırtıklı kenar yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of 110-094 S-303 (0.9 × 4 mm), showing the star-shaped opening and serrated edge in close-up."
+    }
+  },
+  "xss-serrated-motorized-fue-punch": {
+    "film": {
+      "landscape": "/showroom/films/punches/110-094-xss-303-v1.mp4",
+      "portrait": "/showroom/films/punches/110-094-xss-303-v1-vertical.mp4",
+      "poster": "/showroom/films/punches/110-094-xss-303-v1.jpg",
+      "animation": true,
+      "durationSeconds": 18
+    },
+    "captions": {
+      "tr": "110-094-XSS-303 kodlu 0,9 × 4 mm modelin temsilî 3B animasyonu. Yıldız biçimli ağız ve dışa açılan huni profili yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of 110-094-XSS-303 (0.9 × 4 mm), showing the star-shaped rim and outward flare in close-up."
+    }
+  },
+  "smooth-edged-manual-fue-punch": {
+    "film": {
+      "landscape": "/showroom/films/punches/310-900-304-v1.mp4",
+      "portrait": "/showroom/films/punches/310-900-304-v1-vertical.mp4",
+      "poster": "/showroom/films/punches/310-900-304-v1.jpg",
+      "animation": true,
+      "durationSeconds": 18
+    },
+    "captions": {
+      "tr": "310-900-304 kodlu 0,9 mm çaplı modelin temsilî 3B animasyonu. Düz ağız ve 25 mm uzunluğundaki boru gövde yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of 310-900-304 (0.9 mm diameter), showing the smooth rim and 25 mm tubular body in close-up."
+    }
+  },
+  "star-tipped-manual-fue-punch": {
+    "film": {
+      "landscape": "/showroom/films/punches/310-900-s-304-v1.mp4",
+      "portrait": "/showroom/films/punches/310-900-s-304-v1-vertical.mp4",
+      "poster": "/showroom/films/punches/310-900-s-304-v1.jpg",
+      "animation": true,
+      "durationSeconds": 18
+    },
+    "captions": {
+      "tr": "310-900 S-304 kodlu 0,9 mm çaplı modelin temsilî 3B animasyonu. Yıldız biçimli ağız ve 25 mm uzunluğundaki boru gövde yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of 310-900 S-304 (0.9 mm diameter), showing the star-shaped rim and 25 mm tubular body in close-up."
+    }
+  },
+  "v-tipped-manual-beard-fue-punch": {
+    "film": {
+      "landscape": "/showroom/films/punches/310-900-b-304-v1.mp4",
+      "portrait": "/showroom/films/punches/310-900-b-304-v1-vertical.mp4",
+      "poster": "/showroom/films/punches/310-900-b-304-v1.jpg",
+      "animation": true,
+      "durationSeconds": 18
+    },
+    "captions": {
+      "tr": "310-900 B-304 kodlu 0,9 mm çaplı modelin temsilî 3B animasyonu. V biçimli açıklık ve 25 mm uzunluğundaki boru gövde yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of 310-900 B-304 (0.9 mm diameter), showing the V-shaped opening and 25 mm tubular body in close-up."
+    }
+  },
+  "versi-manual-punch-holder": {
+    "film": {
+      "landscape": "/showroom/films/punches/180-004-v1.mp4",
+      "portrait": "/showroom/films/punches/180-004-v1-vertical.mp4",
+      "poster": "/showroom/films/punches/180-004-v1.jpg",
+      "animation": true,
+      "durationSeconds": 18
+    },
+    "captions": {
+      "tr": "Versi 180-004 manuel punch tutucunun temsilî 3B animasyonu. 10 cm uzunluğundaki gövde, çapraz dokulu halka ve tutucu başlık yakından gösteriliyor.",
+      "en": "Illustrative 3D animation of the Versi 180-004 manual punch holder. See the 10 cm body, knurled ring and chuck in close-up."
+    }
   }
 }
