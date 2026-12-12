@@ -188,10 +188,13 @@ export default async function ProductDetailPage({ params }: Args) {
 
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
-  const [[studio, ...details], theme] = await Promise.all([
+  const [preview, theme] = await Promise.all([
     studioImages(slug, product.title),
     getThemeSettings(payload),
   ]);
+  const imported = typeof product.mainImage === "object" && product.mainImage?.filename &&
+    preview[0]?.url === "/showroom/" + product.mainImage.filename;
+  const [studio, ...details] = imported ? [] : preview;
   const protectedMedia = product.visualGuides?.length || product.useOptionGalleries || product.showProductFilm || product.showStudioDetails || product.showCloseUps
     ? await getProtectedMediaSnapshot(payload) : undefined;
   const { film, closeUp, generalCloseUp, studioGallery } = productMedia(product, protectedMedia?.ids);
