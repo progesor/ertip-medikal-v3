@@ -1,3 +1,5 @@
+import { ProductMenu } from "./ProductMenu";
+import { categoryPhoto, featuredGroups, showroomPreview } from "@/lib/catalog/showroom";
 import { HeaderRow } from "./HeaderRow";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,6 +17,7 @@ import {
 } from "@/lib/i18n/requestLocale";
 import {
   getHomePath,
+  getProductsPath,
   localizeInternalHref,
 } from "@/lib/i18n/routing";
 import { resolveAlternateLocaleHref } from "@/lib/i18n/alternateLocale";
@@ -113,6 +116,12 @@ export async function Header() {
   const navItems = resolveMenuItems(mainMenu?.items, locale).map(item => ({
     ...item, label: item.href === `/${locale}/news` ? (locale === "en" ? "News and events" : "Haberler ve etkinlikler") : item.label,
   }));
+  const catalog = getProductsPath(locale);
+  const groups = await showroomPreview() ? featuredGroups.flatMap(group => {
+    const label = group[locale];
+    const photo = categoryPhoto(group.slug, label);
+    return photo ? [{ label, href: catalog + "?category=" + group.slug, image: photo.url }] : [];
+  }) : [];
   const headerSettings = (siteSettings as any)?.header || {};
   const generalSettings = (siteSettings as any)?.general || {};
 
@@ -192,13 +201,15 @@ export async function Header() {
 
         <nav
           aria-label={locale === "en" ? "Main menu" : "Ana menü"}
-          className="rounded-[var(--radius-xl)] border border-border/70 bg-surface/80 p-1 text-sm font-semibold shadow-sm shadow-surface-inverse/5"
+          className="text-sm font-semibold"
         >
-          {navItems.map((item) => (
+          {navItems.map((item) => item.href === catalog && groups.length ? (
+            <ProductMenu key={item.href} {...item} groups={groups} locale={locale} />
+          ) : (
             <Link
               key={`${item.label}-${item.href}`}
               href={item.href}
-              className="rounded-[var(--radius)] px-3 py-2 text-text-muted transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-[var(--radius)] px-3 py-2 text-text-main transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {item.label}
             </Link>
@@ -220,6 +231,7 @@ export async function Header() {
           <MobileHeaderMenu
             locale={locale}
             navItems={navItems}
+            groups={groups}
             ctaLabel={navItems.some(item => item.href === ctaHref) ? "" : ctaLabel}
             ctaHref={ctaHref}
           />

@@ -44,7 +44,10 @@ export function HeaderRow({ children, compact }: { children: ReactNode; compact:
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(row);
-    const mutations = new MutationObserver(fit);
+    const mutations = new MutationObserver(records => {
+      if (records.some(({ target }) => !(target instanceof Element ? target : target.parentElement)
+        ?.closest("[data-header-drawer], [data-quick], [data-products-menu]"))) fit();
+    });
     mutations.observe(row, { childList: true, characterData: true, subtree: true });
     document.fonts.ready.then(fit);
     return () => { active = false; observer.disconnect(); mutations.disconnect(); };

@@ -1,3 +1,4 @@
+import { ClinicHero } from "./ClinicHero";
 import { showroomPreview } from "@/lib/catalog/showroom";
 import Image from "next/image";
 import Link from "next/link";
@@ -162,7 +163,7 @@ export async function HeroBlock({
   const locale = await getRequestLocale();
   const en = locale === "en";
   const original = isHome && ["Medikal Çözümlerde Güvenilir İş Ortağınız", "Your Trusted Partner for Medical Solutions"].includes(heading);
-  const preview = original && await showroomPreview();
+  if (original && await showroomPreview()) return <ClinicHero locale={locale} />;
   if (original) {
     heading = en ? "Hair transplant instruments and clinical equipment" : "Saç ekim aletleri ve klinik ekipmanları";
     subheading = en ? "Product development, manufacturing, supply and technical support since 2005."
@@ -175,8 +176,8 @@ export async function HeroBlock({
     theme = "dark";
     contentAlignment = "left";
   }
-  const desktopMedia = getMedia(preview ? {url: "/showroom/crown-hero.mp4", mimeType: "video/mp4"} : backgroundImage);
-  const mobileMedia = getMedia(preview ? {url: "/showroom/crown-poster.jpg"} : mobileBackgroundImage);
+  const desktopMedia = getMedia(backgroundImage);
+  const mobileMedia = getMedia(mobileBackgroundImage);
   const desktopUrl = desktopMedia?.url || null;
   const isVideo = desktopMedia?.mimeType?.startsWith("video/");
   const mobileUrl = mobileMedia?.url || (isVideo ? null : desktopUrl);

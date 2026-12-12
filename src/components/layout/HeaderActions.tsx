@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import { QuickSearch } from "./QuickSearch";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ShoppingCart, Search } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { useCart } from "@/providers/CartProvider";
 import { Button } from "@/components/ui/button";
 import type { SiteLocale } from "@/lib/i18n/config";
 import {
-  getProductsPath,
   getQuoteCartPath,
 } from "@/lib/i18n/routing";
 
@@ -22,57 +20,22 @@ export function HeaderActions({
   ctaHref?: string;
 }) {
   const { cartItems } = useCart();
-  const [searchQuery, setSearchQuery] = useState("");
-  const router = useRouter();
   const labels =
     locale === "en"
       ? {
-          searchPlaceholder: "Name or SKU",
-          searchAria: "Search products",
           cart: "Quote cart",
           product: "product",
           products: "products",
         }
       : {
-          searchPlaceholder: "Ürün / SKU",
-          searchAria: "Ürün ara",
           cart: "Teklif sepeti",
           product: "ürün",
           products: "ürün",
         };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(
-        `${getProductsPath(locale)}?q=${encodeURIComponent(searchQuery)}`,
-      );
-    }
-  };
-
   return (
     <div className="flex items-center gap-1.5 xl:gap-3">
-      <form
-        onSubmit={handleSearch}
-        data-header-search
-        className="relative"
-      >
-        <input
-          type="text"
-          aria-label={labels.searchAria}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={labels.searchPlaceholder}
-          className="w-full bg-surface-muted border border-border text-sm rounded-[var(--radius-2xl)] pl-4 pr-10 py-2 text-text-main placeholder:text-text-muted/50 focus:border-primary focus:ring-1 focus:ring-ring outline-none transition-all"
-        />
-        <button
-          type="submit"
-          aria-label={labels.searchAria}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-primary"
-        >
-          <Search className="w-4 h-4" />
-        </button>
-      </form>
+      <div data-header-search><QuickSearch locale={locale} /></div>
 
       <Link
         href={getQuoteCartPath(locale)}

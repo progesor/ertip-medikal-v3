@@ -16,6 +16,15 @@ export async function studioImages(slug: string, title: string) {
     ({ url: "/showroom/" + file, alt: title }));
 }
 
+export const featuredGroups = [
+  { slug: "punches", tr: "Punchlar", en: "Punches" },
+  { slug: "fue-micromotors", tr: "Mikromotorlar", en: "Micromotors" },
+  { slug: "forceps", tr: "Pensetler", en: "Forceps" },
+  { slug: "sapphire-blades-and-holders", tr: "Safir bıçaklar", en: "Sapphire blades" },
+  { slug: "dhi-choi-implanters", tr: "DHI kalemleri", en: "DHI implanters" },
+  { slug: "medical-chairs-and-tables", tr: "Koltuk ve sehpa", en: "Chairs and tables" },
+];
+
 export function categoryPhoto(slug: string, title: string) {
   const file = Object.hasOwn(catalog.categories, slug) && catalog.categories[slug as keyof typeof catalog.categories];
   return file ? { url: "/showroom/" + file, alt: title } : null;

@@ -18,13 +18,14 @@
   gap: .125rem;
   font-size: .875rem;
 }
-.row > nav a { white-space: nowrap; padding: .5rem clamp(.4rem, .8vw, .875rem); }
+.row > nav > a, .row > nav > [data-products-menu] > a { white-space: nowrap; padding: .5rem clamp(.4rem, .8vw, .875rem); }
+.row > nav > [data-products-menu] > a { padding-right: 0; }
 .row > :last-child { flex: none; }
 .row [data-header-search] { width: clamp(9rem, 13vw, 15rem); }
 .row [data-header-cta] { max-width: min(16vw, 13rem); overflow: hidden; text-overflow: ellipsis; display: block; }
 .row:is([data-fit="compact"], [data-fit="wrap"]) { gap: .4rem; }
 .row:is([data-fit="compact"], [data-fit="wrap"]) > nav { gap: 0; font-size: .8125rem; }
-.row:is([data-fit="compact"], [data-fit="wrap"]) > nav a { padding-inline: .4rem; }
+.row:is([data-fit="compact"], [data-fit="wrap"]) > nav > a { padding-inline: .4rem; }
 .row:is([data-fit="compact"], [data-fit="wrap"]) [data-header-search] { width: 8.5rem; }
 .row:not([data-fit="drawer"]) [data-header-drawer],
 .row[data-fit="drawer"] > nav,
@@ -33,7 +34,7 @@
 @media (max-width: 39.99rem) {
   .row > :first-child { flex: 1; }
 }
-.row[data-fit="wrap"] > nav a {
+.row[data-fit="wrap"] > nav > a {
   max-inline-size: 12rem;
   white-space: normal;
   overflow-wrap: anywhere;

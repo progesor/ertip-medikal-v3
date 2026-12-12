@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Package } from "lucide-react";
 import { getProductsPath } from "@/lib/i18n/routing";
 import type { SiteLocale } from "@/lib/i18n/config";
-import { cardCodeMatches, codeKey, codeMatches, dimensionLabel, selectionParams, withParams } from "@/lib/catalog/selection";
+import { catalogSelection, dimensionLabel, withParams } from "@/lib/catalog/selection";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
 import type { ProductCardData } from "@/types/product-presentation";
 
@@ -23,15 +23,7 @@ export async function ProductCard({
     product.variants?.filter((variant) => variant.isActive !== false).length ||
     0;
 
-  const variants = product.variants ?? [];
-  const matches = codeKey(product.sku) === codeKey(query)
-    ? codeMatches(variants, query) : cardCodeMatches(variants, query);
-  const matched = matches.length === 1 ? matches[0] : undefined;
-  const params = matched ? selectionParams(matched, variants) : new URLSearchParams();
-  if (matches.length > 1 && matches[0].sku) {
-    params.set("sku", matches[0].sku);
-    params.set("tab", "variants");
-  }
+  const { matches, matched, params } = catalogSelection(product, query);
   const isPunch = product.slug.includes("-fue-punch");
   const features = isPunch ? undefined : product.attributes?.slice(0, 2).map(attr => {
     const values = attr.values.split("-").map(v => v.trim()).filter(Boolean);

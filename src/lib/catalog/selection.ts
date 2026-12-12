@@ -39,6 +39,19 @@ export function selectionParams(row: CatalogVariant, rows?: CatalogVariant[]) {
   return params;
 }
 
+export function catalogSelection(product: { sku?: string | null; variants?: CatalogVariant[] | null }, query: string) {
+  const variants = product.variants ?? [];
+  const matches = codeKey(product.sku) === codeKey(query)
+    ? codeMatches(variants, query) : cardCodeMatches(variants, query);
+  const matched = matches.length === 1 ? matches[0] : undefined;
+  const params = matched ? selectionParams(matched, variants) : new URLSearchParams();
+  if (matches.length > 1 && matches[0].sku) {
+    params.set("sku", matches[0].sku);
+    params.set("tab", "variants");
+  }
+  return { matches, matched, params };
+}
+
 export function withParams(path: string, params: URLSearchParams) {
   return params.size ? path + "?" + params : path;
 }

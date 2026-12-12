@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
-import { codeKey, codeMatches } from "@/lib/catalog/selection";
+import { exactProductCode, searchProducts } from "@/lib/catalog/quick-search";
 import { getProductsPath } from "@/lib/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -116,7 +116,8 @@ export default async function ProductsPage({ searchParams }: Props) {
     where: { _status: { equals: "published" }, slug: { exists: true } },
     select: {
       category: true,
-      ...(query ? { sku: true, variants: { sku: true, isActive: true } } : {}),
+      title: true,
+      ...(query ? { sku: true, variants: { sku: true, title: true, isActive: true } } : {}),
     },
   })]);
   const groups = new Set(index.flatMap(item => item.category?.map(id => typeof id === "number" ? id : id.id) ?? []));
@@ -156,20 +157,15 @@ export default async function ProductsPage({ searchParams }: Props) {
     slug: { exists: true },
   };
 
-  const exact = query ? index.filter((product: Pick<import("@/payload-types").Product, "category" | "sku" | "variants">) =>
-    (!categoryIds.length || product.category?.some(id => categoryIds.includes(typeof id === "number" ? id : id.id))) &&
-    (codeKey(product.sku) === codeKey(query) || codeMatches(product.variants ?? [], query).length)
-  ) : [];
-
-  if (exact.length) {
-    whereClause.id = { in: exact.map(item => item.id) };
-  } else if (query) {
-    whereClause.or = [
-      { title: { like: query } },
-      { sku: { like: query } },
-      { "variants.sku": { like: query } },
-      { "variants.title": { like: query } },
-    ];
+  let exact = false;
+  if (query) {
+    const scope = categoryIds.length ? index.filter(product =>
+      product.category?.some(id => categoryIds.includes(typeof id === "number" ? id : id.id))
+    ) : index;
+    const results = searchProducts(scope, query);
+    const first = results[0];
+    exact = Boolean(first && exactProductCode(first, query));
+    whereClause.id = results.length ? { in: results.map(item => item.id) } : { equals: -1 };
   }
 
   if (categorySlug && !activeCategory) whereClause.id = { equals: -1 };
@@ -385,7 +381,7 @@ export default async function ProductsPage({ searchParams }: Props) {
               )}
             </div>
 
-            {exact.length > 0 && (
+            {exact && (
               <p className="mb-4 text-sm font-semibold text-primary">
                 {locale === "en" ? "Exact product code" : "Tam kod eşleşmesi"} · {query}
               </p>

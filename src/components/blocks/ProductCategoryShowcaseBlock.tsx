@@ -1,4 +1,4 @@
-import { categoryPhoto, showroomPreview } from "@/lib/catalog/showroom";
+import { featuredGroups, categoryPhoto, showroomPreview } from "@/lib/catalog/showroom";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, FolderOpen, Package } from "lucide-react";
@@ -183,8 +183,7 @@ export async function ProductCategoryShowcaseBlock({
   const preview = await showroomPreview();
   const legacy = isHome && preview && selectedIds.length === 4 &&
     (title === "Ürün grupları" || title === "Product categories");
-  const categories = (legacy ? ["punches", "fue-micromotors", "forceps", "sapphire-blades-and-holders",
-    "dhi-choi-implanters", "medical-chairs-and-tables"].map(slug => allCategories.find(c => c.slug === slug)) : selected)
+  const categories = (legacy ? featuredGroups.map(({ slug }) => allCategories.find(c => c.slug === slug)) : selected)
     .filter(c => c && countForCategory(String(c.id)).products > 0);
   if (!categories.length && isHome) return null;
   if (isHome && categories.length === 6) {
