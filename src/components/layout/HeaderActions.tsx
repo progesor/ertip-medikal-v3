@@ -3,6 +3,7 @@
 import { QuickSearch } from "./QuickSearch";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
+import { useUiDictionary } from "@/providers/SiteLocaleProvider";
 import { useCart } from "@/providers/CartProvider";
 import { Button } from "@/components/ui/button";
 import type { SiteLocale } from "@/lib/i18n/config";
@@ -20,15 +21,14 @@ export function HeaderActions({
   ctaHref?: string;
 }) {
   const { cartItems } = useCart();
+  const cart = useUiDictionary().quote.title;
   const labels =
     locale === "en"
       ? {
-          cart: "Quote cart",
           product: "product",
           products: "products",
         }
       : {
-          cart: "Teklif sepeti",
           product: "ürün",
           products: "ürün",
         };
@@ -41,15 +41,15 @@ export function HeaderActions({
         href={getQuoteCartPath(locale)}
         aria-label={
           cartItems.length > 0
-            ? `${labels.cart} (${cartItems.length} ${
+            ? `${cart} (${cartItems.length} ${
                 cartItems.length === 1 ? labels.product : labels.products
               })`
-            : labels.cart
+            : cart
         }
         className="relative inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4"
       >
         <ShoppingCart className="size-5" />
-        <span className="hidden sm:inline">{locale === "en" ? "My quote list" : "Teklif listem"}</span>
+        <span className="hidden sm:inline">{cart}</span>
         {cartItems.length > 0 && (
           <span className="absolute -top-1 -right-1 bg-error text-error-foreground text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-background shadow-sm">
             {cartItems.length}

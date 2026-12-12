@@ -1,0 +1,104 @@
+.action {
+  --diameter: 48px;
+  --edge: 14px;
+  --action-color: hsl(var(--primary));
+  position: fixed;
+  z-index: 35;
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+  right: calc(var(--edge) + env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--diameter);
+  min-height: var(--diameter);
+  padding: 0 10px;
+  border-radius: 999px;
+  color: hsl(var(--primary-foreground));
+  background-color: var(--action-color);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / .92), 0 3px 15px rgb(0 20 35 / .23);
+}
+
+.action[data-side="bottom-left"] {
+  right: auto;
+  left: calc(var(--edge) + env(safe-area-inset-left, 0px));
+}
+
+.action[data-style="whatsapp"] {
+  --action-color: #087c50;
+  color: white;
+}
+
+.action > svg { width: 27px; height: 27px; flex-shrink: 0; }
+.action:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 4px; }
+.label, .help { display: none; }
+
+/* Leave room to reach the last legal and designer links at the scroll limit. */
+.action + footer {
+  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .action[data-motion="true"]::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid var(--action-color);
+    pointer-events: none;
+    animation: signal 3.6s ease-out infinite;
+  }
+  @keyframes signal {
+    from { opacity: .4; transform: scale(1); }
+    45%, to { opacity: 0; transform: scale(1.26); }
+  }
+}
+
+@media (min-width: 768px) {
+  .action {
+    --diameter: 52px;
+    --edge: 20px;
+    font-size: .875rem;
+    font-weight: 600;
+  }
+  .action > svg { width: 29px; height: 29px; }
+  .action[data-appearance="chat-bubble"] { border-radius: 19px; }
+  .action:is(:hover,:focus-visible) .help {
+    position: absolute;
+    bottom: calc(100% + .75rem);
+    right: 0;
+    display: block;
+    width: max-content;
+    max-width: 15rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    padding: .75rem;
+    color: hsl(var(--text-main));
+    background: hsl(var(--surface));
+    box-shadow: 0 4px 15px rgb(0 20 35 / .15);
+    pointer-events: none;
+  }
+  .action[data-side="bottom-left"] .help { left: 0; right: auto; }
+}
+
+@media (hover: hover) and (min-width: 768px) {
+  .action:is(:hover,:focus-visible) .label {
+    display: block;
+    max-width: 15rem;
+    padding-inline: .5rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 1440px) {
+  .action + footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+@media (min-width: 1840px) {
+  .label { display: block; max-width: 13rem; padding-inline: .5rem; }
+  .action[data-icon="false"]:not([data-appearance="icon-only"]) > svg { display: none; }
+}
+
+@media print {
+  .action { display: none; }
+  .action + footer { padding-bottom: 0; }
+}

@@ -1,7 +1,6 @@
+import { getSiteSettings } from "@/lib/i18n/publicFooter";
 import { ProductMenu } from "./ProductMenu";
-import { publicPhoto } from "@/lib/catalog/product-media";
-import { categoryPath } from "@/lib/catalog/category-pages";
-import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
+import { getMenuGroups } from "@/lib/catalog/menu-groups";
 import { HeaderRow } from "./HeaderRow";
 import Link from "next/link";
 import Image from "next/image";
@@ -95,42 +94,26 @@ export async function Header() {
     getPublicPathname(),
   ]);
 
-  const [mainMenu, siteSettings, alternateLocale, menuCategories, protectedMedia] = await Promise.all([
+  const [mainMenu, siteSettings, alternateLocale, groups] = await Promise.all([
     payload.findGlobal({
       slug: "main-menu",
       locale,
       fallbackLocale: false,
       depth: 1,
     }),
-    payload.findGlobal({
-      slug: "site-settings",
-      locale,
-      fallbackLocale: false,
-      depth: 2,
-    }),
+    getSiteSettings(locale),
     resolveAlternateLocaleHref({
       payload,
       currentLocale: locale,
       publicPathname,
     }),
-    payload.find({
-      collection: "categories", locale, fallbackLocale: false, depth: 1, pagination: false,
-      where: { menuOrder: { greater_than: 0 }, slug: { exists: true } }, sort: ["menuOrder", "displayOrder", "id"],
-      select: { title: true, slug: true, image: true, menuLabel: true, menuCaption: true },
-    }),
-    getProtectedMediaSnapshot(payload),
+    getMenuGroups(locale),
   ]);
 
   const navItems = resolveMenuItems(mainMenu?.items, locale).map(item => ({
     ...item, label: item.href === `/${locale}/news` ? (locale === "en" ? "News and events" : "Haberler ve etkinlikler") : item.label,
   }));
   const catalog = getProductsPath(locale);
-  const groups = menuCategories.docs.flatMap(row => {
-    const label = row.menuLabel?.trim() || row.title;
-    if (!row.slug || !label) return [];
-    const image = publicPhoto(row.image, protectedMedia.ids)?.url;
-    return [{ label, detail: row.menuCaption?.trim() || "", href: categoryPath(locale, row.slug), image }];
-  });
   const headerSettings = (siteSettings as any)?.header || {};
   const generalSettings = (siteSettings as any)?.general || {};
 

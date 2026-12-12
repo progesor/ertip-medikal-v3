@@ -85,7 +85,7 @@ export const uiDictionaries = {
     quote: {
       successTitle: "Talebiniz Alındı!",
       successDescription:
-        "Teklif listeniz uzman ekibimize başarıyla ulaştı. En kısa sürede sizinle iletişime geçeceğiz.",
+        "Teklif talebiniz uzman ekibimize başarıyla ulaştı. En kısa sürede sizinle iletişime geçeceğiz.",
       backToCatalog: "Kataloğa Geri Dön",
       title: "Teklif Sepeti",
       description: "Ürünleri ve adetleri kontrol edip talebinizi gönderin. Ekibimiz fiyat ve teslimat bilgileri için size ulaşacak.",
@@ -245,7 +245,7 @@ export const uiDictionaries = {
     quote: {
       successTitle: "Request Received!",
       successDescription:
-        "Your quote list has been successfully sent to our specialist team. We will contact you as soon as possible.",
+        "Your quote request has been sent to our team. We will contact you as soon as possible.",
       backToCatalog: "Back to Catalog",
       title: "Quote Cart",
       description: "Review your products and quantities, then send your request. Our team will contact you about pricing and delivery.",

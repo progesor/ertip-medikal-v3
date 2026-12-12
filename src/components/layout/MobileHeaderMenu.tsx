@@ -6,6 +6,7 @@ import { ProductGroups, type MenuGroup } from "./ProductMenu";
 import { QuickSearch } from "./QuickSearch";
 import { ArrowRight, Menu, Search, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useUiDictionary } from "@/providers/SiteLocaleProvider";
 import { useCart } from "@/providers/CartProvider";
 import type { SiteLocale } from "@/lib/i18n/config";
 import {
@@ -31,6 +32,7 @@ export function MobileHeaderMenu({ locale, navItems, groups, ctaLabel, ctaHref }
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
   const { cartItems } = useCart();
+  const cart = useUiDictionary().quote.title;
   const en = locale === "en";
   const catalog = getProductsPath(locale);
   const hasGroups = groups.length > 0 && navItems.some(item => item.href === catalog);
@@ -96,7 +98,7 @@ export function MobileHeaderMenu({ locale, navItems, groups, ctaLabel, ctaHref }
           </nav>
           <Link href={getQuoteCartPath(locale)} onClick={close}
             className="mt-3 flex min-h-12 items-center gap-3 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">
-            <ShoppingCart aria-hidden className="size-5" /> {en ? "My quote list" : "Teklif listem"}
+            <ShoppingCart aria-hidden className="size-5" /> {cart}
             <span className="ml-auto">{cartItems.length}</span>
           </Link>
           {ctaLabel && ctaHref && (

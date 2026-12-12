@@ -3289,6 +3289,15 @@ export interface SiteSetting {
           id?: string | null;
         }[]
       | null;
+    showProductGroups?: boolean | null;
+    /**
+     * İmzayı gizlemek için bu alanı boş bırakın.
+     */
+    designCredit?: string | null;
+    /**
+     * https:// ile başlayan adresi yazın. Boş bırakırsanız yalnızca imza görünür.
+     */
+    designUrl?: string | null;
     copyright?: string | null;
   };
   updatedAt?: string | null;
@@ -3551,6 +3560,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               url?: T;
               id?: T;
             };
+        showProductGroups?: T;
+        designCredit?: T;
+        designUrl?: T;
         copyright?: T;
       };
   updatedAt?: T;

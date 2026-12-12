@@ -54,7 +54,7 @@ export async function ProductStage({ block }: { block: Section<"productStage"> }
               <Link href={item.href} className="inline-flex min-h-12 items-center gap-3 rounded-[var(--radius)] bg-background px-5 text-sm font-bold text-text-main hover:bg-surface-muted">
                 {open} <ArrowRight className="size-4" aria-hidden />
               </Link>
-              {item.film && <FilmButton film={item.film} title={item.title} locale={locale} />}
+              {item.film && <FilmButton href={item.href} film={item.film} title={item.title} locale={locale} />}
             </div>
           </div>
         </div>
@@ -86,7 +86,7 @@ export async function ProductStage({ block }: { block: Section<"productStage"> }
                 </div>
               </Link>
               {item.film && <div className="mt-auto pt-2 text-primary">
-                <FilmButton locale={locale} title={item.title} film={item.film} compact />
+                <FilmButton href={item.href} locale={locale} title={item.title} film={item.film} compact />
               </div>}
             </article>
           ))}

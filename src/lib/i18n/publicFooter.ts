@@ -12,10 +12,15 @@ function pageSlug(href: string, locale: SiteLocale) {
   if (route?.kind === "page" && route.slug && !route.slug.includes("/")) return route.slug;
 }
 
+export const getSiteSettings = cache(async (locale: SiteLocale) => {
+  const payload = await getPayload({ config });
+  return payload.findGlobal({ slug: "site-settings", locale, fallbackLocale: false, depth: 2 });
+});
+
 // Keep links to planned pages editable in the CMS, and show them once published.
 export const getPublicFooterSettings = cache(async (locale: SiteLocale) => {
   const payload = await getPayload({ config });
-  const settings = await payload.findGlobal({ slug: "site-settings", locale, fallbackLocale: false, depth: 2 });
+  const settings = await getSiteSettings(locale);
   const footer = settings.footer;
   if (!footer) return settings;
 

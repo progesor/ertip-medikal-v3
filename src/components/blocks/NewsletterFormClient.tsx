@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { AlertCircle, CheckCircle2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ type NewsletterResponse = {
 };
 
 export function NewsletterFormClient({ buttonText }: { buttonText?: string | null }) {
+  const websiteId = useId();
   const locale = useSiteLocale();
   const dictionary = getNewsletterDictionary(locale);
   const [status, setStatus] = useState<
@@ -56,15 +57,15 @@ export function NewsletterFormClient({ buttonText }: { buttonText?: string | nul
   return (
     <form
       onSubmit={handleSubmit}
-      className="relative flex w-full flex-col items-start gap-3 sm:flex-row"
+      className="relative flex w-full flex-wrap items-start gap-2"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
       >
-        <label htmlFor="newsletter-website">Website</label>
+        <label htmlFor={websiteId}>Website</label>
         <input
-          id="newsletter-website"
+          id={websiteId}
           name="website"
           type="text"
           tabIndex={-1}
@@ -72,7 +73,7 @@ export function NewsletterFormClient({ buttonText }: { buttonText?: string | nul
         />
       </div>
 
-      <div className="relative w-full">
+      <div className="relative min-w-0 flex-[1_1_10rem]">
         <Input
           name="email"
           type="email"
@@ -82,10 +83,10 @@ export function NewsletterFormClient({ buttonText }: { buttonText?: string | nul
           placeholder={dictionary.emailPlaceholder}
           required
           disabled={status === "loading" || status === "success"}
-          className="h-14 w-full rounded-full border-background/20 bg-background/10 px-6 text-lg text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-ring"
+          className="h-12 w-full rounded-lg border-surface-inverse-foreground/40 bg-surface-inverse-foreground/10 px-3 text-base text-surface-inverse-foreground placeholder:text-surface-inverse-foreground/80 focus-visible:ring-surface-inverse-foreground"
         />
         {status === "error" && (
-          <p role="alert" className="mt-2 flex items-center text-sm text-primary-foreground">
+          <p role="alert" className="mt-2 flex items-center text-sm text-surface-inverse-foreground">
             <AlertCircle className="mr-1 h-3 w-3" /> {errorMessage}
           </p>
         )}
@@ -95,7 +96,7 @@ export function NewsletterFormClient({ buttonText }: { buttonText?: string | nul
         type="submit"
         size="lg"
         disabled={status === "loading" || status === "success"}
-        className="h-14 w-full rounded-full bg-background px-8 text-md font-bold text-foreground transition-all duration-300 hover:bg-surface-muted sm:w-auto"
+        className="h-12 grow rounded-lg bg-background px-4 text-sm font-semibold text-foreground hover:bg-surface-muted sm:grow-0 sm:px-6"
       >
         {status === "loading" ? (
           dictionary.subscribing
@@ -107,7 +108,7 @@ export function NewsletterFormClient({ buttonText }: { buttonText?: string | nul
         ) : (
           <>
             {buttonText || dictionary.defaultButton}
-            <Send className="ml-2 h-5 w-5" />
+            <Send aria-hidden className="ml-1 hidden size-4 sm:block" />
           </>
         )}
       </Button>

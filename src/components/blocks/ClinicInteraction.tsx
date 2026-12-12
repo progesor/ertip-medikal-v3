@@ -135,7 +135,8 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
   );
 }
 
-export function FilmButton({ locale, film, title, label, compact = false }: {
+export function FilmButton({ locale, film, title, href, label, compact = false }: {
+  href: string;
   locale: SiteLocale;
   film: ProductFilm;
   title: string;
@@ -165,18 +166,24 @@ export function FilmButton({ locale, film, title, label, compact = false }: {
       <dialog ref={dialog} aria-label={title} onClose={() => setOpen(false)}
         onClick={e => { if (e.target === dialog.current) dialog.current?.close(); }}
         className="fixed inset-0 m-auto max-h-[95dvh] w-[min(94vw,64rem)] overflow-y-auto overscroll-contain rounded-2xl bg-surface-inverse text-left text-surface-inverse-foreground shadow-2xl backdrop:bg-surface-inverse/80">
-        {open && <div>
-          <div className="flex items-center justify-between py-1 pl-5 pr-1 text-sm font-semibold">
-            {title}
+        {open && <div className="flex max-h-[95dvh] flex-col">
+          <div className="flex shrink-0 items-center justify-between gap-2 py-1 pl-4 pr-1 text-sm font-semibold">
+            <span className="line-clamp-2">{title}</span>
             <button className="grid size-11 shrink-0 place-items-center" type="button" aria-label={en ? "Close video" : "Videoyu kapat"} onClick={() => dialog.current?.close()}>
               <X aria-hidden className="size-5" />
             </button>
           </div>
-          <video aria-label={title} className="max-h-[70dvh] w-full bg-black" autoPlay muted playsInline controls>
+          <video aria-label={title} className="min-h-0 max-h-[70dvh] w-full bg-black object-contain" autoPlay muted playsInline controls>
             {film.portrait && <source media="(max-width: 767px) and (orientation: portrait)" src={film.portrait} />}
             <source src={film.landscape} />
           </video>
-          {film.caption && <p className="px-5 py-3 text-sm font-normal leading-relaxed">{film.caption}</p>}
+          <div className="flex shrink-0 flex-col items-stretch gap-3 p-3 sm:flex-row sm:items-center sm:px-5">
+            {film.caption && <p className="max-h-[16dvh] overflow-y-auto text-pretty text-xs font-normal leading-relaxed opacity-90 sm:text-sm">{film.caption}</p>}
+            <Link href={href} onClick={() => dialog.current?.close()} aria-label={(en ? "View product" : "Ürünü incele") + " · " + title}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-3 rounded-lg bg-background px-5 text-sm font-semibold text-text-main hover:bg-surface-muted sm:ml-auto">
+              {en ? "View product" : "Ürünü incele"} <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
         </div>}
       </dialog>
     </>

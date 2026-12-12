@@ -40,3 +40,39 @@ test("mobile clinic card opens the selected product and its full-screen gallery"
   await expect(gallery).toBeHidden();
   await expect(expand).toBeFocused();
 });
+
+test("mobile film links to its featured product and exits the dialog", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tr");
+  await page.getByRole("button", { name: /^Crown’u izle/ }).click();
+  const player = page.getByRole("dialog");
+  await player.getByRole("link", { name: /^Ürünü incele/ }).click();
+  await expect(page).toHaveURL(/\/tr\/products\/ertip-crown-fue-micromotor-for-long-hair$/);
+  await expect(player).toBeHidden();
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+});
+
+for (const locale of ["tr", "en"]) {
+  test(`persistent contact and responsive footer in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/" + locale);
+    const footer = page.getByRole("contentinfo");
+    const floating = page.locator("body > a[href^='https://wa.me/']");
+    await expect(floating).toBeInViewport();
+    await expect(floating).toHaveCSS("position", "fixed");
+    await expect(floating).toHaveAttribute("href", await footer.getByRole("link", { name: "WhatsApp" }).getAttribute("href"));
+    const group = footer.getByRole("button", { name: locale === "en" ? "Products" : "Ürünler" });
+    await group.click();
+    await expect(group).toHaveAttribute("aria-expanded", "true");
+    await expect(footer.locator('a[href*="category=punches"]')).toBeVisible();
+    await expect(footer.locator('a[href$="/privacy-policy"]')).toHaveCount(1);
+    const credit = footer.getByRole("link", { name: "Progesor Creating" });
+    await expect(credit).toHaveAttribute("href", "https://progesor.com/");
+    await credit.scrollIntoViewIfNeeded();
+    await expect(floating).toBeInViewport();
+    await credit.click({ trial: true });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(group).toBeHidden();
+    await expect(footer.locator('a[href$="/privacy-policy"]')).toBeVisible();
+  });
+}

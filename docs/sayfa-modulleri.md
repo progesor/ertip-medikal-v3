@@ -75,3 +75,13 @@ Kart açıldığında ziyaretçi kapak görselini büyütebilir. Bu nedenle belg
 - **Ürünler menüsünde gösterim** bölümünde bir sıra numarası girin. Küçük sayılar önce görünür. 10, 20, 30 gibi aralıklar bırakabilirsiniz. Sayıyı silerseniz kategori menüden kalkar ve katalogda kalır.
 - Kısa menü adını ve menü açıklamasını iki dilde ayrı düzenleyin. Sıra numarası iki dil için ortaktır. Sayfa içerisindeki kategori vitrinlerinin seçimleri bağımsızdır.
 - Yeni bir kategori için o dilde başlığı ve bağlantısı bulunan en az bir ürün yayımlayın. Yayımlanmış ürün içeren alt kategoriler de hesaba katılır.
+
+## Alt menü ve iletişim
+
+**Site Yapılandırması → Site Ayarları → Alt menü** bölümünde iki dilin ayarlarını ayrı ayrı düzenleyebilirsiniz. Ürünler sütunu, kategorilerin üst menüdeki sırasını ve kısa adlarını kullanır. Bu sütunu kapatmak için **Üst menüdeki ürün gruplarını alt menüde de göster** seçimini kaldırın. Yasal bağlantılar ve alt bar aynı hedefi içeriyorsa alt bardaki metin kullanılır.
+
+**Web tasarım imzası** ve **Web tasarım bağlantısı** alanlarında adı ve adresi güncelleyebilirsiniz. Bağlantıyı temizlerseniz sadece ad görünür. Adı da temizlerseniz imza kaybolur.
+
+WhatsApp numarası ve başlangıç mesajı, sabit iletişim düğmesinin ayarlarından gelir. İletişim sütunundaki WhatsApp bağlantısı da aynı bilgileri kullanır. Düğme mobilde ekranın seçilen köşesinde yuvarlak simge olarak görünür.
+
+Ürün sahnesi ve ürün vitrini modüllerinde film penceresindeki ürün bağlantısı, modülde seçilen ürünü ve sayfanın dilini izler.

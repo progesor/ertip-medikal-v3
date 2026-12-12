@@ -28,7 +28,7 @@ test.describe("M8 business-flow hardening", () => {
 
     const dialog = page.getByRole("dialog", { name: "Mobil navigasyon" });
     await expect(dialog).toBeVisible();
-    const cart = dialog.getByRole("link", { name: /^Teklif listem\s+\d+$/ });
+    const cart = dialog.getByRole("link", { name: /^Teklif Sepeti\s+\d+$/ });
     await expect(cart).toBeVisible();
     await expect(cart).toHaveAttribute("href", "/tr/quote-cart");
 
@@ -60,7 +60,7 @@ test.describe("M8 business-flow hardening", () => {
   test("locale switch follows the current route after client navigation", async ({ page }) => {
     await page.goto("/tr");
 
-    await page.getByRole("link", { name: "Teklif sepeti" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Teklif Sepeti" }).click();
     await expect(page).toHaveURL(/\/tr\/quote-cart$/);
 
     const switchToEnglish = page.getByRole("link", { name: "Switch to English" });

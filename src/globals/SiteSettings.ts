@@ -576,6 +576,34 @@ export const SiteSettings: GlobalConfig = {
                   ],
                 },
                 {
+                  name: "showProductGroups",
+                  type: "checkbox",
+                  label: "Üst menüdeki ürün gruplarını alt menüde de göster",
+                  defaultValue: true,
+                },
+                {
+                  name: "designCredit",
+                  type: "text",
+                  label: "Web tasarım imzası",
+                  defaultValue: "Progesor Creating",
+                  admin: { description: "İmzayı gizlemek için bu alanı boş bırakın." },
+                },
+                {
+                  name: "designUrl",
+                  type: "text",
+                  label: "Web tasarım bağlantısı",
+                  defaultValue: "https://progesor.com/",
+                  admin: { description: "https:// ile başlayan adresi yazın. Boş bırakırsanız yalnızca imza görünür." },
+                  validate: (value: string | null | undefined) => {
+                    if (!value?.trim()) return true;
+                    try {
+                      const url = new URL(value);
+                      if (url.protocol === "https:" && !url.username && !url.password) return true;
+                    } catch { /* Report the same validation error for malformed URLs. */ }
+                    return "Geçerli bir https:// adresi girin.";
+                  },
+                },
+                {
                   name: "copyright",
                   type: "text",
                   label: "Telif hakkı metni",

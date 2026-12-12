@@ -806,7 +806,7 @@ export function ProductView({ product }: any) {
                 </p>
               </div>
             )}
-            {cartReady && editId && !editing && <p className="mb-3 text-sm">{locale === "en" ? "This line is no longer in your quote list." : "Bu satır artık teklif listenizde değil."}</p>}
+            {cartReady && editId && !editing && <p className="mb-3 text-sm">{locale === "en" ? "This line is no longer in your quote cart." : "Bu satır artık teklif sepetinizde değil."}</p>}
             <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl px-3 text-base font-bold"
               disabled={!cartReady || !canAddToCart || Boolean(editId && !editing)} onClick={handleAddToCart}>
               <ShoppingCart className="size-5 shrink-0" />

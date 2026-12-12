@@ -37,7 +37,7 @@ export async function ClinicHero({ block, first }: { block: Section<"productScen
             {href && block.buttonText && <Link href={href} className="group inline-flex min-h-12 items-center gap-3 rounded-[var(--radius)] bg-primary px-5 text-primary-foreground transition-colors hover:bg-primary/90">
               {block.buttonText}<ArrowRight aria-hidden className="size-4 motion-safe:transition-transform group-hover:translate-x-1" />
             </Link>}
-            {filmItem?.film && <FilmButton film={filmItem.film} title={filmItem.title} label={block.filmLabel} locale={locale} />}
+            {filmItem?.film && <FilmButton href={filmItem.href} film={filmItem.film} title={filmItem.title} label={block.filmLabel} locale={locale} />}
           </div>
         </div>
         <div className={styles.scene} style={{ aspectRatio: `${data?.width || 3}/${data?.height || 2}` }}>
