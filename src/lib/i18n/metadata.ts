@@ -17,3 +17,13 @@ export async function recordAlternates(payload: Payload, collection: "news" | "p
   if (!record?.slug || record._status !== "published") return { canonical };
   return { canonical, languages: { [locale]: canonical, [other]: path(other, record.slug) } };
 }
+
+// Unresolved Payload media IDs and empty uploads should fall through to the next source.
+export function shareImage(...sources: unknown[]): string {
+  for (const media of sources) {
+    if (media && typeof media === "object" && "url" in media && typeof media.url === "string" && media.url.trim()) {
+      return media.url.trim();
+    }
+  }
+  return "/showroom/clinic-1536.webp";
+}

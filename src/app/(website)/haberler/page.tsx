@@ -1,4 +1,4 @@
-import { alternates } from "@/lib/i18n/metadata";
+import { alternates, shareImage } from "@/lib/i18n/metadata";
 import { getNewsPath } from "@/lib/i18n/routing";
 import { cache } from "react";
 import { getPayload } from "payload";
@@ -24,21 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
 
   const page = await loadNewsPage(locale);
-  if (page) return { alternates: alternates(locale, getNewsPath), title: page.meta?.title || page.title, description: page.meta?.description || undefined };
-
-  return locale === "en"
-    ? {
-        title: "News",
-        alternates: alternates(locale, getNewsPath),
-        description:
-          "Latest Ertip Medical news, announcements, exhibitions and industry updates.",
-      }
-    : {
-        title: "Haberler",
-        alternates: alternates(locale, getNewsPath),
-        description:
-          "Ertip Medikal'den güncel haberler, duyurular, fuarlar ve sektörel gelişmeler.",
-      };
+  const title = page?.meta?.title || page?.title || (locale === "en" ? "News and events" : "Haberler ve etkinlikler");
+  const description = page?.meta?.description?.trim() || (locale === "en"
+    ? "Explore Ertip Medical’s product news and announcements, along with the exhibitions and hair transplant congresses we have attended."
+    : "Ertıp Medikal’in ürün haberlerini ve duyurularını okuyun. Katıldığımız saç ekimi kongrelerini ve fuarları inceleyin.");
+  return {
+    alternates: alternates(locale, getNewsPath),
+    title,
+    description,
+    openGraph: { title, description, type: "website", images: [shareImage(page?.meta?.image)] },
+  };
 }
 
 export default async function NewsPage() {

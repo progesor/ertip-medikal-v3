@@ -1,4 +1,4 @@
-import { recordAlternates } from "@/lib/i18n/metadata";
+import { recordAlternates, shareImage } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
@@ -39,7 +39,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   }
 
   const manualMeta = newsItem.meta || {};
-  const finalTitle = manualMeta.title || newsItem.title;
+  const eventYear = newsItem.slug?.match(/-(19\d{2}|20\d{2})$/)?.[1];
+  const finalTitle = manualMeta.title || (eventYear && !newsItem.title.includes(eventYear)
+    ? `${newsItem.title} ${eventYear}`
+    : newsItem.title);
   const finalDesc =
     manualMeta.description ||
     newsItem.excerpt ||
@@ -47,12 +50,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       ? `${newsItem.title} - Latest news and announcements from Ertip Medical.`
       : `${newsItem.title} - Ertip Medikal'den en güncel gelişmeler ve duyurular.`);
 
-  const ogImage =
-    typeof manualMeta.image === "object" && manualMeta.image?.url
-      ? manualMeta.image.url
-      : typeof newsItem.image === "object" && newsItem.image?.url
-        ? newsItem.image.url
-        : "/og-image.jpg";
+  const ogImage = shareImage(manualMeta.image, newsItem.image);
 
   return {
     alternates: await recordAlternates(payload, "news", locale, newsItem.id, newsItem.slug || slug),

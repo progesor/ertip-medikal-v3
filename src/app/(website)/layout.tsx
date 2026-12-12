@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/i18n/metadata";
 import { showroomPreview } from "@/lib/catalog/showroom";
 import { PreviewVitals } from "@/components/layout/PreviewVitals";
 import "@/styles/globals.css";
@@ -31,7 +32,7 @@ const shellMetadata = {
   tr: {
     title: "Ertip Medikal | Yenilikçi Medikal Çözümler",
     description:
-      "Sağlık sektörüne yön veren yenilikçi medikal cihazlar. Çeyrek asırlık tecrübemizle güvenilir çözüm ortağınız.",
+      "Ertıp Medikal’in saç ekim aletlerini, mikromotorlarını ve klinik ekipmanlarını inceleyin. Teknik özelliklere ulaşın ve teklif isteyin.",
     openGraphLocale: "tr_TR",
   },
 } as const;
@@ -56,14 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: localized.openGraphLocale,
       siteName: "Ertip Medikal",
-      images: [
-        {
-          url: "/og-image.jpg",
-          width: 1200,
-          height: 630,
-          alt: "Ertip Medikal",
-        },
-      ],
+      images: [shareImage()],
     },
     twitter: {
       card: "summary_large_image",

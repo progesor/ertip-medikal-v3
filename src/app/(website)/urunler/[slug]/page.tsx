@@ -9,7 +9,7 @@ import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import { studioImages } from "@/lib/catalog/showroom";
 import { publicDocuments, productSchema } from "@/lib/catalog/presentation";
 import { serverEnv } from "@/lib/config/env";
-import { recordAlternates } from "@/lib/i18n/metadata";
+import { recordAlternates, shareImage } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
@@ -54,12 +54,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     (locale === "en"
       ? `Detailed technical specifications and product images for ${product.title}.`
       : `${product.title} hakkında detaylı teknik özellikler ve ürün görselleri.`);
-  const ogImage =
-    typeof manualMeta.image === "object" && manualMeta.image?.url
-      ? manualMeta.image.url
-      : typeof product.mainImage === "object" && product.mainImage?.url
-        ? product.mainImage.url
-        : "/og-image.jpg";
+  const ogImage = shareImage(manualMeta.image, product.mainImage);
 
   return {
     alternates: await recordAlternates(payload, "products", locale, product.id, slug),

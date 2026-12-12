@@ -87,12 +87,12 @@ test.describe("M8 business-flow hardening", () => {
   test("fixed application UI follows the public locale", async ({ page }) => {
     await page.goto("/en/quote-cart");
     await expect(page.getByRole("heading", { name: "Quote Cart" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Your List Is Empty" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your quote cart is empty" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Browse Products/ })).toBeVisible();
 
     await page.goto("/tr/teklif-sepeti");
     await expect(page.getByRole("heading", { name: "Teklif Sepeti" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Listeniz Şimdilik Boş" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Teklif sepetiniz boş" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Ürünleri İncele/ })).toBeVisible();
 
     await page.goto("/en/unsubscribe");

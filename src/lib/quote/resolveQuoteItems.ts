@@ -53,7 +53,7 @@ function parseQuoteItemRequests(rawItems: unknown):
   if (!Array.isArray(rawItems) || rawItems.length === 0 || rawItems.length > 50) {
     return {
       ok: false,
-      message: "Teklif listesi geçerli ürünler içermelidir.",
+      message: "Teklif sepeti geçerli ürünler içermelidir.",
     };
   }
 
@@ -61,7 +61,7 @@ function parseQuoteItemRequests(rawItems: unknown):
 
   for (const rawItem of rawItems) {
     if (!rawItem || typeof rawItem !== "object") {
-      return { ok: false, message: "Teklif listesindeki bir ürün geçersiz." };
+      return { ok: false, message: "Teklif sepetindeki bir ürün geçersiz." };
     }
 
     const item = rawItem as Record<string, unknown>;
@@ -77,7 +77,7 @@ function parseQuoteItemRequests(rawItems: unknown):
       numericQuantity < 1 ||
       numericQuantity > 999
     ) {
-      return { ok: false, message: "Teklif listesindeki bir ürün geçersiz." };
+      return { ok: false, message: "Teklif sepetindeki bir ürün geçersiz." };
     }
 
     parsedItems.push({
@@ -103,7 +103,7 @@ function readVariants(product: QuoteProductRecord): QuoteProductVariant[] {
 function productUnavailable(position: number): QuoteItemResolutionResult {
   return {
     ok: false,
-    message: `Teklif listesindeki ${position}. ürün artık kullanılamıyor. Lütfen sepetten çıkarıp yeniden ekleyin.`,
+    message: `Teklif sepetindeki ${position}. ürün artık kullanılamıyor. Lütfen sepetten çıkarıp yeniden ekleyin.`,
   };
 }
 

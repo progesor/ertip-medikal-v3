@@ -1,4 +1,4 @@
-import { alternates } from "@/lib/i18n/metadata";
+import { alternates, shareImage } from "@/lib/i18n/metadata";
 import { cache } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { getPayload } from "payload";
@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     openGraph: {
       title,
-      ...(typeof image === "object" && image?.url ? { images: [image.url] } : {}),
+      images: [shareImage(image)],
       description,
       type: "website",
     },

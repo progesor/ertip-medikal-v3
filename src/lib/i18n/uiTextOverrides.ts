@@ -31,7 +31,7 @@ export const uiTextOverrideSections: readonly UiTextOverrideSection[] = [
   {
     id: "cart",
     label: "Sepet Bildirimi",
-    description: "Ürün teklif listesine eklendiğinde gösterilen kısa bildirim metinleri.",
+    description: "Ürün teklif sepetine eklendiğinde gösterilen kısa bildirim metinleri.",
     fields: [
       { key: "cart.added", label: "Sepete eklendi başlığı" },
       { key: "cart.goToCart", label: "Sepete git bağlantısı" },

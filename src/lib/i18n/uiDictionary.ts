@@ -89,7 +89,7 @@ export const uiDictionaries = {
       backToCatalog: "Kataloğa Geri Dön",
       title: "Teklif Sepeti",
       description: "Ürünleri ve adetleri kontrol edip talebinizi gönderin. Ekibimiz fiyat ve teslimat bilgileri için size ulaşacak.",
-      emptyTitle: "Listeniz Şimdilik Boş",
+      emptyTitle: "Teklif sepetiniz boş",
       emptyDescription:
         "Katalogdan istediğiniz ürünleri seçip tek bir talepte fiyat teklifi alabilirsiniz.",
       browseProducts: "Ürünleri İncele",
@@ -249,7 +249,7 @@ export const uiDictionaries = {
       backToCatalog: "Back to Catalog",
       title: "Quote Cart",
       description: "Review your products and quantities, then send your request. Our team will contact you about pricing and delivery.",
-      emptyTitle: "Your List Is Empty",
+      emptyTitle: "Your quote cart is empty",
       emptyDescription:
         "Add products from their detail pages to request a quote.",
       browseProducts: "Browse Products",
