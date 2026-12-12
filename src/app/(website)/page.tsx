@@ -1,4 +1,3 @@
-import { QuoteGuide } from "@/components/blocks/QuoteGuide";
 import { alternates } from "@/lib/i18n/metadata";
 import { cache } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
@@ -85,20 +84,9 @@ export default async function HomePage() {
     );
   }
 
-  const blocks = homePage.layout ?? [];
-  // Keep the CMS links alongside the steps when the standard support block is present.
-  const support = blocks.find(block => block.blockType === "features" &&
-    block.features?.length === 4 && ["/products", "/certificates", "/contact", "/about-us"]
-      .every(path => block.features?.some(item => item.link === path)));
-  const content = blocks.filter(block => block !== support);
-  const index = content.findIndex(block => ["features", "newsFeed", "newsletter"].includes(block.blockType));
-  const end = index < 0 ? content.length : index;
-  const context = { pageTitle: homePage.title, pageSlug: homePage.slug || "home", isHome: true };
   return (
     <div className="flex flex-col bg-background">
-      <RenderBlocks blocks={content.slice(0, end)} context={context} />
-      <QuoteGuide locale={locale} support={support?.blockType === "features" ? support : undefined} />
-      <RenderBlocks blocks={content.slice(end)} context={context} />
+      <RenderBlocks blocks={homePage.layout} context={{ pageTitle: homePage.title, pageSlug: homePage.slug || "home", isHome: true }} />
     </div>
   );
 }

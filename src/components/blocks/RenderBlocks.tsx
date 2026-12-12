@@ -1,5 +1,8 @@
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import { previewContent } from "@/lib/catalog/showroom";
+import { ClinicHero } from "./ClinicHero";
+import { ProductStage } from "./ProductStage";
+import { ActionGuide } from "./QuoteGuide";
 import { ChairGuide } from "./ChairGuide";
 import { HeroBlock } from "@/components/blocks/HeroBlock";
 import { HeroSliderBlock } from "@/components/blocks/HeroSliderBlock";
@@ -62,6 +65,12 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
     const props = block as any;
 
     switch (block.blockType) {
+      case "productScene":
+        return <ClinicHero key={key} block={props} first={index === 0} />;
+      case "productStage":
+        return <ProductStage key={key} block={props} />;
+      case "actionGuide":
+        return <ActionGuide key={key} block={props} />;
       case "hero":
         return (
           <HeroBlock
@@ -82,7 +91,7 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
         return <ContentBlock key={key} {...props}
           legal={["privacy-policy", "delivery-and-returns", "distance-sales-agreement"].includes(context?.pageSlug ?? "")} />;
       case "mediaText":
-        if (context?.isHome && ["Medikal koltuk seçerken", "Choosing a medical chair"].includes(props.title)) {
+        if (props.layoutMode === "disclosure") {
           return <ChairGuide key={key} {...props} />;
         }
         if (previewAbout && index === blocks.findIndex(b => (b as BlockItem).blockType === "mediaText")) {
@@ -103,7 +112,7 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "features":
         return <FeaturesBlock key={key} {...props} />;
       case "featuredProducts":
-        return <FeaturedProductsBlock key={key} {...props} isHome={context?.isHome} />;
+        return <FeaturedProductsBlock key={key} {...props} />;
       case "faq":
         return <FAQBlock key={key} {...props} />;
       case "testimonial":

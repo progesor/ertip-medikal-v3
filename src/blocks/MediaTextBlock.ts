@@ -48,6 +48,7 @@ export const MediaTextBlock: Block = {
           label: "Yerleşim Biçimi",
           defaultValue: "split",
           options: [
+            { label: "Açılır bilgi metni (görselsiz)", value: "disclosure" },
             { label: "İki Sütun", value: "split" },
             {
               label: "Metin Görselin Etrafında Aksın",

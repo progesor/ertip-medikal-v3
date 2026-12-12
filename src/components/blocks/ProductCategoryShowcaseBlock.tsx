@@ -1,4 +1,7 @@
-import { featuredGroups, categoryPhoto, showroomPreview } from "@/lib/catalog/showroom";
+import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
+import { publicPhoto } from "@/lib/catalog/product-media";
+import type { Section } from "@/lib/catalog/page-showcase";
+import { categoryPhoto, showroomPreview } from "@/lib/catalog/showroom";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, FolderOpen, Package } from "lucide-react";
@@ -22,10 +25,11 @@ type CategoryRelation =
 type ProductCategoryShowcaseProps = {
   eyebrow?: string | null;
   isHome?: boolean;
+  tiles?: Section<"productCategoryShowcase">["tiles"];
   title?: string | null;
   subtitle?: string | null;
   selectionMode?: "topLevel" | "manual" | null;
-  layoutMode?: "grid" | "featured" | "compact" | null;
+  layoutMode?: "strip" | "grid" | "featured" | "compact" | null;
   columns?: "2" | "3" | "4" | null;
   categories?: CategoryRelation[] | null;
   cardStyle?: "overlay" | "card" | "minimal" | null;
@@ -79,6 +83,7 @@ export async function ProductCategoryShowcaseBlock({
   layoutMode = "grid",
   columns = "3",
   categories: selectedRelations,
+  tiles,
   cardStyle = "overlay",
   imageRatio = "4:3",
   alignment = "center",
@@ -180,30 +185,30 @@ export async function ProductCategoryShowcaseBlock({
     };
   };
 
-  const preview = await showroomPreview();
-  const legacy = isHome && preview && selectedIds.length === 4 &&
-    (title === "Ürün grupları" || title === "Product categories");
-  const categories = (legacy ? featuredGroups.map(({ slug }) => allCategories.find(c => c.slug === slug)) : selected)
+  const categories = selected
     .filter(c => c && countForCategory(String(c.id)).products > 0);
-  if (!categories.length && isHome) return null;
-  if (isHome && categories.length === 6) {
+  if (!categories.length && (isHome || layoutMode === "strip")) return null;
+  if (layoutMode === "strip" && categories.length) {
+    const { ids } = await getProtectedMediaSnapshot(payload);
+    const overrides = new Map(tiles?.map(row => [relationId(row.category), row]));
     const en = locale === "en";
     return (
       <section className="bg-background text-text-main">
         <div className="container mx-auto max-w-7xl px-4 py-8 md:py-10">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 md:mb-6">
             <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
-              {en ? "Product groups" : "Ürün grupları"}
+              {title || (en ? "Product groups" : "Ürün grupları")}
             </h2>
             <Link href={getProductsPath(locale)} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary hover:underline">
               {en ? "All products" : "Tüm ürünler"} <ArrowUpRight className="size-4" aria-hidden />
             </Link>
           </div>
+          {subtitle && <p className="mb-5 max-w-3xl text-text-muted">{subtitle}</p>}
           <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:gap-4 lg:grid-cols-6">
             {categories.map(category => {
               if (!category) return null;
-              const photo = (preview && categoryPhoto(category.slug, category.title)) ||
-                (typeof category.image === "object" ? category.image : null);
+              const tile = overrides.get(String(category.id));
+              const photo = publicPhoto(tile?.image, ids) ?? publicPhoto(category.image, ids);
               return (
                 <Link key={category.id} href={getProductsPath(locale) + "?category=" + encodeURIComponent(category.slug)}
                   className="group block rounded-xl hover:text-primary focus-visible:outline-primary">
@@ -214,7 +219,7 @@ export async function ProductCategoryShowcaseBlock({
                       : <FolderOpen className="size-8 text-text-muted" aria-hidden />}
                   </div>
                   <h3 className="mt-3 text-balance text-sm font-semibold leading-snug xl:text-base">
-                    {legacy ? featuredGroups.find(group => group.slug === category.slug)?.[locale] ?? category.title : category.title}
+                    {tile?.title?.trim() || category.title}
                   </h3>
                 </Link>
               );
@@ -224,11 +229,12 @@ export async function ProductCategoryShowcaseBlock({
       </section>
     );
   }
+  const preview = await showroomPreview();
   const inverse = section?.background === "dark" || section?.background === "primary";
-  const resolvedLayout = legacy ? "compact" : layoutMode || "grid";
-  const resolvedColumns = legacy ? "3" : columns || "3";
-  const resolvedCardStyle = legacy ? "card" : cardStyle || "overlay";
-  const resolvedRatio = legacy ? "3:2" : imageRatio || "4:3";
+  const resolvedLayout = layoutMode || "grid";
+  const resolvedColumns = columns || "3";
+  const resolvedCardStyle = cardStyle || "overlay";
+  const resolvedRatio = imageRatio || "4:3";
 
   return (
     <SectionShell
@@ -240,8 +246,8 @@ export async function ProductCategoryShowcaseBlock({
       <SectionHeading
         eyebrow={eyebrow}
         title={title}
-        subtitle={legacy ? null : subtitle}
-        alignment={isHome ? "left" : alignment}
+        subtitle={subtitle}
+        alignment={alignment}
         inverse={inverse}
         className="mb-7 md:mb-9"
       />

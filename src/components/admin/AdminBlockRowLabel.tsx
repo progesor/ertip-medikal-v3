@@ -37,6 +37,9 @@ const blockLabels = {
     label: "Sertifika galerisi",
     titleKeys: ["title"],
   },
+  productScene: { icon: LayoutTemplate, label: "Etkileşimli ürün sahnesi", titleKeys: ["title", "eyebrow"] },
+  productStage: { icon: PackageSearch, label: "Ürün tanıtımı ve film", titleKeys: ["title", "eyebrow"] },
+  actionGuide: { icon: MousePointerClick, label: "Adımlar ve bağlantılar", titleKeys: ["title", "eyebrow"] },
   contactForm: {
     icon: Building2,
     label: "İletişim ve talep",

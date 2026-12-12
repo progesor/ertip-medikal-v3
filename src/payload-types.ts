@@ -613,6 +613,92 @@ export interface Page {
           }
         | {
             eyebrow?: string | null;
+            title: string;
+            description?: string | null;
+            image: number | Media;
+            buttonText?: string | null;
+            /**
+             * Dil öneki otomatik eklenir.
+             */
+            buttonLink?: string | null;
+            filmProduct?: (number | null) | Product;
+            filmLabel?: string | null;
+            /**
+             * Konum, görselin sol üst köşesinden yüzde olarak ölçülür. Başlık ve görsel boşsa ürün kaydı kullanılır.
+             */
+            points?:
+              | {
+                  product: number | Product;
+                  x: number;
+                  y: number;
+                  title?: string | null;
+                  description?: string | null;
+                  feature?: string | null;
+                  image?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'productScene';
+          }
+        | {
+            display: 'spotlight' | 'cards' | 'compact';
+            eyebrow?: string | null;
+            title?: string | null;
+            description?: string | null;
+            buttonText?: string | null;
+            /**
+             * Dil öneki otomatik eklenir.
+             */
+            buttonLink?: string | null;
+            /**
+             * Sıralamayı sürükleyerek değiştirin. Geniş görünümde her ürün kendi bandında yer alır.
+             */
+            items: {
+              product: number | Product;
+              title?: string | null;
+              description?: string | null;
+              image?: (number | null) | Media;
+              showFilm?: boolean | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'productStage';
+          }
+        | {
+            eyebrow?: string | null;
+            title: string;
+            description?: string | null;
+            steps?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            buttonText?: string | null;
+            /**
+             * Dil öneki otomatik eklenir.
+             */
+            buttonLink?: string | null;
+            linksTitle?: string | null;
+            links?:
+              | {
+                  buttonText: string;
+                  /**
+                   * Dil öneki otomatik eklenir.
+                   */
+                  buttonLink: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'actionGuide';
+          }
+        | {
+            eyebrow?: string | null;
             title?: string | null;
             content: {
               root: {
@@ -673,7 +759,7 @@ export interface Page {
              * Görsel seçilmezse blok otomatik olarak gelişmiş bir metin bölümüne dönüşür.
              */
             image?: (number | null) | Media;
-            layoutMode?: ('split' | 'wrap') | null;
+            layoutMode?: ('disclosure' | 'split' | 'wrap') | null;
             columnRatio?: ('mediaOneThird' | 'equal' | 'mediaTwoThird') | null;
             imagePosition?: ('left' | 'right') | null;
             verticalAlignment?: ('start' | 'center') | null;
@@ -735,12 +821,23 @@ export interface Page {
             title?: string | null;
             subtitle?: string | null;
             selectionMode?: ('topLevel' | 'manual') | null;
-            layoutMode?: ('grid' | 'featured' | 'compact') | null;
+            layoutMode?: ('strip' | 'grid' | 'featured' | 'compact') | null;
             columns?: ('2' | '3' | '4') | null;
             /**
              * Kategorileri görünmesini istediğiniz sırayla seçin.
              */
             categories?: (number | Category)[] | null;
+            /**
+             * İsteğe bağlı. Yukarıda seçtiğiniz kategoriler için bu bölümde farklı ad veya görsel kullanabilirsiniz.
+             */
+            tiles?:
+              | {
+                  category: number | Category;
+                  title?: string | null;
+                  image?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
             cardStyle?: ('overlay' | 'card' | 'minimal') | null;
             imageRatio?: ('4:3' | '3:2' | '16:9' | '1:1' | '3:4') | null;
             alignment?: ('center' | 'left') | null;
@@ -1994,6 +2091,79 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        productScene?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              image?: T;
+              buttonText?: T;
+              buttonLink?: T;
+              filmProduct?: T;
+              filmLabel?: T;
+              points?:
+                | T
+                | {
+                    product?: T;
+                    x?: T;
+                    y?: T;
+                    title?: T;
+                    description?: T;
+                    feature?: T;
+                    image?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        productStage?:
+          | T
+          | {
+              display?: T;
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              buttonText?: T;
+              buttonLink?: T;
+              items?:
+                | T
+                | {
+                    product?: T;
+                    title?: T;
+                    description?: T;
+                    image?: T;
+                    showFilm?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        actionGuide?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              steps?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              buttonText?: T;
+              buttonLink?: T;
+              linksTitle?: T;
+              links?:
+                | T
+                | {
+                    buttonText?: T;
+                    buttonLink?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         content?:
           | T
           | {
@@ -2084,6 +2254,14 @@ export interface PagesSelect<T extends boolean = true> {
               layoutMode?: T;
               columns?: T;
               categories?: T;
+              tiles?:
+                | T
+                | {
+                    category?: T;
+                    title?: T;
+                    image?: T;
+                    id?: T;
+                  };
               cardStyle?: T;
               imageRatio?: T;
               alignment?: T;

@@ -14,6 +14,7 @@
 .title {
   margin-top: 1.2rem;
   max-width: 13em;
+  overflow-wrap: anywhere;
   font-size: clamp(2.3rem, 3.95vw, 4rem);
   font-weight: 700;
   letter-spacing: -.052em;
@@ -32,10 +33,11 @@
 .scene {
   position: relative;
   isolation: isolate;
+  min-width: 0;
   aspect-ratio: 3/2;
   width: 100%;
 }
-.scene picture {
+.sceneImage {
   position: absolute;
   inset: 0;
   mask-image: linear-gradient(90deg, transparent, black 15%);
@@ -119,7 +121,7 @@
   .copy { padding: 1.5rem 0 1.5rem 1.25rem; }
   .title { font-size: clamp(2rem,4vw,2.5rem); margin-top:.8rem; }
   .intro { margin-top: .9rem; font-size: .94rem; }
-  .scene picture { mask-image: none; }
+  .sceneImage { mask-image: none; }
 }
 @media (max-width: 47.99rem) {
   .hero { grid-template-columns: minmax(0,1fr); }

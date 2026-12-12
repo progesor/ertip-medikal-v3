@@ -28,6 +28,8 @@ import * as migration_20261212_113824_product_gallery_layout from './20261212_11
 import * as migration_20261212_133631_variant_color_options from './20261212_133631_variant_color_options';
 import * as migration_20261212_140354_product_films_and_closeups from './20261212_140354_product_films_and_closeups';
 import * as migration_20261212_163527_product_presentation_controls from './20261212_163527_product_presentation_controls';
+import * as migration_20261212_170309_page_studios from './20261212_170309_page_studios';
+import * as migration_20261212_170801_category_strip_media from './20261212_170801_category_strip_media';
 
 export const migrations = [
   {
@@ -178,6 +180,16 @@ export const migrations = [
   {
     up: migration_20261212_163527_product_presentation_controls.up,
     down: migration_20261212_163527_product_presentation_controls.down,
-    name: '20261212_163527_product_presentation_controls'
+    name: '20261212_163527_product_presentation_controls',
+  },
+  {
+    up: migration_20261212_170309_page_studios.up,
+    down: migration_20261212_170309_page_studios.down,
+    name: '20261212_170309_page_studios',
+  },
+  {
+    up: migration_20261212_170801_category_strip_media.up,
+    down: migration_20261212_170801_category_strip_media.down,
+    name: '20261212_170801_category_strip_media'
   },
 ];

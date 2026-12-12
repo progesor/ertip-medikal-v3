@@ -1,5 +1,3 @@
-import { ClinicHero } from "./ClinicHero";
-import { showroomPreview } from "@/lib/catalog/showroom";
 import Image from "next/image";
 import Link from "next/link";
 import { HeroVideo } from "./HeroVideo";
@@ -161,21 +159,6 @@ export async function HeroBlock({
   isHome,
 }: HeroBlockProps) {
   const locale = await getRequestLocale();
-  const en = locale === "en";
-  const original = isHome && ["Medikal Çözümlerde Güvenilir İş Ortağınız", "Your Trusted Partner for Medical Solutions"].includes(heading);
-  if (original && await showroomPreview()) return <ClinicHero locale={locale} />;
-  if (original) {
-    heading = en ? "Hair transplant instruments and clinical equipment" : "Saç ekim aletleri ve klinik ekipmanları";
-    subheading = en ? "Product development, manufacturing, supply and technical support since 2005."
-      : "2005’ten bu yana ürün geliştirme, üretim, tedarik ve teknik destek.";
-    buttons = [
-      { label: en ? "Browse products" : "Ürünleri incele", link: "/products", style: "solid" },
-      { label: en ? "How to request a quote" : "Teklif nasıl alınır?", link: "#quote-guide", style: "outline" },
-    ];
-    imageFocus = "right";
-    theme = "dark";
-    contentAlignment = "left";
-  }
   const desktopMedia = getMedia(backgroundImage);
   const mobileMedia = getMedia(mobileBackgroundImage);
   const desktopUrl = desktopMedia?.url || null;
@@ -202,7 +185,7 @@ export async function HeroBlock({
       <div
         className={cn(
           "relative flex w-full items-center overflow-hidden",
-          original ? "md:min-h-[clamp(30rem,41vw,35rem)] md:py-12" : isHome ? heightClasses[resolvedHeight] : "min-h-0 py-10 md:py-14",
+          isHome ? heightClasses[resolvedHeight] : "min-h-0 py-10 md:py-14",
           isVideo && mobileUrl && "max-md:flex-col max-md:gap-3 max-md:pt-8 max-md:pb-0",
         )}
       >
@@ -271,7 +254,7 @@ export async function HeroBlock({
             className={cn(
               "flex flex-col",
               alignmentClasses[resolvedAlignment],
-              original ? "max-w-xl md:max-w-[53%]" : widthClasses[resolvedWidth],
+              widthClasses[resolvedWidth],
               resolvedAlignment === "center" && "mx-auto",
               resolvedAlignment === "right" && "ml-auto",
             )}
@@ -298,7 +281,7 @@ export async function HeroBlock({
               </nav>
             )}
 
-            {eyebrow && !original && (
+            {eyebrow && (
               <div className="mb-5 inline-flex rounded-full border border-current/15 bg-background/10 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.18em] backdrop-blur-sm">
                 {eyebrow}
               </div>
@@ -328,7 +311,6 @@ export async function HeroBlock({
               <div
                 className={cn(
                   "mt-7 flex flex-wrap gap-3",
-                  original && (en ? "max-sm:w-full max-sm:flex-col" : "max-[359px]:w-full max-[359px]:flex-col"),
                   resolvedAlignment === "center" && "justify-center",
                   resolvedAlignment === "right" && "justify-end",
                 )}

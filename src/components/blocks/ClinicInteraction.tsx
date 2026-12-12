@@ -4,13 +4,15 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Play, Plus, X } from "lucide-react";
+import type { ProductFilm } from "@/types/product-presentation";
 import type { SiteLocale } from "@/lib/i18n/config";
 import styles from "./ClinicHero.module.css";
 
 type Point = {
   title: string;
-  description: string;
-  feature: string;
+  id?: string | null;
+  description?: string;
+  feature?: string | null;
   image?: string;
   href: string;
   x: number;
@@ -75,9 +77,9 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
 
   return (
     <div ref={root} className="absolute inset-0" role="group"
-      aria-label={en ? "Explore the products in this clinic" : "Klinikteki ürünleri keşfedin"}>
+      aria-label={en ? "Explore the products shown" : "Görseldeki ürünleri keşfedin"}>
       {points.map(point => (
-        <button key={point.href} type="button" style={{ left: point.x + "%", top: point.y + "%" }}
+        <button key={point.id || [point.href, point.x, point.y].join("-")} type="button" style={{ left: `clamp(22px, ${point.x}%, 100% - 22px)`, top: `clamp(22px, ${point.y}%, 100% - 22px)` }}
           className={styles.pin} title={point.title} aria-label={point.title} aria-haspopup="dialog"
           aria-expanded={point === active} aria-controls={active === point ? id : undefined}
           onClick={e => {
@@ -111,10 +113,10 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
             <div className="p-5 pt-4">
               <h2 id={id + "-title"} className="text-xl font-bold leading-tight tracking-tight">{active.title}</h2>
               <div id={id + "-copy"}>
-                <p className="mt-2 text-sm leading-5 text-text-muted">{active.description}</p>
-                <p className="mt-2 flex items-center gap-2 text-sm font-semibold">
+                {active.description && <p className="mt-2 text-sm leading-5 text-text-muted">{active.description}</p>}
+                {active.feature && <p className="mt-2 flex items-center gap-2 text-sm font-semibold">
                   <span className="h-px w-5 bg-primary" aria-hidden />{active.feature}
-                </p>
+                </p>}
               </div>
               <span className="mt-4 flex min-h-12 items-center justify-between gap-3 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground group-hover:bg-primary/90">
                 {en ? "View product" : "Ürünü incele"}
@@ -133,27 +135,49 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
   );
 }
 
-export function CrownFilm({ locale }: { locale: SiteLocale }) {
+export function FilmButton({ locale, film, title, label, compact = false }: {
+  locale: SiteLocale;
+  film: ProductFilm;
+  title: string;
+  label?: string | null;
+  compact?: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const film = useRef<HTMLVideoElement>(null);
-  const title = locale === "en" ? "Crown FUE micromotor" : "Crown FUE mikromotor";
+  const [open, setOpen] = useState(false);
+  const en = locale === "en";
+  const text = label || (en ? "Watch film" : "Filmi izle");
+  const seconds = film.durationSeconds;
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
   return (
     <>
-      <button type="button" className="inline-flex min-h-11 items-center gap-2 hover:text-primary" aria-haspopup="dialog"
-        onClick={() => { dialog.current?.showModal(); void film.current?.play().catch(() => {}); }}>
-        <span className="grid size-8 place-items-center rounded-full border border-current/40"><Play aria-hidden className="size-3 fill-current" /></span>
-        {locale === "en" ? "Watch Crown" : "Crown’u izle"}
+      <button type="button" className="group inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:underline"
+        aria-label={text + " · " + title} aria-haspopup="dialog"
+        onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full border border-current/40 group-hover:bg-current/10"><Play aria-hidden className="size-3 fill-current" /></span>
+        {text}
+        {compact && !!seconds && <span className="ml-1 font-mono text-xs font-normal tabular-nums">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span>}
       </button>
-      <dialog ref={dialog} aria-label={title} onClose={() => { film.current?.pause(); }}
+      <dialog ref={dialog} aria-label={title} onClose={() => setOpen(false)}
         onClick={e => { if (e.target === dialog.current) dialog.current?.close(); }}
-        className="fixed inset-0 m-auto w-[min(94vw,64rem)] rounded-2xl bg-surface-inverse text-surface-inverse-foreground shadow-2xl backdrop:bg-surface-inverse/80">
-        <div className="flex items-center justify-between py-1 pl-5 pr-1 text-sm font-semibold">
-          {title}
-          <button className="grid size-11 place-items-center" type="button" aria-label={locale === "en" ? "Close video" : "Videoyu kapat"} onClick={() => dialog.current?.close()}>
-            <X aria-hidden className="size-5" />
-          </button>
-        </div>
-        <video ref={film} aria-label={title} src="/showroom/crown-hero.mp4" className="max-h-[75dvh] w-full" preload="none" muted playsInline controls />
+        className="fixed inset-0 m-auto max-h-[95dvh] w-[min(94vw,64rem)] overflow-y-auto overscroll-contain rounded-2xl bg-surface-inverse text-left text-surface-inverse-foreground shadow-2xl backdrop:bg-surface-inverse/80">
+        {open && <div>
+          <div className="flex items-center justify-between py-1 pl-5 pr-1 text-sm font-semibold">
+            {title}
+            <button className="grid size-11 shrink-0 place-items-center" type="button" aria-label={en ? "Close video" : "Videoyu kapat"} onClick={() => dialog.current?.close()}>
+              <X aria-hidden className="size-5" />
+            </button>
+          </div>
+          <video aria-label={title} className="max-h-[70dvh] w-full bg-black" autoPlay muted playsInline controls>
+            {film.portrait && <source media="(max-width: 767px) and (orientation: portrait)" src={film.portrait} />}
+            <source src={film.landscape} />
+          </video>
+          {film.caption && <p className="px-5 py-3 text-sm font-normal leading-relaxed">{film.caption}</p>}
+        </div>}
       </dialog>
     </>
   );

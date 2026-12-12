@@ -1,4 +1,5 @@
 import type { Block } from "payload";
+import { photoTypes } from "@/lib/catalog/product-media";
 import { sectionField } from "@/fields/section";
 
 export const ProductCategoryShowcaseBlock: Block = {
@@ -36,6 +37,7 @@ export const ProductCategoryShowcaseBlock: Block = {
           label: "Yerleşim",
           defaultValue: "grid",
           options: [
+            { label: "Kategori şeridi", value: "strip" },
             { label: "Grid", value: "grid" },
             { label: "Öne Çıkan", value: "featured" },
             { label: "Kompakt", value: "compact" },
@@ -43,6 +45,7 @@ export const ProductCategoryShowcaseBlock: Block = {
         },
         {
           name: "columns",
+          admin: { condition: (_, row) => row?.layoutMode !== "strip" },
           type: "select",
           label: "Sütun Sayısı",
           defaultValue: "3",
@@ -66,7 +69,23 @@ export const ProductCategoryShowcaseBlock: Block = {
       },
     },
     {
+      name: "tiles",
+      type: "array",
+      label: "Şeride özel görseller ve adlar",
+      labels: { singular: "Kategori kartı", plural: "Kategori kartları" },
+      admin: {
+        condition: (_, row) => row?.layoutMode === "strip",
+        description: "İsteğe bağlı. Yukarıda seçtiğiniz kategoriler için bu bölümde farklı ad veya görsel kullanabilirsiniz.",
+      },
+      fields: [
+        { name: "category", type: "relationship", relationTo: "categories", required: true, label: "Kategori" },
+        { name: "title", type: "text", label: "Kısa ad" },
+        { name: "image", type: "upload", relationTo: "media", filterOptions: { mimeType: { in: photoTypes } }, label: "Yatay görsel" },
+      ],
+    },
+    {
       type: "row",
+      admin: { condition: (_, row) => row?.layoutMode !== "strip" },
       fields: [
         {
           name: "cardStyle",

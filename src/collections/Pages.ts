@@ -1,3 +1,4 @@
+import { SceneBlock, ProductStageBlock, GuideBlock } from "@/blocks/ShowcaseBlocks";
 import type { CollectionConfig } from "payload";
 import { HeroBlock } from "@/blocks/HeroBlock";
 import { ContentBlock } from "@/blocks/ContentBlock";
@@ -68,6 +69,9 @@ export const Pages: CollectionConfig = {
               minRows: 1,
               blocks: [
                 HeroBlock,
+                SceneBlock,
+                ProductStageBlock,
+                GuideBlock,
                 ContentBlock,
                 MediaTextBlock,
                 TimelineBlock,
