@@ -26,6 +26,7 @@ import remarkGfm from "remark-gfm";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { filmForSlug, ShowroomFilm } from "./ShowroomFilm";
 import { useCart } from "@/providers/CartProvider";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
 import { useSiteLocale, useUiDictionary } from "@/providers/SiteLocaleProvider";
@@ -294,7 +295,10 @@ export function ProductView({ product }: any) {
     label: string;
   } | null>(null);
 
-  const activeTab = searchParams.get("tab") || "description";
+  const requestedTab = searchParams.get("tab");
+  const activeTab = requestedTab === "variants" && rows.length ? requestedTab :
+    requestedTab === "video" && (getYouTubeId(product.videoUrl || "") || filmForSlug(product.slug)) ? requestedTab :
+    requestedTab === "docs" && (product.publicDocs?.length || product.protectedDocs?.length) ? requestedTab : "description";
 
   const chosenSku = selectedRow?.sku || "";
   const matches = useMemo(() => {
@@ -330,6 +334,8 @@ export function ProductView({ product }: any) {
     }
 
     if (product.inheritVariantImagesFromPrevious === false) return null;
+    // Never show a different upholstery colour as the selected variant.
+    if (attributes.some(({name}) => /renk|döşeme|colou?r|upholstery/i.test(name))) return null;
 
     const currentIndex = product.variants.indexOf(currentVariant);
 
@@ -350,6 +356,7 @@ export function ProductView({ product }: any) {
   }, [
     currentVariant,
     hasCompleteVariantSelection,
+    attributes,
     product.inheritVariantImagesFromPrevious,
     product.variants,
   ]);
@@ -414,8 +421,10 @@ export function ProductView({ product }: any) {
             : "",
     }, editing);
     if (editing) router.replace(getQuoteCartPath(locale));
+    else router.push(getQuoteCartPath(locale));
   };
 
+  const film = filmForSlug(product.slug);
   const videoId = getYouTubeId(product.videoUrl || "");
   const logisticsPosition = product.logisticDisplayPosition || "below";
 
@@ -581,7 +590,7 @@ export function ProductView({ product }: any) {
           }
         />
 
-          {currentVariant && !variantImages.length && attributes.some(({name}) => /renk|döşeme|colou?r|upholstery/i.test(name)) && (
+          {currentVariant && (!variantImages.length || mediaVariant !== currentVariant) && attributes.some(({name}) => /renk|döşeme|colou?r|upholstery/i.test(name)) && (
             <p className="mt-3 flex gap-2 text-sm text-text-muted"><Info className="size-4 shrink-0" />
               {locale === "en" ? "General product photo. Your selected colour and options are listed in the summary." : "Genel ürün fotoğrafı. Seçtiğiniz renk ve donanımı seçim özetinde görebilirsiniz."}
             </p>
@@ -644,28 +653,22 @@ export function ProductView({ product }: any) {
                 }
 
                 return (
-                  <div key={attribute.id || index} className="space-y-3">
-                    <p className="text-sm font-bold uppercase tracking-wider text-text-main">
+                  <fieldset key={attribute.id || index} className="min-w-0 space-y-3">
+                    <legend className="text-sm font-bold uppercase tracking-wider text-text-main">
                       {catalogLabel(attribute.name, locale)} {dictionary.product.selectionSuffix}{dimensionLabel(attribute.name, values)}
-                    </p>
+                    </legend>
                     <div className="flex flex-wrap gap-2">
                       {values.map((value) => (
-                        <button
-                          key={value}
-                          type="button"
-                          aria-pressed={selectedAttrs[attribute.name] === value}
-                          onClick={() => choose(value)}
-                          className={`rounded-[var(--radius)] border px-5 py-2.5 text-sm font-bold transition-all ${
-                            selectedAttrs[attribute.name] === value
-                              ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20"
-                              : "border-border bg-surface text-text-muted hover:border-primary hover:bg-primary/5 hover:text-primary"
-                          }`}
-                        >
-                          {catalogLabel(value, locale)}
-                        </button>
+                        <label key={value} className="cursor-pointer">
+                          <input name={`option-${index}`} type="radio" className="peer sr-only"
+                            value={value} checked={selectedAttrs[attribute.name] === value} onChange={() => choose(value)} />
+                          <span className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-border bg-surface px-4 py-2 text-sm font-bold text-text-muted transition-colors hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
+                            {catalogLabel(value, locale)}
+                          </span>
+                        </label>
                       ))}
                     </div>
-                  </div>
+                  </fieldset>
                 );
               })}
               {selectable && references.length > 1 && (
@@ -689,9 +692,9 @@ export function ProductView({ product }: any) {
             </div>
           )}
 
-          <div className="rounded-[var(--radius-xl)] border border-border bg-surface-muted p-4">
-            {currentVariant && <p aria-live="polite" className="mb-3 text-sm leading-relaxed text-text-main">
-              <strong className="block font-mono text-primary">{selectedSku || (locale === "en" ? "Your selection" : "Seçiminiz")}</strong>
+          <div className="sticky bottom-0 z-30 rounded-[var(--radius-xl)] border border-border bg-surface p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-sm sm:static sm:bg-surface-muted sm:p-4">
+            {currentVariant && <p aria-live="polite" className="mb-2 text-xs leading-relaxed text-text-main sm:text-sm">
+              <strong className="mr-2 font-mono text-sm text-primary sm:block">{selectedSku || (locale === "en" ? "Your selection" : "Seçiminiz")}</strong>
               {catalogLabel(currentVariant.title, locale)}
             </p>}
             {editId && !editing && <p className="mb-3 text-sm">{locale === "en" ? "This line is no longer in your quote list." : "Bu satır artık teklif listenizde değil."}</p>}
@@ -704,7 +707,13 @@ export function ProductView({ product }: any) {
         </div>
       </div>
 
-      <Tabs defaultValue={activeTab} className="w-full">
+      <Tabs value={activeTab}
+        onValueChange={tab => {
+          const url = new URL(window.location.href);
+          if (tab === "description") url.searchParams.delete("tab");
+          else url.searchParams.set("tab", tab);
+          window.history.replaceState(null, "", url.pathname + url.search);
+        }} className="w-full">
         <TabsList className="mb-12 h-auto w-full flex-wrap justify-start gap-y-4 rounded-none border-b border-border bg-transparent p-0">
           <TabsTrigger
             value="description"
@@ -722,7 +731,7 @@ export function ProductView({ product }: any) {
             </TabsTrigger>
           )}
 
-          {videoId && (
+          {(videoId || film) && (
             <TabsTrigger
               value="video"
               className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-6 py-4 text-base font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent md:px-8 md:text-lg"
@@ -819,8 +828,9 @@ export function ProductView({ product }: any) {
           </TabsContent>
         )}
 
-        {videoId && (
+        {(videoId || film) && (
           <TabsContent value="video" className="pt-4">
+            {videoId ? (
             <div className="mx-auto max-w-4xl">
               <div className="aspect-video w-full overflow-hidden rounded-2xl border border-border bg-surface-inverse shadow-xl">
                 <iframe
@@ -834,6 +844,7 @@ export function ProductView({ product }: any) {
                 />
               </div>
             </div>
+            ) : film && <ShowroomFilm film={film} locale={locale} />}
           </TabsContent>
         )}
 

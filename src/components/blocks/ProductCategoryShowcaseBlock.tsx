@@ -1,3 +1,4 @@
+import { categoryPhoto, showroomPreview } from "@/lib/catalog/showroom";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, FolderOpen, Package } from "lucide-react";
@@ -20,6 +21,7 @@ type CategoryRelation =
 
 type ProductCategoryShowcaseProps = {
   eyebrow?: string | null;
+  isHome?: boolean;
   title?: string | null;
   subtitle?: string | null;
   selectionMode?: "topLevel" | "manual" | null;
@@ -70,6 +72,7 @@ const columnClasses = {
 
 export async function ProductCategoryShowcaseBlock({
   eyebrow,
+  isHome,
   title,
   subtitle,
   selectionMode = "topLevel",
@@ -130,7 +133,7 @@ export async function ProductCategoryShowcaseBlock({
   }
 
   const selectedIds = (selectedRelations || []).map(relationId).filter(Boolean);
-  const categories =
+  const selected =
     selectionMode === "manual"
       ? selectedIds.map((id) => byId.get(id)).filter(Boolean)
       : allCategories.filter((category) => !relationId(category.parent));
@@ -177,11 +180,18 @@ export async function ProductCategoryShowcaseBlock({
     };
   };
 
+  const preview = await showroomPreview();
+  const legacy = isHome && preview && selected.length === 4 &&
+    (title === "Ürün grupları" || title === "Product categories");
+  const categories = (legacy ? ["punches", "fue-micromotors", "forceps", "sapphire-blades-and-holders",
+    "dhi-choi-implanters", "medical-chairs-and-tables"].map(slug => allCategories.find(c => c.slug === slug)) : selected)
+    .filter(c => c && countForCategory(String(c.id)).products > 0);
+  if (!categories.length && isHome) return null;
   const inverse = section?.background === "dark" || section?.background === "primary";
-  const resolvedLayout = layoutMode || "grid";
-  const resolvedColumns = columns || "3";
-  const resolvedCardStyle = cardStyle || "overlay";
-  const resolvedRatio = imageRatio || "4:3";
+  const resolvedLayout = legacy ? "compact" : layoutMode || "grid";
+  const resolvedColumns = legacy ? "3" : columns || "3";
+  const resolvedCardStyle = legacy ? "card" : cardStyle || "overlay";
+  const resolvedRatio = legacy ? "3:2" : imageRatio || "4:3";
 
   return (
     <SectionShell
@@ -193,8 +203,8 @@ export async function ProductCategoryShowcaseBlock({
       <SectionHeading
         eyebrow={eyebrow}
         title={title}
-        subtitle={subtitle}
-        alignment={alignment}
+        subtitle={legacy ? null : subtitle}
+        alignment={isHome ? "left" : alignment}
         inverse={inverse}
         className="mb-7 md:mb-9"
       />
@@ -207,7 +217,8 @@ export async function ProductCategoryShowcaseBlock({
         <div className={cn("grid gap-4 md:gap-5", columnClasses[resolvedColumns], resolvedLayout === "compact" && "grid-cols-2 gap-3 md:gap-5")}>
           {categories.map((category, index) => {
             if (!category) return null;
-            const image = typeof category.image === "object" && category.image?.url ? category.image : null;
+            const image = (preview && categoryPhoto(category.slug, category.title)) ||
+              (typeof category.image === "object" && category.image?.url ? category.image : null);
             const productCount = countForCategory(String(category.id));
             const featured = resolvedLayout === "featured" && index === 0;
             const compact = resolvedLayout === "compact";

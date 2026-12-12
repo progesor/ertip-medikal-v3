@@ -82,9 +82,10 @@ export function HeaderActions({
               })`
             : labels.cart
         }
-        className="relative p-2 text-text-muted hover:text-primary transition-colors"
+        className="relative inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4"
       >
-        <ShoppingCart className="w-6 h-6" />
+        <ShoppingCart className="size-5" />
+        <span className="hidden sm:inline">{locale === "en" ? "My quote list" : "Teklif listem"}</span>
         {cartItems.length > 0 && (
           <span className="absolute -top-1 -right-1 bg-error text-error-foreground text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-background shadow-sm">
             {cartItems.length}
@@ -93,15 +94,11 @@ export function HeaderActions({
       </Link>
 
       {ctaLabel && ctaHref && (
-        <Link href={ctaHref} title={ctaLabel} className="hidden sm:block">
-          <Button
-            variant="default"
-            size="sm"
-            className="rounded-[var(--radius-2xl)] px-3"
-          >
-            <span data-header-cta>{ctaLabel}</span>
-          </Button>
+        <Button asChild variant="outline" size="sm" className="hidden rounded-xl px-3 sm:flex">
+        <Link href={ctaHref} title={ctaLabel}>
+          <span data-header-cta>{ctaLabel}</span>
         </Link>
+        </Button>
       )}
     </div>
   );

@@ -37,7 +37,8 @@ export async function NewsFeedBlock({
         slug: { exists: true },
       },
       sort: "-publishedDate",
-      limit,
+      limit: isHome ? limit : 0,
+      pagination: isHome,
       depth: 1,
       select: { title: true, slug: true, excerpt: true, publishedDate: true, image: true, category: true },
       populate: {
@@ -48,13 +49,28 @@ export async function NewsFeedBlock({
     }),
   ]);
 
+  const en = locale === "en";
+  const last = news[0]?.publishedDate;
+  const archive = !last || Date.parse(last) < Date.UTC(2024, 0, 1);
+  if (isHome && !news.length) return null;
+  if (isHome && archive) return (
+    <div className="container mx-auto max-w-7xl px-4 py-6">
+      <Link href={getNewsPath(locale)} className="flex items-center justify-between gap-3 rounded-xl border border-border px-5 py-5 font-semibold text-primary hover:bg-surface-muted">
+        {en ? "Browse past congresses and events" : "Geçmiş kongre ve etkinlikleri inceleyin"}
+        <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
+      </Link>
+    </div>
+  );
+  const Heading = isHome ? "h2" : "h1";
+  const groups = new Set(news.map(item => typeof item.category === "object" ? item.category?.id : item.category));
   return (
     <section className="py-12 md:py-16 bg-background relative">
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="max-w-3xl mx-auto text-center mb-8 space-y-4">
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-text-main">
-            {title}
-          </h2>
+          <Heading className="text-3xl md:text-4xl font-extrabold tracking-tight text-text-main">
+            {isHome ? title : en ? "News and events" : "Haberler ve etkinlikler"}
+          </Heading>
+          {!isHome && archive && <p className="text-text-muted">{en ? "Congress and event archive" : "Kongre ve etkinlik arşivi"}</p>}
           {description && (
             <p className="text-lg text-text-muted">{description}</p>
           )}
@@ -62,14 +78,14 @@ export async function NewsFeedBlock({
 
         <NewsGridClient
           initialNews={news}
-          categories={categories}
+          categories={categories.filter(category => groups.has(category.id))}
           showFilters={showFilters}
           locale={locale}
         />
         {isHome && (
           <div className="mt-8 text-center">
             <Link href={getNewsPath(locale)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 font-semibold text-primary hover:underline">
-              {locale === "en" ? "All news and events" : "Tüm haberler ve kongreler"}
+              {locale === "en" ? "All news and events" : "Tüm haberler ve etkinlikler"}
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>

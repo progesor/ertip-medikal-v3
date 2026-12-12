@@ -1,3 +1,4 @@
+import { showroomPreview } from "@/lib/catalog/showroom";
 import Image from "next/image";
 import Link from "next/link";
 import { HeroVideo } from "./HeroVideo";
@@ -159,8 +160,23 @@ export async function HeroBlock({
   isHome,
 }: HeroBlockProps) {
   const locale = await getRequestLocale();
-  const desktopMedia = getMedia(backgroundImage);
-  const mobileMedia = getMedia(mobileBackgroundImage);
+  const en = locale === "en";
+  const original = isHome && ["Medikal Çözümlerde Güvenilir İş Ortağınız", "Your Trusted Partner for Medical Solutions"].includes(heading);
+  const preview = original && await showroomPreview();
+  if (original) {
+    heading = en ? "Hair transplant instruments and clinical equipment" : "Saç ekim aletleri ve klinik ekipmanları";
+    subheading = en ? "Product development, manufacturing, supply and technical support since 2005."
+      : "2005’ten bu yana ürün geliştirme, üretim, tedarik ve teknik destek.";
+    buttons = [
+      { label: en ? "Browse products" : "Ürünleri incele", link: "/products", style: "solid" },
+      { label: en ? "How to request a quote" : "Teklif nasıl alınır?", link: "#quote-guide", style: "outline" },
+    ];
+    imageFocus = "right";
+    theme = "dark";
+    contentAlignment = "left";
+  }
+  const desktopMedia = getMedia(preview ? {url: "/showroom/crown-hero.mp4", mimeType: "video/mp4"} : backgroundImage);
+  const mobileMedia = getMedia(preview ? {url: "/showroom/crown-poster.jpg"} : mobileBackgroundImage);
   const desktopUrl = desktopMedia?.url || null;
   const isVideo = desktopMedia?.mimeType?.startsWith("video/");
   const mobileUrl = mobileMedia?.url || (isVideo ? null : desktopUrl);
@@ -254,7 +270,7 @@ export async function HeroBlock({
             className={cn(
               "flex flex-col",
               alignmentClasses[resolvedAlignment],
-              widthClasses[resolvedWidth],
+              original ? "max-w-xl md:max-w-[53%]" : widthClasses[resolvedWidth],
               resolvedAlignment === "center" && "mx-auto",
               resolvedAlignment === "right" && "ml-auto",
             )}
@@ -287,14 +303,14 @@ export async function HeroBlock({
               </div>
             )}
 
-            <h1 className={cn("font-bold leading-[1.1] tracking-tight", isHome ? "text-4xl md:text-6xl lg:text-7xl" : "text-3xl md:text-5xl")}>
+            <h1 className={cn("font-bold leading-[1.1] tracking-tight", isHome ? "text-balance text-[2.2rem] sm:text-5xl lg:text-[clamp(3rem,4.45vw,4rem)]" : "text-3xl md:text-5xl")}>
               {heading}
             </h1>
 
             {subheading && (
               <p
                 className={cn(
-                  "mt-6 max-w-3xl text-lg leading-relaxed md:text-xl",
+                  "mt-5 max-w-lg text-base leading-relaxed md:text-lg",
                   classes.muted,
                 )}
               >
@@ -305,7 +321,7 @@ export async function HeroBlock({
             {buttons && buttons.length > 0 && (
               <div
                 className={cn(
-                  "mt-9 flex flex-wrap gap-4",
+                  "mt-7 flex flex-wrap gap-3",
                   resolvedAlignment === "center" && "justify-center",
                   resolvedAlignment === "right" && "justify-end",
                 )}
@@ -323,7 +339,7 @@ export async function HeroBlock({
                       size="lg"
                       variant={presentation.variant}
                       className={cn(
-                        "h-12 rounded-[var(--radius-2xl)] px-7 font-bold backdrop-blur-sm",
+                        "h-12 rounded-[var(--radius-xl)] px-4 sm:px-6 font-bold backdrop-blur-sm",
                         presentation.className,
                       )}
                       asChild

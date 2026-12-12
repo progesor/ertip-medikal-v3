@@ -78,7 +78,7 @@ export async function FeaturedProductsBlock({
       <div className="container mx-auto max-w-7xl px-4">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4 md:mb-9">
           <h2 className="text-3xl font-bold tracking-tight text-text-main md:text-4xl">
-            {title || labels.fallbackTitle}
+            {title === "Yeni Ürünler" ? "Öne çıkan ürünler" : title || labels.fallbackTitle}
           </h2>
           <Button asChild variant="outline">
             <Link href={getProductsPath(locale)}>

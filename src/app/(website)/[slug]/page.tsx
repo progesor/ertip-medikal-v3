@@ -81,10 +81,15 @@ export default async function DynamicPage({ params }: Args) {
     return notFound();
   }
 
+  const blocks = [...(page.layout ?? [])];
+  // On the contact page, lead with a way to reach the team before the map.
+  if (slug === "contact" && blocks[0]?.blockType === "location" && blocks[1]?.blockType === "contactForm") {
+    blocks.unshift(...blocks.splice(1,1));
+  }
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <RenderBlocks
-        blocks={page.layout}
+        blocks={blocks}
         context={{
           pageTitle: page.title,
           pageSlug: page.slug || slug,

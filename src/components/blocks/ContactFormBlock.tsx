@@ -43,11 +43,11 @@ export async function ContactFormBlock({
     <section className="bg-surface-muted/50 py-12 md:py-16">
       <div className="container mx-auto max-w-7xl px-4">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-20">
-          <div className="space-y-10 lg:col-span-5">
+          <div className="contents lg:col-span-5 lg:block lg:space-y-10">
             <div>
-              <h2 className="mb-6 text-4xl font-black leading-tight tracking-tight text-text-main md:text-5xl">
+              <h1 className="mb-6 text-4xl font-black leading-tight tracking-tight text-text-main md:text-5xl">
                 {title || (en ? "Contact Us" : "Bize Ulaşın")}
-              </h2>
+              </h1>
               <p className="text-lg leading-relaxed text-text-muted">
                 {description ||
                   (en ? "Contact our team about products, dealership inquiries or technical support." : "Ertip Medikal ürünleri, bayilik talepleri veya teknik destek için ekibimizle iletişime geçebilirsiniz.")}
@@ -110,12 +110,12 @@ export async function ContactFormBlock({
             </div>
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-border bg-surface p-8 shadow-2xl shadow-surface-inverse/5 md:p-14">
+          <div className="row-start-2 lg:col-span-7 lg:row-auto">
+            <div className="rounded-3xl border border-border bg-surface p-5 shadow-sm md:p-10">
               <div className="mb-10">
-                <h3 className="mb-3 text-3xl font-black text-text-main">
+                <h2 className="mb-3 text-3xl font-black text-text-main">
                   {formTitle || (en ? "Inquiry Form" : "Talep Formu")}
-                </h3>
+                </h2>
                 <div className="h-1.5 w-12 rounded-full bg-primary" />
               </div>
 

@@ -160,11 +160,7 @@ export async function FloatingActionButton() {
       : "Size nasıl yardımcı olabiliriz?");
   const openInNewTab = floatingAction.openInNewTab !== false;
   const positionClass =
-    position === "bottom-left" ? "left-4 sm:left-6" : "right-4 sm:right-6";
-  const alignClass =
-    position === "bottom-left"
-      ? "items-start text-left"
-      : "items-end text-right";
+    position === "bottom-left" ? "min-[1840px]:left-6" : "min-[1840px]:right-6";
   const targetProps =
     openInNewTab || isExternalHref(href)
       ? {
@@ -185,7 +181,7 @@ export async function FloatingActionButton() {
   const sizeClass =
     appearance === "icon-only"
       ? "h-[3.75rem] w-[3.75rem] justify-center p-0 sm:h-16 sm:w-16"
-      : "h-12 w-12 justify-center p-0 sm:h-auto sm:w-auto sm:gap-2.5 sm:px-4 sm:py-2.5";
+      : "min-h-12 justify-center gap-2.5 px-4 py-2.5";
   const motionClass = showMotion
     ? "motion-safe:animate-[floating-action-nudge_2s_ease-in-out_infinite]"
     : "";
@@ -208,11 +204,11 @@ export async function FloatingActionButton() {
       />
 
       <div
-        className={`group/floating fixed bottom-[max(1rem,env(safe-area-inset-bottom))] ${positionClass} z-50 flex flex-col ${alignClass} gap-2`}
+        className={`group/floating relative flex flex-col items-center gap-2 border-t border-border bg-surface px-4 py-6 min-[1840px]:fixed min-[1840px]:bottom-6 min-[1840px]:z-40 min-[1840px]:border-0 min-[1840px]:bg-transparent min-[1840px]:p-0 ${positionClass}`}
       >
         {showHelperText && (
           <div
-            className={`hidden max-w-[260px] rounded-[var(--radius-xl)] border border-border bg-surface/95 px-4 py-2.5 text-xs font-semibold text-text-muted shadow-xl shadow-surface-inverse/10 backdrop-blur-md lg:group-hover/floating:block lg:group-focus-within/floating:block ${
+            className={`hidden max-w-[260px] rounded-[var(--radius-xl)] border border-border bg-surface/95 px-4 py-2.5 text-xs font-semibold text-text-muted shadow-xl shadow-surface-inverse/10 backdrop-blur-md min-[1840px]:group-hover/floating:block min-[1840px]:group-focus-within/floating:block ${
               position === "bottom-left" ? "ml-1" : "mr-1"
             }`}
           >
@@ -255,7 +251,7 @@ export async function FloatingActionButton() {
           )}
 
           {appearance !== "icon-only" && (
-            <span className="relative z-10 hidden flex-col leading-tight sm:flex">
+            <span className="relative z-10 flex flex-col leading-tight">
               <span>{label}</span>
               {isWhatsapp && appearance === "chat-bubble" && (
                 <span className="mt-0.5 hidden text-[10px] font-semibold opacity-80 sm:inline">

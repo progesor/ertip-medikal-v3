@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useUiDictionary } from "@/providers/SiteLocaleProvider";
+import { useSiteLocale, useUiDictionary } from "@/providers/SiteLocaleProvider";
 
 type ContactResponse = {
   success?: boolean;
@@ -18,6 +18,9 @@ type ContactFormProps = {
 
 export function ContactForm({ departments, privacyHref, privacyLabel }: ContactFormProps) {
   const dictionary = useUiDictionary();
+  const en = useSiteLocale() === "en";
+  const topics = departments?.length ? departments.map(item => item.label).filter(Boolean)
+    : en ? ["Sales", "Technical support", "Distribution"] : ["Satış", "Teknik destek", "Bayilik"];
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +33,8 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
     const form = event.currentTarget;
     const formData = new FormData(form);
     const selectedDepartment = formData.get("department");
-    const rawMessage = formData.get("message");
+    const code = String(formData.get("productCode") || "").trim();
+    const rawMessage = (code ? "SKU: " + code + "\n\n" : "") + formData.get("message");
     const finalMessage = selectedDepartment
       ? `[${dictionary.contact.departmentPrefix}: ${selectedDepartment}]\n\n${rawMessage}`
       : rawMessage;
@@ -113,6 +117,15 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
         </div>
       )}
 
+      <fieldset>
+        <legend className="mb-3 text-sm font-bold text-text-main">{en ? "How can we help?" : "Hangi konuda destek istersiniz?"}</legend>
+        <div className="flex flex-wrap gap-2">
+          {topics.map((topic,i) => <label key={topic} className="cursor-pointer">
+            <input className="peer sr-only" type="radio" name="department" value={topic} defaultChecked={i===0} />
+            <span className="inline-flex min-h-11 items-center rounded-xl border border-border px-3 text-sm font-semibold peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">{topic}</span>
+          </label>)}
+        </div>
+      </fieldset>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <label
@@ -171,28 +184,13 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
           />
         </div>
 
-        {departments && departments.length > 0 && (
-          <div className="space-y-2">
-            <label
-              htmlFor="contact-department"
-              className="text-sm font-bold text-text-main"
-            >
-              {dictionary.contact.department}
-            </label>
-            <select
-              id="contact-department"
-              name="department"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text-main outline-none transition-all focus:border-primary focus:ring-1 focus:ring-ring"
-            >
-              <option value="">{dictionary.contact.generalDepartment}</option>
-              {departments.map((department: any, index: number) => (
-                <option key={department.id || index} value={department.label}>
-                  {department.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <div className="space-y-2">
+          <label htmlFor="contact-product-code" className="text-sm font-bold text-text-main">
+            {en ? "Product code (optional)" : "Ürün kodu (isteğe bağlı)"}
+          </label>
+          <input id="contact-product-code" name="productCode" maxLength={80} placeholder="CV-14"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text-main focus:ring-1 focus:ring-ring" />
+        </div>
       </div>
 
       <div className="space-y-2">

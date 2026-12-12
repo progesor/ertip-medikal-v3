@@ -127,7 +127,7 @@ export function NewsGridClient({
                     src={imageUrl}
                     alt={item.title}
                     fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-contain bg-surface-muted"
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     quality={75}
                   />

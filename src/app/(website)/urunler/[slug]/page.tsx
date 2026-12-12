@@ -1,3 +1,4 @@
+import { studioImages } from "@/lib/catalog/showroom";
 import { publicDocuments, productSchema } from "@/lib/catalog/presentation";
 import { serverEnv } from "@/lib/config/env";
 import { recordAlternates } from "@/lib/i18n/metadata";
@@ -5,6 +6,7 @@ import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/button";
@@ -182,12 +184,15 @@ export default async function ProductDetailPage({ params }: Args) {
 
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
+  const [studio, ...details] = await studioImages(slug, product.title);
   const productForClient = {
     id: product.id, slug: product.slug, title: product.title, description: product.description,
     shortDescription: product.shortDescription, specs: product.specs, attributes: product.attributes,
     width: product.width, height: product.height, depth: product.depth, weight: product.weight,
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
-    mainImage: product.mainImage, gallery: product.gallery, videoUrl: product.videoUrl,
+    mainImage: studio ?? product.mainImage,
+    gallery: [...details.map(image => ({ image })), ...(product.gallery ?? [])],
+    videoUrl: product.videoUrl,
     isOriginalErtipProduct: product.isOriginalErtipProduct,
     inheritVariantImagesFromPrevious: product.inheritVariantImagesFromPrevious,
     hideMainImageWhenVariantSelected: product.hideMainImageWhenVariantSelected,
@@ -214,6 +219,15 @@ export default async function ProductDetailPage({ params }: Args) {
       }} />
       <ProductView key={product.slug} product={productForClient} />
 
+      {["smooth-edged-manual-fue-punch","star-tipped-manual-fue-punch","v-tipped-manual-beard-fue-punch"].includes(slug) &&
+        <section className="container mx-auto max-w-5xl px-4 pt-8">
+          <h2 className="mb-5 text-2xl font-bold tracking-tight text-text-main">{locale === "en" ? "Compare 0.9 mm manual punch tips" : "0,9 mm manuel Punch uçlarını karşılaştırın"}</h2>
+          <picture>
+            <source media="(max-width: 639px)" srcSet={`/showroom/films/punch-${locale}-mobile.webp`} />
+            <Image width={1280} height={720} className="h-auto w-full rounded-2xl" src={`/showroom/films/punch-${locale}.webp`}
+              alt={locale === "en" ? "Smooth 310-900-304, star 310-900 S-304, V-shaped 310-900 B-304" : "Düz 310-900-304, yıldız 310-900 S-304, V uçlu 310-900 B-304"} />
+          </picture>
+        </section>}
       {relatedProducts.length > 0 && (
         <section className="border-t border-border mt-12 py-10 md:mt-16 md:py-14 bg-surface-muted/30">
           <div className="container mx-auto px-4 max-w-7xl">

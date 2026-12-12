@@ -154,7 +154,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
                     ? "border-2 border-primary ring-2 ring-primary/20"
                     : "border border-border hover:border-primary/60",
                 )}
-                aria-label={`${index + 1}. ${dictionary.gallery.showImageSuffix}`}
+                aria-label={`${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
                 aria-pressed={normalizedIndex === index}
               >
                 <Image

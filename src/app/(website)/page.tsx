@@ -1,3 +1,4 @@
+import { QuoteGuide } from "@/components/blocks/QuoteGuide";
 import { alternates } from "@/lib/i18n/metadata";
 import { cache } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
@@ -84,16 +85,18 @@ export default async function HomePage() {
     );
   }
 
+  const blocks = [...(homePage.layout ?? [])];
+  const guide = blocks.findIndex(block => block.blockType === "mediaText" &&
+    ["Medikal koltuk seçerken", "Choosing a medical chair"].includes(block.title ?? ""));
+  const featured = blocks.findIndex(block => block.blockType === "featuredProducts");
+  if (featured >= 0 && guide > featured) blocks.splice(featured, 0, ...blocks.splice(guide, 1));
+  const end = blocks.findIndex(block => ["features", "newsFeed", "newsletter"].includes(block.blockType));
+  const context = {pageTitle: homePage.title, pageSlug: homePage.slug || "home", isHome: true};
   return (
     <main className="flex flex-col bg-background">
-      <RenderBlocks
-        blocks={homePage.layout}
-        context={{
-          pageTitle: homePage.title,
-          pageSlug: homePage.slug || "home",
-          isHome: true,
-        }}
-      />
+      <RenderBlocks blocks={end < 0 ? blocks : blocks.slice(0,end)} context={context} />
+      <QuoteGuide locale={locale} />
+      {end >= 0 && <RenderBlocks blocks={blocks.slice(end)} context={context} />}
     </main>
   );
 }

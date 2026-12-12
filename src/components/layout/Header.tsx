@@ -110,7 +110,9 @@ export async function Header() {
     }),
   ]);
 
-  const navItems = resolveMenuItems(mainMenu?.items, locale);
+  const navItems = resolveMenuItems(mainMenu?.items, locale).map(item => ({
+    ...item, label: item.href === `/${locale}/news` ? (locale === "en" ? "News and events" : "Haberler ve etkinlikler") : item.label,
+  }));
   const headerSettings = (siteSettings as any)?.header || {};
   const generalSettings = (siteSettings as any)?.general || {};
 
@@ -212,13 +214,13 @@ export async function Header() {
           />
           <HeaderActions
             locale={locale}
-            ctaLabel={ctaLabel}
+            ctaLabel={navItems.some(item => item.href === ctaHref) ? "" : ctaLabel}
             ctaHref={ctaHref}
           />
           <MobileHeaderMenu
             locale={locale}
             navItems={navItems}
-            ctaLabel={ctaLabel}
+            ctaLabel={navItems.some(item => item.href === ctaHref) ? "" : ctaLabel}
             ctaHref={ctaHref}
           />
         </div>

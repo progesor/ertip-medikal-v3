@@ -50,7 +50,10 @@ export async function Footer() {
                       </Link>
                     )}
                     <p className="text-sm leading-relaxed max-w-sm">
-                      {column.text}
+                      {typeof column.text === "string" && /çeyrek asır|quarter century/i.test(column.text)
+                        ? locale === "en" ? "Hair transplant instruments, clinical equipment and technical support since 2005."
+                        : "2005’ten bu yana saç ekim aletleri, klinik ekipmanları ve teknik destek."
+                        : column.text}
                     </p>
                   </div>
                 );
@@ -63,13 +66,18 @@ export async function Footer() {
                       {column.title}
                     </h4>
                     <ul className="space-y-3">
+                      {["KURUMSAL", "COMPANY", "CORPORATE"].includes(column.title?.toUpperCase()) &&
+                        [{url:"/products",label:locale === "en" ? "Product catalog" : "Ürün kataloğu"},
+                          {url:"/certificates",label:locale === "en" ? "Certificates" : "Sertifikalar"}]
+                          .filter(link => !column.links?.some((entry: {url?: string}) => entry.url?.endsWith(link.url)))
+                          .map(link => <li key={link.url}><Link className="text-sm hover:underline" href={localizeInternalHref(link.url,locale)}>{link.label}</Link></li>)}
                       {column.links?.map((item: any, i: number) => (
                         <li key={i}>
                           <Link
                             href={localizeInternalHref(item.url || "#", locale)}
                             className="hover:text-surface-inverse-foreground hover:translate-x-1 transition-all duration-300 inline-block text-sm"
                           >
-                            {item.label}
+                            {localizeInternalHref(item.url || "#", locale) === `/${locale}/news` ? (locale === "en" ? "News and events" : "Haberler ve etkinlikler") : item.label}
                           </Link>
                         </li>
                       ))}
@@ -87,19 +95,19 @@ export async function Footer() {
                       {column.showAddress && contact?.address && (
                         <li className="flex items-start gap-3 text-sm">
                           <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                          <span>{contact.address}</span>
+                          <span>{contact.address.replace("Akar Cd.", "Akar Sok.")}</span>
                         </li>
                       )}
                       {column.showPhone && contact?.phone && (
                         <li className="flex items-center gap-3 text-sm">
                           <Phone className="w-5 h-5 text-primary shrink-0" />
-                          <span>{contact.phone}</span>
+                          <a href={`tel:${contact.phone.replace(/[^\d+]/g,"")}`} className="hover:underline">{contact.phone}</a>
                         </li>
                       )}
                       {column.showEmail && contact?.email && (
                         <li className="flex items-center gap-3 text-sm">
                           <Mail className="w-5 h-5 text-primary shrink-0" />
-                          <span>{contact.email}</span>
+                          <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a>
                         </li>
                       )}
                     </ul>

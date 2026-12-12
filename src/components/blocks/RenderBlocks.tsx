@@ -1,3 +1,5 @@
+import { showroomPreview } from "@/lib/catalog/showroom";
+import { ChairGuide } from "./ChairGuide";
 import { HeroBlock } from "@/components/blocks/HeroBlock";
 import { HeroSliderBlock } from "@/components/blocks/HeroSliderBlock";
 import { ContentBlock } from "@/components/blocks/ContentBlock";
@@ -48,9 +50,11 @@ function UnknownBlock({ blockType }: { blockType?: string | null }) {
   );
 }
 
-export function RenderBlocks({ blocks, context }: RenderBlocksProps) {
+export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
   if (!blocks || blocks.length === 0) return null;
 
+  const about = context?.pageSlug === "about-us";
+  const previewAbout = about && await showroomPreview();
   return blocks.map((rawBlock, index) => {
     const block = rawBlock as BlockItem;
     const key = String(block.id || `${block.blockType || "block"}-${index}`);
@@ -72,11 +76,17 @@ export function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "content":
         return <ContentBlock key={key} {...props} />;
       case "mediaText":
+        if (context?.isHome && ["Medikal koltuk seçerken", "Choosing a medical chair"].includes(props.title)) {
+          return <ChairGuide key={key} />;
+        }
+        if (previewAbout && index === blocks.findIndex(b => (b as BlockItem).blockType === "mediaText")) {
+          return <MediaTextBlock key={key} {...props} image={{url:"/showroom/about.webp", alt:"Ertıp Crown FUE"}} />;
+        }
         return <MediaTextBlock key={key} {...props} />;
       case "timeline":
         return <TimelineBlock key={key} {...props} />;
       case "productCategoryShowcase":
-        return <ProductCategoryShowcaseBlock key={key} {...props} />;
+        return <ProductCategoryShowcaseBlock key={key} {...props} isHome={context?.isHome} />;
       case "videoMedia":
         return <VideoMediaBlock key={key} {...props} />;
       case "features":

@@ -1,225 +1,97 @@
 "use client";
 
-import React, { useState } from "react";
 import Image from "next/image";
-import {
-  Search,
-  X,
-  Award,
-  FileText,
-  CheckCircle2,
-  Download,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useRef, useState } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Certificate } from "@/types";
 import { getCertificateDictionary } from "@/lib/i18n/certificateDictionary";
 import { useSiteLocale } from "@/providers/SiteLocaleProvider";
 
-export function CertificateGridBlock({
-  title,
-  certificates,
-}: {
-  title?: string;
-  certificates: Certificate[];
-}) {
+function describe(cert: Certificate, en: boolean) {
+  const file = cert.image?.url?.split(/[?#]/)[0].split("/").pop()?.toLowerCase() ?? "";
+  const group = /incuram_distributor/.test(file) ? 4 :
+    /^(iso_|tse\.)/.test(file) ? 2 :
+    /trademark|tescil|tobb|sicil|satiz|faydali_model/.test(file) ? 3 : 1;
+  // The original FUE Punch scans have reversed filenames. Use the language
+  // printed on these two specific scans, independently of their CMS order.
+  const punch = /^ce_(tr|en)\.jpg$/.test(file) && /punch/i.test(cert.name);
+  const code = punch ? (file === "ce_en.jpg" ? "tr" : "en") :
+    /^(iso_\d+|mikromotor_uygunluk)_(tr|en)\.jpg$/.exec(file)?.[2];
+  const lang = code === "tr" ? (en ? "Turkish" : "Türkçe") : code === "en" ? (en ? "English" : "İngilizce") : "";
+  const name = punch ? (en ? "ERTIP FUE Punch CE Certificate" : "ERTIP FUE Punch CE Belgesi") :
+    lang ? cert.name.replace(/\s*[-–(]?\s*(Türkçe|İngilizce|English|Turkish)\)?$/iu, "") : cert.name;
+  return { ...cert, group, lang, name, label: [name,lang].filter(Boolean).join(" · ") };
+}
+
+export function CertificateGridBlock({title, certificates}: { title?: string; certificates: Certificate[] }) {
   const locale = useSiteLocale();
+  const en = locale === "en";
   const dictionary = getCertificateDictionary(locale);
-  const [selectedCertIndex, setSelectedCertIndex] = useState<number | null>(null);
+  const [group, setGroup] = useState(0);
+  const [index, setIndex] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const labels = en ? ["All", "Product documents", "Quality systems", "Company and brand", "Distribution"] :
+    ["Tümü", "Ürün belgeleri", "Kalite sistemleri", "Şirket ve marka", "Distribütörlük"];
+  const docs = (certificates ?? []).filter(c => c.image?.url || c.document?.url).map(c => describe(c, en));
+  const list = group ? docs.filter(d => d.group === group) : docs;
+  const current = list[index] ?? list[0];
+  if (!docs.length) return null;
+  const move = (by: number) => setIndex(i => (i + by + list.length) % list.length);
 
-  if (!certificates || certificates.length === 0) return null;
-  const currentCert =
-    selectedCertIndex !== null ? certificates[selectedCertIndex] : null;
-
-  const showPrev = (event: React.MouseEvent) => {
-    event.stopPropagation();
-    setSelectedCertIndex((previous) =>
-      previous !== null && previous > 0
-        ? previous - 1
-        : certificates.length - 1,
-    );
-  };
-
-  const showNext = (event: React.MouseEvent) => {
-    event.stopPropagation();
-    setSelectedCertIndex((previous) =>
-      previous !== null && previous < certificates.length - 1
-        ? previous + 1
-        : 0,
-    );
-  };
-
-  return (
-    <section className="py-12 md:py-16 bg-surface-muted/40">
-      <div className="container mx-auto px-4 max-w-[1400px]">
-        <div className="text-center max-w-3xl mx-auto mb-8 md:mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/5 border border-primary/10 text-primary font-bold text-sm mb-6 shadow-sm">
-            <CheckCircle2 className="w-5 h-5" /> {dictionary.trustBadge}
-          </div>
-          <h2 className="text-3xl md:text-4xl font-bold text-text-main mb-4 tracking-tight">
-            {title || dictionary.defaultTitle}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5">
-          {certificates.map((certificate, index) => (
-            <div
-              key={certificate.id || index}
-              onClick={() => setSelectedCertIndex(index)}
-              className="group bg-surface rounded-2xl border border-border/60 shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 cursor-pointer flex flex-col overflow-hidden"
-            >
-              <div className="relative w-full aspect-[1/1.414] bg-border/50 p-6 flex items-center justify-center overflow-hidden border-b border-border">
-                <div className="absolute inset-0 bg-text-main/5 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-500 z-10 flex items-center justify-center">
-                  <div className="w-14 h-14 bg-surface rounded-full flex items-center justify-center shadow-2xl transform scale-50 group-hover:scale-100 transition-transform duration-300">
-                    <Search className="w-6 h-6 text-primary" />
-                  </div>
-                </div>
-
-                <Image
-                  src={certificate.image?.url || "/placeholder.jpg"}
-                  alt={certificate.name}
-                  fill
-                  className="object-contain p-4 drop-shadow-[0_10px_15px_hsl(var(--surface-inverse)/0.15)] group-hover:scale-105 transition-transform duration-700 bg-transparent"
-                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1280px) 33vw, 20vw"
-                  quality={75}
-                />
-              </div>
-
-              <div className="p-6 text-center flex flex-col flex-grow justify-center bg-surface relative z-20">
-                <h3 className="text-base font-bold text-text-main mb-3 line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                  {certificate.name}
-                </h3>
-                {certificate.issuer && (
-                  <p className="text-xs font-bold text-text-muted uppercase tracking-widest flex items-center justify-center gap-1.5 mt-auto">
-                    <Award className="w-4 h-4 text-primary/40" />
-                    {certificate.issuer}
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+  return <section className="bg-surface-muted/40 py-10 md:py-14">
+    <div className="container mx-auto max-w-7xl px-4">
+      <h1 className="mb-7 text-balance text-3xl font-bold tracking-tight text-text-main md:text-4xl">{title || dictionary.defaultTitle}</h1>
+      <div className="mb-8 flex flex-wrap gap-2">
+        {labels.map((label,i) => {
+          const count = i ? docs.filter(d => d.group === i).length : docs.length;
+          return count ? <button type="button" key={label} aria-pressed={i === group} onClick={() => {setIndex(0);setGroup(i)}}
+            className="min-h-11 rounded-xl border border-border bg-surface px-3 text-sm font-semibold hover:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground">{label} ({count})</button> : null;
+        })}
       </div>
-
-      {selectedCertIndex !== null && currentCert && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/90 backdrop-blur-xl p-4 md:p-8"
-          onClick={() => setSelectedCertIndex(null)}
-        >
-          <div
-            className="bg-surface w-full max-w-[90rem] h-full max-h-[90vh] rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl flex flex-col lg:flex-row relative"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="absolute top-4 right-4 md:top-6 md:right-6 z-50 flex gap-2 md:gap-3">
-              <button
-                type="button"
-                onClick={showPrev}
-                className="p-3 md:p-4 bg-surface/90 hover:bg-primary hover:text-primary-foreground rounded-2xl shadow-xl transition-all text-text-main"
-                aria-label={dictionary.previous}
-              >
-                <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
-              </button>
-              <button
-                type="button"
-                onClick={showNext}
-                className="p-3 md:p-4 bg-surface/90 hover:bg-primary hover:text-primary-foreground rounded-2xl shadow-xl transition-all text-text-main"
-                aria-label={dictionary.next}
-              >
-                <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedCertIndex(null)}
-                className="p-3 md:p-4 bg-error/10 text-error hover:bg-error hover:text-error-foreground rounded-2xl shadow-xl transition-all"
-                aria-label={dictionary.close}
-              >
-                <X className="w-5 h-5 md:w-6 md:h-6" />
-              </button>
-            </div>
-
-            <div className="relative w-full lg:w-2/3 h-[50vh] lg:h-auto bg-border border-r border-border flex items-center justify-center overflow-hidden">
-              {currentCert.document?.url ? (
-                <iframe
-                  src={`${currentCert.document.url}#toolbar=0&view=Fit`}
-                  className="w-full h-full border-none bg-surface"
-                  title={currentCert.name}
-                />
-              ) : (
-                <div className="relative w-full h-full p-8 md:p-16 flex items-center justify-center">
-                  <Image
-                    src={currentCert.image?.url || "/placeholder.jpg"}
-                    alt={currentCert.name}
-                    fill
-                    className="object-contain p-8 drop-shadow-2xl"
-                    sizes="(max-width: 1024px) 100vw, 67vw"
-                    quality={85}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="w-full lg:w-1/3 p-8 md:p-14 flex flex-col bg-surface overflow-y-auto">
-              <div className="mb-auto">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-muted border border-border text-text-muted font-bold text-xs mb-8 uppercase tracking-widest">
-                  <FileText className="w-4 h-4 text-primary" /> {dictionary.officialDocument}
-                </div>
-
-                <h2 className="text-3xl md:text-4xl font-black text-text-main mb-6 leading-tight">
-                  {currentCert.name}
-                </h2>
-
-                {currentCert.issuer && (
-                  <div className="flex items-center gap-4 text-lg md:text-xl font-bold text-primary mb-10 pb-10 border-b border-border">
-                    <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
-                      <Award className="w-6 h-6" />
-                    </div>
-                    {currentCert.issuer}
-                  </div>
-                )}
-
-                <div className="space-y-4">
-                  <h4 className="font-bold text-text-main text-base uppercase tracking-tight">
-                    {dictionary.scopeDetails}
-                  </h4>
-                  <p className="text-text-muted leading-relaxed text-base">
-                    {currentCert.description || dictionary.defaultDescription}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-10 mt-10 border-t border-border">
-                {currentCert.document?.url ? (
-                  <div className="space-y-4">
-                    <Button
-                      className="w-full h-16 rounded-2xl text-lg font-bold bg-surface-inverse text-surface-inverse-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-xl hover:shadow-primary/20"
-                      asChild
-                    >
-                      <a
-                        href={currentCert.document.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Download className="w-6 h-6 mr-3" /> {dictionary.viewPdf}
-                      </a>
-                    </Button>
-                    <p className="text-xs text-text-muted text-center flex justify-center items-center gap-1.5 leading-tight">
-                      <Info className="w-4 h-4" /> {dictionary.saveHint}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="bg-surface-muted p-5 rounded-2xl border border-border text-center">
-                    <p className="text-xs text-text-muted font-semibold leading-relaxed">
-                      {dictionary.originalStored}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+        {list.map((doc,i) => <button key={doc.id || i} type="button" aria-label={doc.label} aria-haspopup="dialog"
+          onClick={() => { setIndex(i); dialog.current?.showModal(); }}
+          className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left transition hover:border-primary hover:shadow-md">
+          <span className="relative aspect-[1/1.32] w-full bg-surface-muted">
+            {doc.image?.url && <Image src={doc.image.url} alt="" fill sizes="(max-width:768px) 46vw, 240px" className="object-contain p-3" />}
+          </span>
+          <span className="flex w-full flex-1 flex-col items-start gap-3 p-3 sm:p-4">
+            <span className="text-sm font-bold leading-snug text-text-main group-hover:text-primary sm:text-base">{doc.name}</span>
+            <span className="mt-auto flex w-full items-end justify-between gap-1 text-xs font-semibold text-text-muted">
+              {[doc.lang,doc.issuer].filter(Boolean).join(" · ")}<ArrowUpRight className="size-4 shrink-0 text-primary" />
+            </span>
+          </span>
+        </button>)}
+      </div>
+    </div>
+    <dialog ref={dialog} aria-label={current?.label} onKeyDown={event => {
+      if (event.key === "ArrowLeft") move(-1);
+      if (event.key === "ArrowRight") move(1);
+    }} className="fixed m-auto max-h-[94dvh] w-[94vw] max-w-5xl overflow-auto rounded-2xl bg-surface text-text-main backdrop:bg-black/70">
+      {current && <>
+        <div className="flex items-center justify-between gap-1 border-b border-border p-3">
+          <span aria-live="polite" className="pl-2 font-mono text-sm">{index+1} / {list.length}</span>
+          <div className="flex">
+            <button type="button" className="rounded-lg p-3 hover:bg-surface-muted" onClick={()=>move(-1)} aria-label={dictionary.previous}><ChevronLeft /></button>
+            <button type="button" className="rounded-lg p-3 hover:bg-surface-muted" onClick={()=>move(1)} aria-label={dictionary.next}><ChevronRight /></button>
+            <button type="button" className="rounded-lg p-3 hover:bg-surface-muted" onClick={()=>dialog.current?.close()} aria-label={dictionary.close}><X /></button>
           </div>
         </div>
-      )}
-    </section>
-  );
+        <div className="grid items-center md:grid-cols-[3fr_2fr]">
+          <div className="relative h-[52dvh] bg-surface-muted md:h-[76dvh]">
+            {current.document?.url ? <iframe title={current.label} className="size-full" src={current.document.url} /> :
+              <Image src={current.image.url} alt={current.label} fill sizes="(max-width:768px) 92vw, 620px" className="object-contain p-3" />}
+          </div>
+          <div className="space-y-4 p-5 sm:p-8">
+            <h2 className="text-xl font-bold md:text-2xl">{current.label}</h2>
+            {current.issuer && <p className="font-semibold text-primary">{current.issuer}</p>}
+            <p className="text-sm leading-relaxed text-text-muted">{current.description || (en ? "See the document for its scope and dates." : "Kapsam ve tarih bilgilerini belge üzerinde inceleyebilirsiniz.")}</p>
+            <a href={current.document?.url || current.image.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+              {en ? "Open original" : "Belgeyi tam boy aç"}<ArrowUpRight className="size-4" />
+            </a>
+          </div>
+        </div>
+      </>}
+    </dialog>
+  </section>;
 }

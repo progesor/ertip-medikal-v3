@@ -142,22 +142,21 @@ export default async function NewsDetailPage({ params }: Args) {
 
       <div className="container mx-auto px-4 mb-10">
         <div className="relative w-full max-w-5xl mx-auto rounded-[var(--radius-3xl)] overflow-hidden shadow-2xl bg-surface-inverse">
-          <div className="relative min-h-72 md:min-h-96">
+          <div className="grid items-center md:grid-cols-2">
             {imageUrl && (
-              <>
+              <div className="relative aspect-[4/3] w-full bg-surface md:aspect-square">
                 <Image
                   src={imageUrl}
                   alt={newsItem.title}
                   fill
-                  className="object-cover opacity-60"
+                  className="object-contain"
                   priority
                   sizes="(max-width: 1024px) 100vw, 1024px"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-inverse via-surface-inverse/40 to-transparent" />
-              </>
+              </div>
             )}
 
-            <div className="relative flex min-h-72 w-full flex-col justify-end p-5 md:min-h-96 md:p-12 text-surface-inverse-foreground z-10">
+            <div className="relative flex w-full flex-col justify-center p-5 md:p-9 text-surface-inverse-foreground z-10">
               <div className="flex flex-wrap items-center gap-4 mb-6">
                 {categoryTitle && (
                   <Badge className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-1.5 text-sm border-0">
@@ -169,7 +168,7 @@ export default async function NewsDetailPage({ params }: Args) {
                   {formattedDate}
                 </div>
               </div>
-              <h1 className="text-2xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-balance">
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-balance">
                 {newsItem.title}
               </h1>
             </div>
@@ -192,7 +191,7 @@ export default async function NewsDetailPage({ params }: Args) {
                 <p className="text-text-muted">{labels.galleryDescription}</p>
               </div>
               <div className="bg-surface-muted p-6 md:p-10 rounded-[var(--radius-3xl)] shadow-inner">
-                <ProductGallery images={galleryImages as any} />
+                <ProductGallery images={galleryImages} productTitle={newsItem.title} />
               </div>
             </div>
           )}
