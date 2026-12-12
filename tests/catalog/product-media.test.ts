@@ -85,8 +85,7 @@ test("every photographed forceps has a film for its own model in both languages"
     const en = productMedia({ slug }, true, undefined, "en").film;
     const model = tr?.caption?.match(/^E\d{2}\.\d{2}(?:-\d{2})?\b/)?.[0];
     assert.ok(model && en?.caption?.includes(model), slug);
-    const name = slug === filmSlug ? "e21" : "forceps/" + model.toLowerCase().replace(".", "-");
-    const path = "/showroom/films/" + name;
+    const path = "/showroom/films/forceps/" + model.toLowerCase().replace(".", "-");
     assert.equal(tr?.landscape, path + ".mp4", slug);
     assert.equal(tr?.portrait, path + "-vertical.mp4", slug);
     assert.equal(tr?.poster, path + ".jpg", slug);

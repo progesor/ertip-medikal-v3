@@ -66,9 +66,9 @@
   },
   "ertip-soft-tension-implantation-forceps-with-fenestrated-handle": {
     "film": {
-      "landscape": "/showroom/films/e21.mp4",
-      "portrait": "/showroom/films/e21-vertical.mp4",
-      "poster": "/showroom/films/e21.jpg",
+      "landscape": "/showroom/films/forceps/e21-13-45.mp4",
+      "portrait": "/showroom/films/forceps/e21-13-45-vertical.mp4",
+      "poster": "/showroom/films/forceps/e21-13-45.jpg",
       "animation": true,
       "durationSeconds": 17
     },
