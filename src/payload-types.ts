@@ -584,7 +584,7 @@ export interface Product {
      */
     description?: string | null;
     /**
-     * Link paylaşıldığında görünecek özel kapak fotoğrafı. 1200x630 piksel önerilir. Boş bırakılırsa ana görsel kullanılır.
+     * Paylaşım kapağı için 1200 × 630 piksel önerilir. Boşsa ürün veya haber fotoğrafı kullanılır. Ana sayfanın kapağı diğer sayfalara da varsayılan olur. Bu alan ana sayfada boşsa ilk sahne veya kapak fotoğrafı kullanılır.
      */
     image?: (number | null) | Media;
     /**
@@ -1428,7 +1428,7 @@ export interface Page {
      */
     description?: string | null;
     /**
-     * Link paylaşıldığında görünecek özel kapak fotoğrafı. 1200x630 piksel önerilir. Boş bırakılırsa ana görsel kullanılır.
+     * Paylaşım kapağı için 1200 × 630 piksel önerilir. Boşsa ürün veya haber fotoğrafı kullanılır. Ana sayfanın kapağı diğer sayfalara da varsayılan olur. Bu alan ana sayfada boşsa ilk sahne veya kapak fotoğrafı kullanılır.
      */
     image?: (number | null) | Media;
     /**
@@ -1491,7 +1491,7 @@ export interface News {
      */
     description?: string | null;
     /**
-     * Link paylaşıldığında görünecek özel kapak fotoğrafı. 1200x630 piksel önerilir. Boş bırakılırsa ana görsel kullanılır.
+     * Paylaşım kapağı için 1200 × 630 piksel önerilir. Boşsa ürün veya haber fotoğrafı kullanılır. Ana sayfanın kapağı diğer sayfalara da varsayılan olur. Bu alan ana sayfada boşsa ilk sahne veya kapak fotoğrafı kullanılır.
      */
     image?: (number | null) | Media;
     /**
