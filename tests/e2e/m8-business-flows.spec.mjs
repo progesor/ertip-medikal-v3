@@ -28,12 +28,16 @@ test.describe("M8 business-flow hardening", () => {
 
     const dialog = page.getByRole("dialog", { name: "Mobil navigasyon" });
     await expect(dialog).toBeVisible();
-    await expect(page.getByRole("link", { name: /Teklif Sepeti/ })).toBeVisible();
+    const cart = dialog.getByRole("link", { name: /^Teklif listem\s+\d+$/ });
+    await expect(cart).toBeVisible();
+    await expect(cart).toHaveAttribute("href", "/tr/quote-cart");
 
-    const search = page.getByRole("searchbox", { name: "Ürün veya SKU ara" });
+    const search = dialog.getByRole("combobox", { name: "Ürün ara", exact: true });
     await search.fill("punch test");
     await search.press("Enter");
-    await expect(page).toHaveURL(/\/tr\/products\?q=punch%20test$/);
+    await expect(page).toHaveURL(url =>
+      url.pathname === "/tr/products" && url.searchParams.get("q") === "punch test",
+    );
     await expect(dialog).toBeHidden();
 
     await page.getByRole("button", { name: "Mobil menüyü aç" }).click();
