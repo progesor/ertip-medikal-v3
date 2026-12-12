@@ -1,3 +1,4 @@
+import { getResolvedUiDictionary } from "@/lib/i18n/resolvedUiDictionary";
 import { ProfileHeading } from "./CorporateSections";
 import styles from "./CorporateSections.module.css";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
@@ -195,13 +196,14 @@ export async function ProductCategoryShowcaseBlock({
   if ((corporate || layoutMode === "strip") && categories.length) {
     const { ids } = await getProtectedMediaSnapshot(payload);
     const overrides = new Map(tiles?.map(row => [relationId(row.category), row]));
+    const { showcase } = await getResolvedUiDictionary(locale);
     const en = locale === "en";
     if (corporate) return (
       <section id={section?.anchor || undefined} className={cn(styles.frame, styles.space)}>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 md:mb-9">
           <ProfileHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
           <Link href={getProductsPath(locale)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
-            {en ? "All products" : "Tüm ürünler"} <ArrowUpRight className="size-4" aria-hidden />
+            {showcase.allProducts} <ArrowUpRight className="size-4" aria-hidden />
           </Link>
         </div>
         <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3 xl:gap-x-12">
@@ -238,7 +240,7 @@ export async function ProductCategoryShowcaseBlock({
               {title || (en ? "Product groups" : "Ürün grupları")}
             </h2>
             <Link href={getProductsPath(locale)} className={cn("inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:underline", !inverse && "text-primary")}>
-              {en ? "All products" : "Tüm ürünler"} <ArrowUpRight className="size-4" aria-hidden />
+              {showcase.allProducts} <ArrowUpRight className="size-4" aria-hidden />
             </Link>
           </div>
           {subtitle && <p className="mb-5 max-w-3xl opacity-80">{subtitle}</p>}

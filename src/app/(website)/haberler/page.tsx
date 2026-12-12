@@ -1,4 +1,5 @@
-import { alternates, shareImage } from "@/lib/i18n/metadata";
+import { cmsShareImage } from "@/lib/catalog/share-image";
+import { alternates } from "@/lib/i18n/metadata";
 import { getNewsPath } from "@/lib/i18n/routing";
 import { cache } from "react";
 import { getPayload } from "payload";
@@ -32,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: alternates(locale, getNewsPath),
     title,
     description,
-    openGraph: { title, description, type: "website", images: [shareImage(page?.meta?.image)] },
+    openGraph: { title, description, type: "website", images: [await cmsShareImage(locale, page?.meta?.image)] },
   };
 }
 

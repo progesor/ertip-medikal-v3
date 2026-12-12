@@ -1,4 +1,5 @@
-import { recordAlternates, shareImage } from "@/lib/i18n/metadata";
+import { cmsShareImage } from "@/lib/catalog/share-image";
+import { recordAlternates } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       ? `${newsItem.title} - Latest news and announcements from Ertip Medical.`
       : `${newsItem.title} - Ertip Medikal'den en güncel gelişmeler ve duyurular.`);
 
-  const ogImage = shareImage(manualMeta.image, newsItem.image);
+  const ogImage = await cmsShareImage(locale, manualMeta.image, newsItem.image);
 
   return {
     alternates: await recordAlternates(payload, "news", locale, newsItem.id, newsItem.slug || slug),

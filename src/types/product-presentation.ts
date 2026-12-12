@@ -28,7 +28,7 @@ export type ProductCardData = {
   sku?: string | null;
   useOptionGalleries?: Product["useOptionGalleries"];
   catalogImage?: Product["catalogImage"];
-  mainImage?: number | { url?: string | null; alt?: string | null } | null;
+  mainImage?: Product["mainImage"] | null;
   attributes?: { name: string; values: string }[] | null;
   variants?: CatalogVariant[] | null;
 };

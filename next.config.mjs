@@ -117,10 +117,6 @@ const securityHeaders = [
 const nextConfig = {
   serverExternalPackages: ["playwright-core", "@fontsource/inter", "@fontsource/source-serif-4"],
   reactCompiler: false,
-  async redirects() {
-    // Existing shared links can still reference the previous default image.
-    return [{ source: "/og-image.jpg", destination: "/showroom/clinic-1536.webp", permanent: false }];
-  },
   async headers() {
     return [
       {

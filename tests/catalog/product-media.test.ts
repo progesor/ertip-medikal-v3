@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import sharp from "sharp";
-import { productMedia, publicPhoto } from "../../src/lib/catalog/product-media";
+import { catalogCover, productMedia, publicGallery, publicPhoto } from "../../src/lib/catalog/product-media";
 import photos from "../../src/lib/catalog/showroom.json";
 import samples from "../../scripts/catalog-assets/films.json";
 
@@ -12,6 +12,25 @@ const asset = {
 };
 const promoFilm = { ...asset, id: 12, url: "/api/media/file/film.mp4", mimeType: "video/mp4", caption: "Description" };
 
+test("catalog and search respect cover overrides, removal and protected media", () => {
+  const card = { ...asset, id: 10, url: "/api/media/file/card.webp" };
+  const row = { catalogImage: card, mainImage: asset };
+  assert.equal(catalogCover(row, new Set())?.url, card.url);
+  assert.equal(catalogCover({ ...row, catalogImage: null }, new Set())?.url, asset.url);
+  assert.equal(catalogCover(row, new Set(["10"]))?.url, asset.url);
+  assert.equal(catalogCover(row, new Set(["9", "10"])), undefined);
+  assert.equal(catalogCover({ mainImage: null }, new Set()), undefined);
+});
+
+test("public galleries keep CMS order and expose only photo URLs and alt text", () => {
+  const other = { ...asset, id: 12, url: "/api/media/file/two.webp" };
+  const rows = [other, { ...asset, id: 10 }, promoFilm, 321, asset].map(image => ({ image }));
+  assert.deepEqual(publicGallery(rows, new Set(["10"])), [
+    { image: { url: other.url, alt: other.alt } },
+    { image: { url: asset.url, alt: asset.alt } },
+  ]);
+  assert.deepEqual(publicGallery([], new Set()), []);
+});
 
 test("film switch, clearing and replacing the upload always override old preview data", () => {
   const pair = { promoFilm, promoFilmMobile: promoFilm, promoFilmPoster: asset };

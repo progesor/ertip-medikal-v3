@@ -1,3 +1,4 @@
+import { publicPhoto } from "./product-media";
 import type { Product } from "@/payload-types";
 
 export function publicDocuments(docs: Product["publicDocs"]) {
@@ -8,8 +9,8 @@ export function publicDocuments(docs: Product["publicDocs"]) {
   });
 }
 
-export function productSchema(product: Product, url: string) {
-  const image = typeof product.mainImage === "object" && product.mainImage?.url;
+export function productSchema(product: Product, url: string, restricted?: ReadonlySet<string>) {
+  const image = publicPhoto(product.mainImage, restricted)?.url;
   const available = !product.variants?.length || product.variants.some(row => row.isActive !== false);
   // Manufacturer RFQs have no advertised price. Publish availability without inventing a price.
   return JSON.stringify({

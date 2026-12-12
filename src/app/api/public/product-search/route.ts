@@ -4,7 +4,8 @@ import { getProductsPath } from "@/lib/i18n/routing";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { catalogSelection, withParams } from "@/lib/catalog/selection";
 import { searchProducts } from "@/lib/catalog/quick-search";
-import { studioImages } from "@/lib/catalog/showroom";
+import { catalogCover } from "@/lib/catalog/product-media";
+import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import { optionPreview } from "@/lib/catalog/option-preview";
 
 async function readProducts(locale: SiteLocale) {
@@ -12,10 +13,12 @@ async function readProducts(locale: SiteLocale) {
   // Use the storefront's server-side Local API. Keep the public response an
   // explicit projection of published products, independent of caller input.
   const { docs } = await payload.find({
-    collection: "products", depth: 0, locale, fallbackLocale: false,
+    collection: "products", depth: 1, locale, fallbackLocale: false,
     pagination: false, draft: false,
     where: { _status: { equals: "published" }, slug: { exists: true } },
+    populate: { media: { filename: true, url: true, mimeType: true, alt: true } },
     select: {
+      mainImage: true, catalogImage: true,
       title: true, slug: true, sku: true, useOptionGalleries: true,
       variants: { sku: true, title: true, combinationKey: true, isActive: true },
     },
@@ -44,11 +47,12 @@ export async function GET(request: Request) {
     return Response.json([], { status: 400 });
   }
   const found = searchProducts(await products(locale), q).slice(0, 5);
+  const { ids } = await getProtectedMediaSnapshot(await getPayload({ config: configPromise }));
   const suggestions = await Promise.all(found.map(async product => {
     const { slug, title } = product;
     const { matched, matches, params } = catalogSelection(product, q);
     const option = await optionPreview(product, matched, locale);
-    const image = option?.url ?? (await studioImages(slug, title))[0]?.url ?? null;
+    const image = option?.url ?? catalogCover(product, ids)?.url ?? null;
     return { title, image, href: withParams(getProductsPath(locale, slug), params),
       sku: matches[0]?.sku ?? product.sku ?? null };
   }));

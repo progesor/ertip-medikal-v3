@@ -25,6 +25,18 @@ export function publicPhoto(asset: Asset | undefined, protectedIds?: ReadonlySet
   return photo && { url: photo.url, alt: photo.alt };
 }
 
+// The same card cover is used by the catalog, related products and typeahead.
+export function catalogCover(product: { catalogImage?: Asset; mainImage?: Asset }, restricted: ReadonlySet<string>) {
+  return publicPhoto(product.catalogImage, restricted) ?? publicPhoto(product.mainImage, restricted);
+}
+
+export function publicGallery(gallery: Product["gallery"], restricted: ReadonlySet<string>) {
+  return (gallery ?? []).flatMap(row => {
+    const image = publicPhoto(row.image, restricted);
+    return image ? [{ image }] : [];
+  });
+}
+
 // Publish only explicitly enabled CMS assets. Never infer them from an SKU,
 // a URL, a neighbouring variant or the host on which the page is served.
 export function productMedia(product: Presentation, protectedIds?: ReadonlySet<string>) {

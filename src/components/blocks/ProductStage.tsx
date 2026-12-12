@@ -1,3 +1,4 @@
+import { getResolvedUiDictionary } from "@/lib/i18n/resolvedUiDictionary";
 import { stageSizes } from "@/lib/imageOptimization/display";
 import Link from "next/link";
 import Image from "next/image";
@@ -18,7 +19,7 @@ export async function ProductStage({ block }: { block: Section<"productStage"> }
     return item ? [{ ...item, key: row.id || item.href }] : [];
   });
   if (!items.length) return null;
-  const open = locale === "en" ? "View product" : "Ürünü incele";
+  const { viewProduct: open } = (await getResolvedUiDictionary(locale)).showcase;
   const href = internalLink(block.buttonLink, locale);
   const spotlight = block.display === "spotlight";
   const compact = block.display === "compact";

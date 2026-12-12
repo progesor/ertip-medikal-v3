@@ -1,9 +1,9 @@
+import { getResolvedUiDictionary } from "@/lib/i18n/resolvedUiDictionary";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import { optionPreview } from "@/lib/catalog/option-preview";
-import { publicPhoto } from "@/lib/catalog/product-media";
-import { studioImages } from "@/lib/catalog/showroom";
+import { catalogCover } from "@/lib/catalog/product-media";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Package } from "lucide-react";
@@ -23,13 +23,12 @@ export async function ProductCard({
   locale: SiteLocale;
 }) {
   const { matches, matched, params } = catalogSelection(product, query);
-  const [option, [studio]] = await Promise.all([
-    optionPreview(product, matched, locale), studioImages(product.slug, product.title),
+  const [option, { ids }, { showcase }] = await Promise.all([
+    optionPreview(product, matched, locale),
+    getPayload({ config: configPromise }).then(getProtectedMediaSnapshot),
+    getResolvedUiDictionary(locale),
   ]);
-  const cover = product.catalogImage
-    ? publicPhoto(product.catalogImage, (await getProtectedMediaSnapshot(await getPayload({ config: configPromise }))).ids)
-    : undefined;
-  const media = option ?? cover ?? studio ?? (typeof product.mainImage === "object" ? product.mainImage : null);
+  const media = option ?? catalogCover(product, ids);
   const variantCount =
     product.variants?.filter((variant) => variant.isActive !== false).length ||
     0;
@@ -97,7 +96,7 @@ export async function ProductCard({
           </p>
         )}
         <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs font-semibold text-primary sm:text-sm">
-          {locale === "en" ? "View product" : "Ürünü incele"}
+          {showcase.viewProduct}
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
         </span>
       </div>

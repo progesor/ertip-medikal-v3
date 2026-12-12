@@ -4,6 +4,26 @@
 
 Türkçe ve İngilizce sayfa düzenleri birbirinden bağımsızdır. İkinci dilde de sıralama, metin ve bağlantıları kontrol edin. Değişiklikleri ziyaretçilere göstermek için düzenlediğiniz sayfayı yayımlayın.
 
+## Ana sayfayı ve ürün fotoğraflarını yönetme
+
+Ana sayfayı **Sayfalar** içinde kalıcı bağlantısı `home` olan kayıttan açın. Bu adresi koruyun. Sayfanın kapağını, ürün noktalarını, kategori şeridini, filmli tanıtımları ve diğer bölümleri **Sayfa İçeriği → Sayfa bölümleri** alanında düzenleyin.
+
+| Değişiklik | Paneldeki yeri | Görünüm |
+| --- | --- | --- |
+| Ürün fotoğrafı ve sıralama | Ürünler → ilgili ürün → Görseller ve Medya → Ana Görsel ve Ürün Galerisi | Ürün sayfasını besler. Seçilen renge veya varyasyona özel galeri varsa onun gösterim ayarları geçerlidir. |
+| Kart fotoğrafı | Aynı sekmede Katalog kartı görseli | Katalogda ve arama önerilerinde kullanılır. Boşsa ana görsel kullanılır. Tam eşleşen seçeneğin kendi fotoğrafı önceliklidir. |
+| Bölüme özel fotoğraf | Sayfa bölümleri → Etkileşimli ürün sahnesi → Ürün noktaları veya Ürün tanıtımı ve film → Ürünler | Sadece ilgili noktayı ya da tanıtımı değiştirir. Ürün fotoğrafının sonraki değişikliklerini otomatik izlemek için özel fotoğrafı boş bırakın. |
+| Paylaşım kapağı | Sayfalar → Ana sayfa → Arama sonuçları → Sosyal Medya Görseli | Boşsa sıradaki ilk uygun sahne, kapak veya slayt fotoğrafı kullanılır. Diğer sayfalarda o kaydın özel kapağı, ardından varsa ürün veya haber fotoğrafı önceliklidir. |
+| Ortak bağlantı metinleri | Site Ayarları → Dil ve metinler → Ana sayfa ve ürün vitrini | Ürüne, filme, tüm ürünlere ve haberlerle etkinliklere giden bağlantıları her dilde ayrı düzenleyin. Alanı temizlemek varsayılan metni geri getirir. |
+
+Yeni yüklemelerden sonra görsel optimizasyon panelinde **yeni/değişen görseller** işlemini çalıştırın. Kayıtlı görselleri güncellemek için kod dağıtımı gerekmez.
+
+### Tam yedeği taşıma
+
+Tam `.ertip` paketi veritabanını ve medya dosyalarını içerir. Uygulama kodunu, sunucu ayarlarını ve şifreleme anahtarını ayrıca yönetin. Sayfa modülleri için hedefte uyumlu kod sürümü ve veritabanı şeması gerekir. Kaynak anahtarını güvenli biçimde saklayın.
+
+Test paketini önce ayrı bir kopyada açın. Yeni tasarım onaylandıktan sonra canlı sistemin güncel tam yedeğini alın. Tam geri yükleme hedef verilerini değiştirir. Canlı teklifleri, iletişim kayıtlarını, aboneleri, indirme kayıtlarını, kullanıcıları ve sonradan düzenlenen içerikleri koruyacak birleştirme planını kopyada doğrulayın. İki dildeki sayfaları, medya bağlantılarını, alan adı ayarlarını ve geri dönüşü kontrol edin.
+
 ## Sayfa görünümü
 
 Sağ sütundaki **Sayfa görünümü** her iki dil için ortaktır. Seçim, metinleri, görselleri, bölüm sırasını ve kayıtlı bölüm ayarlarını korur.

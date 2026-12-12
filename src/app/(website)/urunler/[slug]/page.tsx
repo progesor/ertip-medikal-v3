@@ -1,15 +1,15 @@
+import { cmsShareImage } from "@/lib/catalog/share-image";
 import { getThemeSettings } from "@/lib/catalog/theme-settings";
 import { presentAttribute } from "@/lib/catalog/finish-swatch";
 import { optionGalleryIndex } from "@/lib/catalog/option-galleries";
 import { ProductStage } from "@/components/blocks/ProductStage";
 import { visibleAccessories, visibleDrawings } from "@/lib/catalog/product-sections";
 import { VisualGuide } from "@/components/blocks/VisualGuide";
-import { productMedia } from "@/lib/catalog/product-media";
+import { productMedia, publicGallery, publicPhoto } from "@/lib/catalog/product-media";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
-import { studioImages } from "@/lib/catalog/showroom";
 import { publicDocuments, productSchema } from "@/lib/catalog/presentation";
 import { serverEnv } from "@/lib/config/env";
-import { recordAlternates, shareImage } from "@/lib/i18n/metadata";
+import { recordAlternates } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     (locale === "en"
       ? `Detailed technical specifications and product images for ${product.title}.`
       : `${product.title} hakkında detaylı teknik özellikler ve ürün görselleri.`);
-  const ogImage = shareImage(manualMeta.image, product.mainImage);
+  const ogImage = await cmsShareImage(locale, manualMeta.image, product.mainImage);
 
   return {
     alternates: await recordAlternates(payload, "products", locale, product.id, slug),
@@ -188,18 +188,13 @@ export default async function ProductDetailPage({ params }: Args) {
 
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
-  const [preview, theme] = await Promise.all([
-    studioImages(slug, product.title),
+  const [theme, { ids }] = await Promise.all([
     getThemeSettings(payload),
+    getProtectedMediaSnapshot(payload),
   ]);
-  const imported = typeof product.mainImage === "object" && product.mainImage?.filename &&
-    preview[0]?.url === "/showroom/" + product.mainImage.filename;
-  const [studio, ...details] = imported ? [] : preview;
-  const protectedMedia = product.visualGuides?.length || product.useOptionGalleries || product.showProductFilm || product.showStudioDetails || product.showCloseUps
-    ? await getProtectedMediaSnapshot(payload) : undefined;
-  const { film, closeUp, generalCloseUp, studioGallery } = productMedia(product, protectedMedia?.ids);
-  const optionPhotos = protectedMedia && optionGalleryIndex(product, protectedMedia.ids);
-  const drawings = protectedMedia ? visibleDrawings(product, protectedMedia.ids) : [];
+  const { film, closeUp, generalCloseUp, studioGallery } = productMedia(product, ids);
+  const optionPhotos = optionGalleryIndex(product, ids);
+  const drawings = visibleDrawings(product, ids);
   const productForClient = {
     hasDrawings: drawings.length > 0,
     hasAccessories: accessories.length > 0,
@@ -208,11 +203,11 @@ export default async function ProductDetailPage({ params }: Args) {
     attributes: product.attributes?.map(attribute => presentAttribute(attribute, theme.variantColors)),
     width: product.width, height: product.height, depth: product.depth, weight: product.weight,
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
-    mainImage: studio ?? product.mainImage,
+    mainImage: publicPhoto(product.mainImage, ids),
     studioGallery,
     generalCloseUp,
     galleryLayout: product.galleryLayout ?? "auto",
-    gallery: [...details.map(image => ({ image })), ...(product.gallery ?? [])],
+    gallery: publicGallery(product.gallery, ids),
     film,
     videoUrl: product.videoUrl,
     isOriginalErtipProduct: product.isOriginalErtipProduct,
@@ -224,7 +219,7 @@ export default async function ProductDetailPage({ params }: Args) {
         id, sku, title, combinationKey, isActive,
         detailPhoto: closeUp({ isActive, variantDetail }),
         galleryMatch: optionPhotos?.({ title, combinationKey, isActive }),
-        variantImages,
+        variantImages: publicGallery(variantImages, ids),
       })),
     publicDocs: publicDocuments(product.publicDocs),
     cartLocalizedIdentity,
@@ -242,7 +237,7 @@ export default async function ProductDetailPage({ params }: Args) {
       </div>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{
-        __html: productSchema(product, new URL(getProductsPath(locale, slug), serverEnv.publicSiteUrl).href),
+        __html: productSchema(product, new URL(getProductsPath(locale, slug), serverEnv.publicSiteUrl).href, ids),
       }} />
       <ProductView key={product.slug} product={productForClient} />
 

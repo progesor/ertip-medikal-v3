@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useUiDictionary } from "@/providers/SiteLocaleProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Play, Plus, X } from "lucide-react";
@@ -28,6 +29,7 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
   const last = useRef<HTMLButtonElement>(null);
   const id = useId();
   const en = locale === "en";
+  const { showcase } = useUiDictionary();
   const close = () => card.current?.close();
 
   useLayoutEffect(() => {
@@ -102,7 +104,7 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
               close();
               window.scrollTo({ top: 0, behavior: "instant" });
             }}
-            aria-label={en ? "View product · " + active.title : "Ürünü incele · " + active.title}
+            aria-label={showcase.viewProduct + " · " + active.title}
             className="group block rounded-2xl outline-offset-[-3px] focus-visible:outline-2 focus-visible:outline-primary">
             {active.image && (
               <div className={`${styles.preview} relative overflow-hidden bg-surface-muted`}>
@@ -119,7 +121,7 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
                 </p>}
               </div>
               <span className="mt-4 flex min-h-12 items-center justify-between gap-3 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground group-hover:bg-primary/90">
-                {en ? "View product" : "Ürünü incele"}
+                {showcase.viewProduct}
                 <ArrowRight className="size-5 motion-safe:transition-transform group-hover:translate-x-1" aria-hidden />
               </span>
             </div>
@@ -146,7 +148,8 @@ export function FilmButton({ locale, film, title, href, label, compact = false }
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const en = locale === "en";
-  const text = label || (en ? "Watch film" : "Filmi izle");
+  const { showcase } = useUiDictionary();
+  const text = label?.trim() || showcase.watchFilm;
   const seconds = film.durationSeconds;
   useEffect(() => {
     if (!open) return;
@@ -179,9 +182,9 @@ export function FilmButton({ locale, film, title, href, label, compact = false }
           </video>
           <div className="flex shrink-0 flex-col items-stretch gap-3 p-3 sm:flex-row sm:items-center sm:px-5">
             {film.caption && <p className="max-h-[16dvh] overflow-y-auto text-pretty text-xs font-normal leading-relaxed opacity-90 sm:text-sm">{film.caption}</p>}
-            <Link href={href} onClick={() => dialog.current?.close()} aria-label={(en ? "View product" : "Ürünü incele") + " · " + title}
+            <Link href={href} onClick={() => dialog.current?.close()} aria-label={showcase.viewProduct + " · " + title}
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-3 rounded-lg bg-background px-5 text-sm font-semibold text-text-main hover:bg-surface-muted sm:ml-auto">
-              {en ? "View product" : "Ürünü incele"} <ArrowRight className="size-4" aria-hidden />
+              {showcase.viewProduct} <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
         </div>}

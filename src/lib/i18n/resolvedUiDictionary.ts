@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
 import {
   getUiDictionary,
@@ -31,9 +32,9 @@ export function applyUiTextOverrides(
   return merged as unknown as UiDictionary;
 }
 
-export async function getResolvedUiDictionary(
+export const getResolvedUiDictionary = cache(async (
   locale: SiteLocale,
-): Promise<UiDictionary> {
+): Promise<UiDictionary> => {
   const base = getUiDictionary(locale);
 
   try {
@@ -45,4 +46,4 @@ export async function getResolvedUiDictionary(
     // fallbacks and remain sufficient on their own.
     return base;
   }
-}
+});

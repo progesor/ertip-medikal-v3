@@ -2,6 +2,13 @@ import type { SiteLocale } from "@/lib/i18n/config";
 
 export const uiDictionaries = {
   tr: {
+    showcase: {
+      viewProduct: "Ürünü incele",
+      watchFilm: "Filmi izle",
+      allProducts: "Tüm ürünler",
+      archiveLink: "Geçmiş kongre ve etkinlikleri inceleyin",
+      allNews: "Tüm haberler ve etkinlikler",
+    },
     common: {
       close: "Kapat",
       download: "İndir",
@@ -162,6 +169,13 @@ export const uiDictionaries = {
     },
   },
   en: {
+    showcase: {
+      viewProduct: "View product",
+      watchFilm: "Watch film",
+      allProducts: "All products",
+      archiveLink: "Browse past congresses and events",
+      allNews: "All news and events",
+    },
     common: {
       close: "Close",
       download: "Download",

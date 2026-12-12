@@ -29,6 +29,18 @@ export type UiTextOverrideSection = {
 
 export const uiTextOverrideSections: readonly UiTextOverrideSection[] = [
   {
+    id: "showcase",
+    label: "Ana sayfa ve ürün vitrini",
+    description: "Aynı modülü kullanan tüm sayfalarda geçerlidir. Ürün sahnesinde ayrıca yazılan film düğmesi metni önceliklidir.",
+    fields: [
+      { key: "showcase.viewProduct", label: "Ürün noktaları, tanıtımlar ve kartlar" },
+      { key: "showcase.watchFilm", label: "Film düğmesi" },
+      { key: "showcase.allProducts", label: "Ürün gruplarından kataloğa geçiş" },
+      { key: "showcase.archiveLink", label: "Ana sayfadaki etkinlik arşivi bağlantısı" },
+      { key: "showcase.allNews", label: "Güncel haberlerin altındaki bağlantı" },
+    ],
+  },
+  {
     id: "cart",
     label: "Sepet Bildirimi",
     description: "Ürün teklif sepetine eklendiğinde gösterilen kısa bildirim metinleri.",

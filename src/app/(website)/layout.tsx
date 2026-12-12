@@ -1,5 +1,5 @@
-import { shareImage } from "@/lib/i18n/metadata";
-import { showroomPreview } from "@/lib/catalog/showroom";
+import { cmsShareImage } from "@/lib/catalog/share-image";
+import { headers } from "next/headers";
 import { PreviewVitals } from "@/components/layout/PreviewVitals";
 import "@/styles/globals.css";
 import { Inter } from "next/font/google";
@@ -57,7 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: localized.openGraphLocale,
       siteName: "Ertip Medikal",
-      images: [shareImage()],
+      images: [await cmsShareImage(locale)],
     },
     twitter: {
       card: "summary_large_image",
@@ -109,7 +109,7 @@ export default async function RootLayout({
             <main className="flex-1 flex flex-col">{children}</main>
             <FloatingActionButton />
             <Footer />
-            {await showroomPreview() && <PreviewVitals />}
+            {(await headers()).get("host")?.split(":")[0] === "ertip.progesor.net" && <PreviewVitals />}
           </CartProvider>
         </SiteLocaleProvider>
 

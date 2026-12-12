@@ -1,3 +1,4 @@
+import { getResolvedUiDictionary } from "@/lib/i18n/resolvedUiDictionary";
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -19,7 +20,8 @@ export async function NewsFeedBlock({
     getRequestLocale(),
   ]);
 
-  const [{ docs: categories }, { docs: news }] = await Promise.all([
+  const [{ showcase }, { docs: categories }, { docs: news }] = await Promise.all([
+    getResolvedUiDictionary(locale),
     payload.find({
       collection: "news-categories",
       locale,
@@ -56,7 +58,7 @@ export async function NewsFeedBlock({
   if (isHome && archive) return (
     <div className="border-y border-surface-inverse-foreground/15 bg-surface-inverse text-surface-inverse-foreground">
       <Link href={getNewsPath(locale)} className="container mx-auto flex min-h-12 max-w-7xl items-center justify-between gap-4 px-5 py-3 text-sm font-medium hover:underline sm:px-6">
-        {en ? "Browse past congresses and events" : "Geçmiş kongre ve etkinlikleri inceleyin"}
+        {showcase.archiveLink}
         <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
       </Link>
     </div>
@@ -86,7 +88,7 @@ export async function NewsFeedBlock({
         {isHome && (
           <div className="mt-8 text-center">
             <Link href={getNewsPath(locale)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 font-semibold text-primary hover:underline">
-              {locale === "en" ? "All news and events" : "Tüm haberler ve etkinlikler"}
+              {showcase.allNews}
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>

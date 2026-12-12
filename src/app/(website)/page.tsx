@@ -1,4 +1,5 @@
-import { alternates, shareImage } from "@/lib/i18n/metadata";
+import { cmsShareImage } from "@/lib/catalog/share-image";
+import { alternates } from "@/lib/i18n/metadata";
 import { cache } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { getPayload } from "payload";
@@ -43,7 +44,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = await loadHomePage(locale);
   const title = page?.meta?.title || page?.title || homeMetadata[locale].title;
   const description = page?.meta?.description || homeMetadata[locale].description;
-  const image = page?.meta?.image;
 
   return {
     title: { absolute: title },
@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     openGraph: {
       title,
-      images: [shareImage(image)],
+      images: [await cmsShareImage(locale)],
       description,
       type: "website",
     },
