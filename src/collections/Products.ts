@@ -299,11 +299,33 @@ export const Products: CollectionConfig = {
           label: "Video ve detaylar",
           fields: [
             ...presentationFields,
-            productVisualGuides,
             {
               name: "videoUrl",
               type: "text",
               label: "Tanıtım Videosu (YouTube Linki)",
+            },
+          ],
+        },
+        { label: "Teknik çizimler", fields: [productVisualGuides] },
+        {
+          label: "Aksesuarlar",
+          fields: [
+            {
+              name: "showAccessories", type: "checkbox", defaultValue: false,
+              label: "Ürün sayfasında aksesuarları göster",
+            },
+            {
+              name: "accessoryTitle", type: "text", localized: true, label: "Bölüm başlığı",
+              admin: { description: "Boş bırakılırsa diline göre “Uyumlu aksesuarlar” başlığı kullanılır." },
+            },
+            {
+              name: "accessories", type: "relationship", relationTo: "products", hasMany: true,
+              label: "Uyumlu ürünler",
+              admin: { description: "Aksesuarları gösterilecek sırayla seçin. Yalnızca yayındaki ürünler görünür." },
+              filterOptions: ({ id }) => ({
+                _status: { equals: "published" },
+                ...(id ? { id: { not_equals: id } } : {}),
+              }),
             },
           ],
         },

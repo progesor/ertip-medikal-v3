@@ -3,6 +3,8 @@ import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import type { Product } from "@/payload-types";
 import deliveryURL from "@/lib/imageOptimization/url";
+import { Maximize2 } from "lucide-react";
+import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import { publicPhoto } from "@/lib/catalog/product-media";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 
@@ -13,6 +15,7 @@ export async function VisualGuide({ block }: { block: Guide }) {
   const { ids } = await getProtectedMediaSnapshot(await getPayload({ config: configPromise }));
   const desktop = publicPhoto(block.image, ids);
   if (!desktop) return null;
+  const en = (await getRequestLocale()) === "en";
   const phonePhoto = publicPhoto(block.mobileImage, ids);
   const mobile = phonePhoto && typeof block.mobileImage === "object" && block.mobileImage
     ? block.mobileImage : block.image;
@@ -35,6 +38,11 @@ export async function VisualGuide({ block }: { block: Guide }) {
         <Image src={desktop.url} alt={desktop.alt || block.title} width={block.image.width || 1280}
           height={block.image.height || 720} sizes="(min-width: 1024px) 992px, calc(100vw - 32px)" className="h-auto w-full" />
       </picture>
+      <a href={deliveryURL({ src: desktop.url, width: 3840 })} target="_blank" rel="noopener noreferrer"
+        className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+        <Maximize2 className="size-4" aria-hidden />
+        {en ? "Open large image in new tab" : "Büyük görseli yeni sekmede aç"}
+      </a>
     </section>
   );
 }

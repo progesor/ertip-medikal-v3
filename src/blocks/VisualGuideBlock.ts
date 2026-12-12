@@ -23,17 +23,17 @@ const fields = (): Field[] => [
 
 export const VisualGuideBlock: Block = {
   slug: "visualGuide",
-  labels: { singular: "Teknik görsel ve karşılaştırma", plural: "Teknik görseller ve karşılaştırmalar" },
+  labels: { singular: "Teknik çizim", plural: "Teknik çizimler" },
   fields: fields(),
 };
 
 export const productVisualGuides: Field = {
   name: "visualGuides", type: "array", localized: true,
-  label: "Teknik görseller ve karşılaştırmalar",
-  labels: { singular: "Görsel bölüm", plural: "Görsel bölümler" },
+  label: "Teknik çizimler",
+  labels: { singular: "Teknik çizim", plural: "Teknik çizimler" },
   admin: {
     initCollapsed: true,
-    description: "Ürün bilgilerinin altına teknik çizim, karşılaştırma veya tanıtım görseli ekleyin. Her dil için ayrı düzenlenir.",
+    description: "Ürün bilgilerinin altında gösterilecek ölçü şemasını veya detay çizimini görsel olarak yükleyin (JPG, PNG, WebP). Her dil için ayrı düzenleyin. Yalnızca paylaşılabilir görseller kullanın.",
     components: { RowLabel: "/components/admin/GalleryChoice#GalleryRow" },
   },
   fields: fields(),

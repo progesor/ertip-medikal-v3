@@ -415,8 +415,9 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  videoUrl?: string | null;
   /**
-   * Ürün bilgilerinin altına teknik çizim, karşılaştırma veya tanıtım görseli ekleyin. Her dil için ayrı düzenlenir.
+   * Ürün bilgilerinin altında gösterilecek ölçü şemasını veya detay çizimini görsel olarak yükleyin (JPG, PNG, WebP). Her dil için ayrı düzenleyin. Yalnızca paylaşılabilir görseller kullanın.
    */
   visualGuides?:
     | {
@@ -431,7 +432,15 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  videoUrl?: string | null;
+  showAccessories?: boolean | null;
+  /**
+   * Boş bırakılırsa diline göre “Uyumlu aksesuarlar” başlığı kullanılır.
+   */
+  accessoryTitle?: string | null;
+  /**
+   * Aksesuarları gösterilecek sırayla seçin. Yalnızca yayındaki ürünler görünür.
+   */
+  accessories?: (number | Product)[] | null;
   /**
    * Punch ürünlerinde doğrulanmış profili, diğer ürün ailelerinde Şablon profilini kullanın.
    */
@@ -1976,6 +1985,7 @@ export interface ProductsSelect<T extends boolean = true> {
         focusY?: T;
         id?: T;
       };
+  videoUrl?: T;
   visualGuides?:
     | T
     | {
@@ -1986,7 +1996,9 @@ export interface ProductsSelect<T extends boolean = true> {
         mobileImage?: T;
         id?: T;
       };
-  videoUrl?: T;
+  showAccessories?: T;
+  accessoryTitle?: T;
+  accessories?: T;
   skuRuleProfile?: T;
   maxVariantCombinations?: T;
   skuTemplate?: T;

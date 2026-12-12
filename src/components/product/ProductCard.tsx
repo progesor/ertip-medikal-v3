@@ -69,7 +69,7 @@ export async function ProductCard({
         {matches.length > 0 && (
           <span className="break-words text-xs font-semibold text-primary">
             {matches[0].sku} · {matched ? catalogLabel(matched.title || "", locale)
-              : locale === "en" ? "Select an option" : "Seçenekleri karşılaştır"}
+              : locale === "en" ? "Select an option" : "Seçenekleri incele"}
           </span>
         )}
         {(product.sku || variantCount > 1) && (

@@ -106,6 +106,7 @@ function persistCart(cartItems: CartItem[]) {
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const locale = useSiteLocale();
   const dictionary = useUiDictionary();
+  const [cartReady, setCartReady] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [toast, setToast] = useState<{ show: boolean; item: CartItem | null }>({
     show: false,
@@ -113,7 +114,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    const hydrateCart = () => setCartItems(readStoredCart());
+    const hydrateCart = () => {
+      setCartItems(readStoredCart());
+      setCartReady(true);
+    };
     const timeoutId = window.setTimeout(hydrateCart, 0);
 
     window.addEventListener("storage", hydrateCart);
@@ -166,6 +170,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   return (
     <CartContext.Provider
       value={{
+        cartReady,
         cartItems,
         addToCart,
         removeFromCart,
@@ -190,7 +195,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 alt={dictionary.cart.productAlt}
                 fill
                 className="object-contain"
-                unoptimized
+                sizes="64px"
               />
             </div>
             <div className="min-w-0 flex-1">

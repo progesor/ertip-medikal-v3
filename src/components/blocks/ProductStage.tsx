@@ -22,6 +22,7 @@ export async function ProductStage({ block }: { block: Section<"productStage"> }
   const href = internalLink(block.buttonLink, locale);
   const spotlight = block.display === "spotlight";
   const compact = block.display === "compact";
+  const singleCompact = compact && items.length === 1;
   const intro = (
     <div className="flex flex-wrap items-end justify-between gap-3 empty:hidden">
       <div className="max-w-2xl empty:hidden">
@@ -71,13 +72,13 @@ export async function ProductStage({ block }: { block: Section<"productStage"> }
           {items.map(item => (
             <article key={item.key} className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
               <Link href={item.href} className={compact && item.image
-                ? "group grid grid-cols-[32%_1fr] items-center gap-4 rounded-2xl border border-border/60 bg-background p-2.5 hover:border-primary/40 md:block md:p-3"
+                ? `group grid grid-cols-[32%_1fr] items-center gap-4 rounded-2xl border border-border/60 bg-background p-2.5 hover:border-primary/40 md:p-3 ${singleCompact ? "" : "md:block"}`
                 : "group block"}>
                 {item.image && <div className={`relative overflow-hidden rounded-xl bg-surface-muted ${compact ? "aspect-square md:aspect-[3/2]" : "aspect-[3/2]"}`}>
-                  <Image src={item.image} alt="" fill sizes={stageSizes(items.length, compact)}
-                    className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
+                  <Image src={item.image} alt="" fill sizes={singleCompact ? "(max-width: 700px) 32vw, 214px" : stageSizes(items.length, compact)}
+                    className={compact ? "object-contain" : "object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"} />
                 </div>}
-                <div className={compact ? "py-1 md:px-1 md:pt-4" : "pt-4"}>
+                <div className={singleCompact ? "pr-2" : compact ? "py-1 md:px-1 md:pt-4" : "pt-4"}>
                   <Heading className="flex items-center justify-between gap-1 text-pretty text-lg font-semibold tracking-tight group-hover:text-primary lg:text-xl">
                     {item.title}<ArrowUpRight className="size-5 shrink-0 text-primary" aria-hidden />
                   </Heading>

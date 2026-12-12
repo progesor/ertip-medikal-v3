@@ -445,30 +445,6 @@ export function ProductView({ product }: any) {
     [dictionary.product, product.id],
   );
 
-  const handleAddToCart = () => {
-    if (!canAddToCart || (editId && !editing)) return;
-    addToCart({
-      variantId: currentVariant?.id || undefined,
-      id: String(product.id),
-      title: product.title,
-      slug: product.slug,
-      localizedIdentity: product.cartLocalizedIdentity,
-      variant: currentVariant?.title || dictionary.product.defaultVariant,
-      sku: selectedSku,
-      ...(currentVariant?.combinationKey
-        ? { combinationKey: currentVariant.combinationKey }
-        : {}),
-      image:
-        typeof mediaVariant?.variantImages?.[0]?.image === "object"
-          ? mediaVariant.variantImages[0].image?.url
-          : typeof product.mainImage === "object"
-            ? product.mainImage?.url
-            : "",
-    }, editing);
-    if (editing) router.replace(getQuoteCartPath(locale));
-    else router.push(getQuoteCartPath(locale));
-  };
-
   const videoId = getYouTubeId(product.videoUrl || "");
   const logisticsPosition = product.logisticDisplayPosition || "below";
 
@@ -547,6 +523,25 @@ export function ProductView({ product }: any) {
     sharedProductImages,
     variantImages,
   ]);
+
+  const handleAddToCart = () => {
+    if (!canAddToCart || (editId && !editing)) return;
+    addToCart({
+      variantId: currentVariant?.id || undefined,
+      id: String(product.id),
+      title: product.title,
+      slug: product.slug,
+      localizedIdentity: product.cartLocalizedIdentity,
+      variant: currentVariant?.title || dictionary.product.defaultVariant,
+      sku: selectedSku,
+      ...(currentVariant?.combinationKey
+        ? { combinationKey: currentVariant.combinationKey }
+        : {}),
+      image: displayedProductImages[0]?.url || "",
+    }, editing);
+    if (editing) router.replace(getQuoteCartPath(locale));
+    else router.push(getQuoteCartPath(locale));
+  };
 
   return (
     <div className="container relative mx-auto max-w-7xl px-4 pt-1 md:pt-6">
@@ -694,6 +689,12 @@ export function ProductView({ product }: any) {
               <span className="sm:hidden">{en ? "Specs" : "Özellikler"}</span>
               <span className="hidden sm:inline">{en ? "Specifications" : "Teknik özellikler"}</span>
             </button>}
+            {product.hasDrawings && <a href="#technical-drawing" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
+              {en ? "Technical drawing" : "Teknik çizim"}
+            </a>}
+            {product.hasAccessories && <a href="#accessories" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
+              {en ? "Accessories" : "Aksesuarlar"}
+            </a>}
             {rows.length > 1 && (
               <button type="button" onClick={() => showSection("variants", "product-information")}
                 className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline sm:gap-1.5">

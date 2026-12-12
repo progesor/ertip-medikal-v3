@@ -1,6 +1,8 @@
 import { getThemeSettings } from "@/lib/catalog/theme-settings";
 import { presentAttribute } from "@/lib/catalog/finish-swatch";
 import { optionGalleryIndex } from "@/lib/catalog/option-galleries";
+import { ProductStage } from "@/components/blocks/ProductStage";
+import { visibleAccessories, visibleDrawings } from "@/lib/catalog/product-sections";
 import { VisualGuide } from "@/components/blocks/VisualGuide";
 import { productMedia } from "@/lib/catalog/product-media";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
@@ -135,10 +137,12 @@ export default async function ProductDetailPage({ params }: Args) {
     { label: product.title },
   ];
 
+  const accessories = visibleAccessories(product);
+  const excludedIds = [product.id, ...accessories.map(item => item.id)];
   let relatedProducts = (product.relatedProducts || []).filter(
     (relatedProduct: any) =>
       typeof relatedProduct === "object" && relatedProduct?._status === "published" &&
-      relatedProduct.slug && relatedProduct.title,
+      relatedProduct.slug && relatedProduct.title && !excludedIds.includes(relatedProduct.id),
   );
 
   if (
@@ -156,7 +160,7 @@ export default async function ProductDetailPage({ params }: Args) {
       fallbackLocale: false,
       where: {
         category: { in: [catId] },
-        id: { not_equals: product.id },
+        id: { not_in: excludedIds },
         slug: { exists: true },
         _status: { equals: "published" },
       },
@@ -193,11 +197,14 @@ export default async function ProductDetailPage({ params }: Args) {
     studioImages(slug, product.title),
     getThemeSettings(payload),
   ]);
-  const protectedMedia = product.useOptionGalleries || product.showProductFilm || product.showStudioDetails || product.showCloseUps
+  const protectedMedia = product.visualGuides?.length || product.useOptionGalleries || product.showProductFilm || product.showStudioDetails || product.showCloseUps
     ? await getProtectedMediaSnapshot(payload) : undefined;
   const { film, closeUp, generalCloseUp, studioGallery } = productMedia(product, protectedMedia?.ids);
   const optionPhotos = protectedMedia && optionGalleryIndex(product, protectedMedia.ids);
+  const drawings = protectedMedia ? visibleDrawings(product, protectedMedia.ids) : [];
   const productForClient = {
+    hasDrawings: drawings.length > 0,
+    hasAccessories: accessories.length > 0,
     id: product.id, slug: product.slug, title: product.title, description: product.description,
     shortDescription: product.shortDescription, specs: product.specs,
     attributes: product.attributes?.map(attribute => presentAttribute(attribute, theme.variantColors)),
@@ -241,9 +248,20 @@ export default async function ProductDetailPage({ params }: Args) {
       }} />
       <ProductView key={product.slug} product={productForClient} />
 
-      {product.visualGuides?.map((block, index) => (
-        <VisualGuide key={block.id || index} block={block} />
-      ))}
+      {drawings.length > 0 && (
+        <div id="technical-drawing" tabIndex={-1} className="scroll-mt-24">
+          {drawings.map((block, index) => <VisualGuide key={block.id || index} block={block} />)}
+        </div>
+      )}
+      {accessories.length > 0 && (
+        <div id="accessories" tabIndex={-1} className="scroll-mt-24">
+          <ProductStage block={{
+            blockType: "productStage", display: "compact",
+            title: product.accessoryTitle?.trim() || (locale === "en" ? "Compatible accessories" : "Uyumlu aksesuarlar"),
+            items: accessories.map(item => ({ product: item })),
+          }} />
+        </div>
+      )}
       {relatedProducts.length > 0 && (
         <section className="border-t border-border mt-12 py-10 md:mt-16 md:py-14 bg-surface-muted/30">
           <div className="container mx-auto px-4 max-w-7xl">

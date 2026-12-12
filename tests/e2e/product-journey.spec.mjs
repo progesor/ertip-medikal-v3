@@ -54,11 +54,17 @@ test("stool bases with shared codes show their own media without unrelated studi
 test("both localized phone and desktop guides pass through image delivery", async ({ page }) => {
   for (const locale of ["tr", "en"]) {
     await page.goto(`/${locale}/products/smooth-edged-manual-fue-punch`);
-    const picture = page.locator("main picture").filter({ has: page.locator('img[alt*="310-900-304"]') });
+    await expect(page.locator("#technical-drawing")).toHaveCount(0);
+    await expect(page.getByText(/Compare 0.9 mm manual punch tips|manuel Punch uçlarını karşılaştırın/)).toHaveCount(0);
+    await page.goto(`/${locale}/products/ertip-crown-fue-micromotor-for-long-hair`);
+    await page.locator('a[href="#technical-drawing"]').click();
+    const picture = page.locator("#technical-drawing picture");
+    await expect(picture).toBeVisible();
+    await expect(page.locator("#accessories a")).toHaveAttribute("href", /handpiece-motor-cable-for-the-ertip-crown-fue-micromotor/);
     await picture.scrollIntoViewIfNeeded();
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
-      const filename = `punch-${locale}${width < 640 ? "-mobile" : ""}.webp`;
+      const filename = `crown-panel-${locale}${width < 640 ? "-mobile" : ""}.webp`;
       await expect.poll(() => picture.locator("img").evaluate(img => {
         return img.complete && img.naturalWidth > 0 ? img.currentSrc : "";
       })).toContain(filename);
@@ -77,4 +83,20 @@ test("an exact SKU uses the CMS option photo in quick search and the catalog", a
   await page.getByRole("link", { name: "Tüm katalogda ara" }).click();
   const card = page.getByRole("link", { name: /COMFORT.*Ürünü incele/ });
   await expect(card.locator("img")).toHaveAttribute("src", /image-delivery.*comfort-burgundy/);
+});
+
+test("mobile quote line keeps the selected CMS colour and quantity through editing", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tr/products/comfort-vip-hair-transplant-and-aesthetic-treatment-chair?sku=CV-15");
+  await page.getByRole("button", { name: "Teklif Sepetine Ekle", exact: true }).click();
+  await expect(page).toHaveURL(/\/tr\/quote-cart$/);
+  await expect(page.locator('main img[alt*="COMFORT"]').first()).toHaveAttribute("src", /image-delivery.*comfort-burgundy/);
+  await expect(page.getByRole("button", { name: /miktarını azalt/ })).toBeDisabled();
+  await page.getByRole("button", { name: /miktarını artır/ }).click();
+  await expect(page.getByText("1 kalem · 2 adet")).toBeVisible();
+  await page.getByRole("link", { name: "Seçimi düzenle" }).click();
+  await page.getByRole("button", { name: "Seçimi güncelle" }).click();
+  await expect(page.getByText("1 kalem · 2 adet")).toBeVisible();
+  await page.getByRole("button", { name: /teklif sepetinden kaldır/ }).click();
+  await expect(page.getByText("1 kalem · 2 adet")).toHaveCount(0);
 });

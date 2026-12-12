@@ -23,6 +23,7 @@ export type CartItem = {
 };
 
 export type CartContextType = {
+  cartReady: boolean;
   cartItems: CartItem[];
   addToCart: (item: Omit<CartItem, "quantity">, replace?: CartItem) => void;
   updateQuantity: (index: number, newQuantity: number) => void;

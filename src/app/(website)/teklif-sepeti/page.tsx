@@ -24,7 +24,7 @@ type QuoteResponse = {
 };
 
 export default function QuoteCartPage() {
-  const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
+  const { cartReady, cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
   const locale = useSiteLocale();
   const dictionary = useUiDictionary();
   const catalogPath = getProductsPath(locale);
@@ -32,8 +32,13 @@ export default function QuoteCartPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const total = cartItems.reduce((sum, row) => sum + row.quantity, 0);
+  const overLimit = cartItems.some(row => row.quantity > 999);
+  const limitMessage = locale === "en" ? "Reduce each line to 999 units or fewer." : "Her satır için en fazla 999 adet seçebilirsiniz.";
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (overLimit) return;
     setIsSubmitting(true);
     setError(null);
 
@@ -101,7 +106,7 @@ export default function QuoteCartPage() {
 
   return (
     <div className="min-h-screen bg-background pb-16 pt-6 md:pt-9">
-      <div className="mb-8 py-2" data-quote-page>
+      <div className="mb-4 py-2 md:mb-8" data-quote-page>
         <div className="container mx-auto max-w-7xl px-4 text-center">
           <h1 className="mb-2 text-3xl font-bold text-text-main">
             {dictionary.quote.title}
@@ -111,7 +116,11 @@ export default function QuoteCartPage() {
       </div>
 
       <div className="container mx-auto max-w-7xl px-4">
-        {cartItems.length === 0 ? (
+        {!cartReady ? (
+          <div role="status" className="min-h-48 text-center text-text-muted">
+            {locale === "en" ? "Loading your selection…" : "Seçiminiz yükleniyor…"}
+          </div>
+        ) : cartItems.length === 0 ? (
           <div className="flex flex-col items-center rounded-[var(--radius-3xl)] border border-border/80 bg-surface px-5 py-12 md:p-12 text-center shadow-sm shadow-surface-inverse/5">
             <ShoppingCart className="mb-6 h-20 w-20 text-text-muted/30" />
             <h3 className="mb-2 text-2xl font-bold text-text-main">
@@ -132,14 +141,22 @@ export default function QuoteCartPage() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-5">
-            <div className="space-y-6 lg:col-span-3">
-              <h2 className="flex items-center gap-2 text-2xl font-bold text-text-main">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground shadow-md">
-                  {cartItems.length}
-                </span>
-                {dictionary.quote.selectedProducts}
-              </h2>
+          <div className="grid grid-cols-1 gap-7 xl:gap-12 lg:grid-cols-5">
+            <div className="min-w-0 space-y-4 lg:col-span-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xl font-bold text-text-main sm:text-2xl">{dictionary.quote.selectedProducts}</h2>
+                <p aria-live="polite" className="text-sm font-medium tabular-nums text-text-muted">
+                  {locale === "en"
+                    ? `${cartItems.length} line${cartItems.length === 1 ? "" : "s"} · ${total} unit${total === 1 ? "" : "s"}`
+                    : `${cartItems.length} kalem · ${total} adet`}
+                </p>
+              </div>
+              {cartItems.length > 1 && (
+                <a href="#quote-contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary lg:hidden">
+                  {locale === "en" ? "Skip to contact details" : "İletişim bilgilerine geç"}
+                  <ArrowRight className="size-4 rotate-90" aria-hidden />
+                </a>
+              )}
 
               <div className="divide-y divide-border overflow-hidden rounded-[var(--radius-2xl)] border border-border/80 bg-surface shadow-sm shadow-surface-inverse/5">
                 {cartItems.map((item, index) => {
@@ -155,26 +172,26 @@ export default function QuoteCartPage() {
                   return (
                     <div
                       key={`${item.id}-${item.variant}-${index}`}
-                      className="group flex flex-col items-center gap-3 p-4 transition-colors sm:gap-6 sm:p-6 hover:bg-surface-muted sm:flex-row"
+                      className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-x-5 sm:p-5"
                     >
                       <Link
                         href={productHref}
-                        className="product-media relative h-24 w-28 shrink-0 overflow-hidden rounded-[var(--radius-xl)] transition-opacity hover:opacity-80"
+                        className="product-media relative aspect-square w-full overflow-hidden rounded-[var(--radius-xl)] transition-opacity hover:opacity-80"
                       >
                         <Image
                           src={item.image || "/placeholder.jpg"}
                           alt={itemTitle}
                           fill
                           className="object-contain"
-                          unoptimized
+                          sizes="(min-width: 640px) 96px, 72px"
                         />
                       </Link>
 
-                      <div className="flex-1 text-center sm:text-left">
+                      <div className="min-w-0 [overflow-wrap:anywhere]">
                         <Link href={productHref} className="group/title">
-                          <h4 className="text-lg font-bold text-text-main transition-colors group-hover/title:text-primary">
+                          <h3 className="text-base sm:text-lg font-bold text-text-main transition-colors group-hover/title:text-primary">
                             {itemTitle}
-                          </h4>
+                          </h3>
                         </Link>
                         <p className="mt-1 text-sm text-text-muted">{catalogLabel(item.variant, locale)}</p>
                         {item.sku && (
@@ -182,47 +199,52 @@ export default function QuoteCartPage() {
                             SKU: {item.sku}
                           </span>
                         )}
+                      </div>
+
+                      <div className="col-span-full flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-2">
                         {editId && (item.variantId || item.combinationKey) && (
-                          <Link href={withParams(productPath, selection)} className="mt-2 block py-1 text-sm font-semibold text-primary underline underline-offset-4">
+                          <Link href={withParams(productPath, selection)} className="mr-auto inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">
                             {locale === "en" ? "Edit selection" : "Seçimi düzenle"}
                           </Link>
                         )}
-                      </div>
+                        <div className="flex items-center gap-1 rounded-[var(--radius)] border border-border bg-surface-muted">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuantity(index, (item.quantity || 1) - 1)
+                            }
+                            className="flex size-11 items-center justify-center rounded-[var(--radius)] bg-surface text-text-main hover:text-primary disabled:opacity-35"
+                            disabled={item.quantity <= 1}
+                            aria-label={`${itemTitle} ${dictionary.quote.decreaseQuantitySuffix}`}
+                          >
+                            <Minus className="h-4 w-4" />
+                          </button>
+                          <span className="w-8 text-center font-bold text-text-main">
+                            {item.quantity || 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuantity(index, (item.quantity || 1) + 1)
+                            }
+                            className="flex size-11 items-center justify-center rounded-[var(--radius)] bg-surface text-text-main hover:text-primary disabled:opacity-35"
+                            disabled={item.quantity >= 999}
+                            aria-label={`${itemTitle} ${dictionary.quote.increaseQuantitySuffix}`}
+                          >
+                            <Plus className="h-4 w-4" />
+                          </button>
+                        </div>
 
-                      <div className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-surface-muted p-1.5">
                         <button
                           type="button"
-                          onClick={() =>
-                            updateQuantity(index, (item.quantity || 1) - 1)
-                          }
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-text-muted shadow-sm transition-all hover:text-primary"
-                          aria-label={`${itemTitle} ${dictionary.quote.decreaseQuantitySuffix}`}
+                          onClick={() => removeFromCart(index)}
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-error transition-all hover:bg-error hover:text-error-foreground"
+                          aria-label={`${itemTitle} ${dictionary.quote.removeProductSuffix}`}
                         >
-                          <Minus className="h-4 w-4" />
-                        </button>
-                        <span className="w-8 text-center font-bold text-text-main">
-                          {item.quantity || 1}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(index, (item.quantity || 1) + 1)
-                          }
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-text-muted shadow-sm transition-all hover:text-primary"
-                          aria-label={`${itemTitle} ${dictionary.quote.increaseQuantitySuffix}`}
-                        >
-                          <Plus className="h-4 w-4" />
+                          <Trash2 className="h-5 w-5" />
                         </button>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => removeFromCart(index)}
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-error/60 transition-all hover:bg-error hover:text-error-foreground"
-                        aria-label={`${itemTitle} ${dictionary.quote.removeProductSuffix}`}
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </button>
+                      {item.quantity > 999 && <p className="col-span-full text-sm text-error">{limitMessage}</p>}
                     </div>
                   );
                 })}
@@ -232,11 +254,11 @@ export default function QuoteCartPage() {
               </Link>
             </div>
 
-            <div className="lg:col-span-2">
-              <div className="sticky top-24 rounded-[var(--radius-2xl)] border border-border/80 bg-surface p-8 shadow-xl shadow-surface-inverse/5">
-                <h3 className="mb-2 text-2xl font-bold text-text-main">
+            <div id="quote-contact" tabIndex={-1} className="scroll-mt-24 lg:col-span-2">
+              <div className="rounded-[var(--radius-2xl)] border border-border/80 bg-surface p-4 sm:p-6 shadow-xl shadow-surface-inverse/5">
+                <h2 className="mb-2 text-xl font-bold text-text-main sm:text-2xl">
                   {dictionary.quote.contactDetails}
-                </h3>
+                </h2>
 
                 <p className="mb-6 text-sm leading-relaxed text-text-muted">
                   {locale === "en" ? "Our team will review your selection and contact you about pricing and delivery. Required fields are marked *." : "Ekibimiz seçiminizi inceleyerek fiyat ve teslimat bilgisi için size ulaşacak. * işaretli alanlar zorunludur."}
@@ -268,7 +290,7 @@ export default function QuoteCartPage() {
                     </label>
                     <input
                       required
-                      id="quote-customerName" name="customerName"
+                      id="quote-customerName" name="customerName" autoComplete="name"
                       type="text"
                       maxLength={120}
                       className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text-main outline-none transition-all placeholder:text-text-muted/50 focus:border-primary focus:ring-1 focus:ring-ring"
@@ -280,7 +302,7 @@ export default function QuoteCartPage() {
                       {dictionary.quote.company}
                     </label>
                     <input
-                      id="quote-company" name="company"
+                      id="quote-company" name="company" autoComplete="organization"
                       type="text"
                       maxLength={160}
                       className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text-main outline-none transition-all placeholder:text-text-muted/50 focus:border-primary focus:ring-1 focus:ring-ring"
@@ -294,7 +316,7 @@ export default function QuoteCartPage() {
                       </label>
                       <input
                         required
-                        id="quote-email" name="email"
+                        id="quote-email" name="email" autoComplete="email"
                         type="email"
                         maxLength={254}
                         className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text-main outline-none transition-all placeholder:text-text-muted/50 focus:border-primary focus:ring-1 focus:ring-ring"
@@ -307,7 +329,7 @@ export default function QuoteCartPage() {
                       </label>
                       <input
                         required
-                        id="quote-phone" name="phone"
+                        id="quote-phone" name="phone" autoComplete="tel"
                         type="tel"
                         minLength={5}
                         maxLength={50}
@@ -329,9 +351,10 @@ export default function QuoteCartPage() {
                     />
                   </div>
 
+                  {overLimit && <p role="alert" className="text-sm text-error">{limitMessage}</p>}
                   <Button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || overLimit}
                     className="mt-4 h-14 w-full rounded-xl text-lg font-bold"
                   >
                     {isSubmitting
