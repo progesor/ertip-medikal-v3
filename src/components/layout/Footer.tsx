@@ -1,3 +1,4 @@
+import { previewContent } from "@/lib/catalog/showroom";
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -13,7 +14,8 @@ export async function Footer() {
   const locale = await getRequestLocale();
   const settings = await getPublicFooterSettings(locale);
 
-  const { footer, contact, general } = settings;
+  const { footer, general } = settings;
+  const contact = (await previewContent(locale))?.contact ?? settings.contact;
   const columnCount = footer?.columns?.length || 0;
 
   const gridClasses: Record<number, string> = {

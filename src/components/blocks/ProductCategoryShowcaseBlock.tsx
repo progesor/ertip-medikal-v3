@@ -187,6 +187,42 @@ export async function ProductCategoryShowcaseBlock({
     "dhi-choi-implanters", "medical-chairs-and-tables"].map(slug => allCategories.find(c => c.slug === slug)) : selected)
     .filter(c => c && countForCategory(String(c.id)).products > 0);
   if (!categories.length && isHome) return null;
+  if (isHome && categories.length === 6) {
+    const en = locale === "en";
+    return (
+      <section className="bg-background text-text-main">
+        <div className="container mx-auto max-w-7xl px-4 py-8 md:py-10">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 md:mb-6">
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
+              {en ? "Product groups" : "Ürün grupları"}
+            </h2>
+            <Link href={getProductsPath(locale)} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary hover:underline">
+              {en ? "All products" : "Tüm ürünler"} <ArrowUpRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:gap-4 lg:grid-cols-6">
+            {categories.map(category => {
+              if (!category) return null;
+              const photo = (preview && categoryPhoto(category.slug, category.title)) ||
+                (typeof category.image === "object" ? category.image : null);
+              return (
+                <Link key={category.id} href={getProductsPath(locale) + "?category=" + encodeURIComponent(category.slug)}
+                  className="group block rounded-xl hover:text-primary focus-visible:outline-primary">
+                  <div className="relative grid aspect-[3/2] place-items-center overflow-hidden rounded-xl bg-surface-muted">
+                    {photo?.url ? <Image src={photo.url} alt="" fill
+                      sizes="(max-width: 639px) 48vw, (max-width: 1023px) 33vw, (max-width: 1280px) 16vw, 195px"
+                      className="object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
+                      : <FolderOpen className="size-8 text-text-muted" aria-hidden />}
+                  </div>
+                  <h3 className="mt-3 text-balance text-sm font-semibold leading-snug xl:text-base">{category.title}</h3>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    );
+  }
   const inverse = section?.background === "dark" || section?.background === "primary";
   const resolvedLayout = legacy ? "compact" : layoutMode || "grid";
   const resolvedColumns = legacy ? "3" : columns || "3";

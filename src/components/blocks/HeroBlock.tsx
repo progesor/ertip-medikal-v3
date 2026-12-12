@@ -201,8 +201,8 @@ export async function HeroBlock({
       <div
         className={cn(
           "relative flex w-full items-center overflow-hidden",
-          isHome ? heightClasses[resolvedHeight] : "min-h-0 py-10 md:py-14",
-          isVideo && mobileUrl && "max-md:flex-col max-md:gap-6 max-md:pt-12 max-md:pb-0",
+          original ? "md:min-h-[clamp(30rem,41vw,35rem)] md:py-12" : isHome ? heightClasses[resolvedHeight] : "min-h-0 py-10 md:py-14",
+          isVideo && mobileUrl && "max-md:flex-col max-md:gap-3 max-md:pt-8 max-md:pb-0",
         )}
       >
         {isVideo && mobileUrl && (
@@ -297,13 +297,13 @@ export async function HeroBlock({
               </nav>
             )}
 
-            {eyebrow && (
+            {eyebrow && !original && (
               <div className="mb-5 inline-flex rounded-full border border-current/15 bg-background/10 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.18em] backdrop-blur-sm">
                 {eyebrow}
               </div>
             )}
 
-            <h1 className={cn("font-bold leading-[1.1] tracking-tight", isHome ? "text-balance text-[2.2rem] sm:text-5xl lg:text-[clamp(3rem,4.45vw,4rem)]" : "text-3xl md:text-5xl")}>
+            <h1 className={cn("font-bold leading-[1.1] tracking-tight", isHome ? "text-balance text-[2.1rem] sm:text-[2.6rem] lg:text-[clamp(3rem,4.35vw,4rem)]" : "text-3xl md:text-5xl")}>
               {heading}
             </h1>
 

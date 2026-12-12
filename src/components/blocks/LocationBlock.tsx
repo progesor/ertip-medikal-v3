@@ -1,3 +1,4 @@
+import { previewContent } from "@/lib/catalog/showroom";
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import type { LocationBlockProps, LocationItem, LocationLayoutMode } from "@/types/location";
@@ -220,11 +221,16 @@ function resolveLayoutMode(mode: LocationLayoutMode | null | undefined, count: n
 export async function LocationBlock({
   title,
   layoutMode = "auto",
-  locations,
+  locations: cmsLocations,
 }: LocationBlockProps) {
-  if (!locations || locations.length === 0) return null;
+  if (!cmsLocations?.length) return null;
 
   const locale = await getRequestLocale();
+  const preview = await previewContent(locale);
+  const locations = preview
+    ? cmsLocations.map(location => location.title?.includes("Şişli")
+      ? { ...location, ...preview.contact, ...preview.office } : location)
+    : cmsLocations;
   const labels: LocationLabels =
     locale === "en"
       ? {

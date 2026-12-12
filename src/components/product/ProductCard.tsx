@@ -12,10 +12,8 @@ export async function ProductCard({
   product,
   locale,
   query = "",
-  variantId,
 }: {
   query?: string;
-  variantId?: string;
   product: ProductCardData;
   locale: SiteLocale;
 }) {
@@ -27,7 +25,7 @@ export async function ProductCard({
 
   const variants = product.variants ?? [];
   const matches = codeMatches(variants, query);
-  const matched = matches.length === 1 ? matches[0] : variantId ? variants.find(v => v.id === variantId) : undefined;
+  const matched = matches.length === 1 ? matches[0] : undefined;
   const params = matched ? selectionParams(matched, variants) : new URLSearchParams();
   if (matches.length > 1 && matches[0].sku) {
     params.set("sku", matches[0].sku);
@@ -64,9 +62,9 @@ export async function ProductCard({
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-5">
-        {(matches.length > 0 || matched) && (
+        {matches.length > 0 && (
           <span className="break-words text-xs font-semibold text-primary">
-            {matched?.sku || matches[0]?.sku || (locale === "en" ? "Selected model" : "Seçilen model")} · {matched ? catalogLabel(matched.title || "", locale)
+            {matches[0].sku} · {matched ? catalogLabel(matched.title || "", locale)
               : locale === "en" ? "Select an option" : "Seçenekleri karşılaştır"}
           </span>
         )}

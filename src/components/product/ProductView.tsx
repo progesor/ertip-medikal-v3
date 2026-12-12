@@ -26,7 +26,6 @@ import remarkGfm from "remark-gfm";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { filmForSlug, ShowroomFilm } from "./ShowroomFilm";
 import { useCart } from "@/providers/CartProvider";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
 import { useSiteLocale, useUiDictionary } from "@/providers/SiteLocaleProvider";
@@ -297,7 +296,7 @@ export function ProductView({ product }: any) {
 
   const requestedTab = searchParams.get("tab");
   const activeTab = requestedTab === "variants" && rows.length ? requestedTab :
-    requestedTab === "video" && (getYouTubeId(product.videoUrl || "") || filmForSlug(product.slug)) ? requestedTab :
+    requestedTab === "video" && getYouTubeId(product.videoUrl || "") ? requestedTab :
     requestedTab === "docs" && (product.publicDocs?.length || product.protectedDocs?.length) ? requestedTab : "description";
 
   const chosenSku = selectedRow?.sku || "";
@@ -424,7 +423,6 @@ export function ProductView({ product }: any) {
     else router.push(getQuoteCartPath(locale));
   };
 
-  const film = filmForSlug(product.slug);
   const videoId = getYouTubeId(product.videoUrl || "");
   const logisticsPosition = product.logisticDisplayPosition || "below";
 
@@ -731,7 +729,7 @@ export function ProductView({ product }: any) {
             </TabsTrigger>
           )}
 
-          {(videoId || film) && (
+          {videoId && (
             <TabsTrigger
               value="video"
               className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-6 py-4 text-base font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent md:px-8 md:text-lg"
@@ -828,9 +826,8 @@ export function ProductView({ product }: any) {
           </TabsContent>
         )}
 
-        {(videoId || film) && (
+        {videoId && (
           <TabsContent value="video" className="pt-4">
-            {videoId ? (
             <div className="mx-auto max-w-4xl">
               <div className="aspect-video w-full overflow-hidden rounded-2xl border border-border bg-surface-inverse shadow-xl">
                 <iframe
@@ -844,7 +841,6 @@ export function ProductView({ product }: any) {
                 />
               </div>
             </div>
-            ) : film && <ShowroomFilm film={film} locale={locale} />}
           </TabsContent>
         )}
 

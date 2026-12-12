@@ -1,3 +1,4 @@
+import { previewContent } from "@/lib/catalog/showroom";
 import Link from "next/link";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
@@ -144,7 +145,9 @@ export async function FloatingActionButton() {
   const showIcon = floatingAction.showIcon !== false;
   const showMotion = floatingAction.showPulse !== false;
   const showHelperText = floatingAction.showHelperText === true;
-  const href = buildFloatingActionHref(floatingAction, locale);
+  const preview = type === "whatsapp" ? await previewContent(locale) : null;
+  const href = buildFloatingActionHref(preview
+    ? { ...floatingAction, phoneNumber: preview.contact.phone } : floatingAction, locale);
 
   if (!href) {
     return null;

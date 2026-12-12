@@ -1,4 +1,5 @@
-import { showroomPreview } from "@/lib/catalog/showroom";
+import { getRequestLocale } from "@/lib/i18n/requestLocale";
+import { previewContent } from "@/lib/catalog/showroom";
 import { ChairGuide } from "./ChairGuide";
 import { HeroBlock } from "@/components/blocks/HeroBlock";
 import { HeroSliderBlock } from "@/components/blocks/HeroSliderBlock";
@@ -54,7 +55,7 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
   if (!blocks || blocks.length === 0) return null;
 
   const about = context?.pageSlug === "about-us";
-  const previewAbout = about && await showroomPreview();
+  const previewAbout = about ? await previewContent(await getRequestLocale()) : null;
   return blocks.map((rawBlock, index) => {
     const block = rawBlock as BlockItem;
     const key = String(block.id || `${block.blockType || "block"}-${index}`);
@@ -66,6 +67,10 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
           <HeroBlock
             key={key}
             {...props}
+            {...(previewAbout && index === 0 ? {
+              backgroundImage: null, mobileBackgroundImage: null, theme: "dark",
+              contentAlignment: "left", contentWidth: "standard", height: "standard",
+            } : {})}
             pageTitle={context?.pageTitle}
             pageSlug={context?.pageSlug}
             isHome={context?.isHome}
@@ -78,22 +83,27 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
           legal={["privacy-policy", "delivery-and-returns", "distance-sales-agreement"].includes(context?.pageSlug ?? "")} />;
       case "mediaText":
         if (context?.isHome && ["Medikal koltuk seçerken", "Choosing a medical chair"].includes(props.title)) {
-          return <ChairGuide key={key} />;
+          return <ChairGuide key={key} {...props} />;
         }
         if (previewAbout && index === blocks.findIndex(b => (b as BlockItem).blockType === "mediaText")) {
-          return <MediaTextBlock key={key} {...props} image={{url:"/showroom/about.webp", alt:"Ertıp Crown FUE"}} />;
+          return <MediaTextBlock key={key} {...props} imageRatio="auto" image={{url:"/showroom/about.webp", alt:"Ertıp Crown FUE"}} />;
         }
         return <MediaTextBlock key={key} {...props} />;
       case "timeline":
         return <TimelineBlock key={key} {...props} />;
       case "productCategoryShowcase":
-        return <ProductCategoryShowcaseBlock key={key} {...props} isHome={context?.isHome} />;
+        return <ProductCategoryShowcaseBlock key={key} {...props} isHome={context?.isHome}
+          {...(previewAbout ? {
+            ...previewAbout.categories, layoutMode: "compact", columns: "3", cardStyle: "card",
+            imageRatio: "3:2", alignment: "left", showDescription: false, showProductCount: false,
+            categories: [4, 5, 15, 35, 7, 8, 22, 11, 29, 30, 28, 27], selectionMode: "manual",
+          } : {})} />;
       case "videoMedia":
         return <VideoMediaBlock key={key} {...props} />;
       case "features":
         return <FeaturesBlock key={key} {...props} />;
       case "featuredProducts":
-        return <FeaturedProductsBlock key={key} {...props} />;
+        return <FeaturedProductsBlock key={key} {...props} isHome={context?.isHome} />;
       case "faq":
         return <FAQBlock key={key} {...props} />;
       case "testimonial":

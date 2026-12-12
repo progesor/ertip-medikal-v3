@@ -18,10 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
-import { appendFilters, filterRows, codeKey, codeMatches, dimensionLabel } from "@/lib/catalog/selection";
-import { catalogLabel } from "@/lib/i18n/catalogLabels";
-import { getVariantSelection } from "@/lib/sku-engine/storefrontSelection";
-import { parseLegacyAttributes } from "@/lib/sku-engine/legacyPunch";
+import { codeKey, codeMatches } from "@/lib/catalog/selection";
 import { getProductsPath } from "@/lib/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -59,9 +56,7 @@ export default async function ProductsPage({ searchParams }: Props) {
     locale === "en"
       ? {
           heading: "Product Catalog",
-          intro: "Find the medical device you need quickly.",
-          searchHeading: "Search Product / SKU",
-          searchPlaceholder: "e.g. CV-14 or FUE...",
+          searchHeading: "Product name or code",
           searchAria: "Search products",
           categories: "Categories",
           allProducts: "All Products",
@@ -75,16 +70,12 @@ export default async function ProductsPage({ searchParams }: Props) {
           emptyDescription:
             "No product or SKU matches your criteria. Try a different search term or browse the full catalog.",
           showCatalog: "Show Full Catalog",
-          inspect: "View Product",
-          model: "Model",
           previous: "Previous page",
           next: "Next page",
         }
       : {
           heading: "Ürün Kataloğu",
-          intro: "İhtiyacınız olan medikal cihazı hızlıca bulun.",
-          searchHeading: "Ürün / SKU Ara",
-          searchPlaceholder: "Örn: CV-14 veya FUE...",
+          searchHeading: "Ürün adı veya kodu",
           searchAria: "Ürün ara",
           categories: "Kategoriler",
           allProducts: "Tüm Ürünler",
@@ -96,10 +87,8 @@ export default async function ProductsPage({ searchParams }: Props) {
           clearAll: "Tümünü Temizle",
           emptyTitle: "Sonuç Bulunamadı",
           emptyDescription:
-            "Aradığınız kriterlere uygun ürün veya SKU kodu sistemimizde bulunmuyor. Farklı kelimelerle aramayı deneyebilirsiniz.",
+            "Ürün adını veya kodunu kontrol edin ya da tüm kataloğu inceleyin.",
           showCatalog: "Tüm Kataloğu Göster",
-          inspect: "Ürünü İncele",
-          model: "Model",
           previous: "Önceki sayfa",
           next: "Sonraki sayfa",
         };
@@ -188,29 +177,6 @@ export default async function ProductsPage({ searchParams }: Props) {
     whereClause.category = { in: categoryIds };
   }
 
-  // Facets come from active combinations in this category, before pagination.
-  const features = [params.feature ?? []].flat();
-  const values = [params.value ?? []].flat();
-  const requested = new Map(features.map((name,i) => [name, values[i]] as const));
-  const rows: Parameters<typeof filterRows>[0] = [];
-  if (activeCategory && !query) {
-    const { docs } = await payload.find({
-      collection: "products", locale, fallbackLocale: false, depth: 0, pagination: false,
-      where: whereClause, select: {
-        attributes: true, variants: { title: true, isActive: true, combinationKey: true },
-      },
-    });
-    for (const item of docs) {
-      const attrs = parseLegacyAttributes(item.attributes);
-      for (const row of item.variants ?? []) {
-        if (row.isActive === false) continue;
-        rows.push({ productId: item.id, id: row.id, selection: getVariantSelection(attrs, row) });
-      }
-    }
-  }
-  const {filters, options:facets, match:matchingRows, choices} = filterRows(rows,requested);
-  if (filters.size) whereClause.id = matchingRows.size ? { in: [...matchingRows.keys()] } : { equals: -1 };
-
   const {
     docs: products,
     totalPages,
@@ -248,29 +214,21 @@ export default async function ProductsPage({ searchParams }: Props) {
     const urlParams = new URLSearchParams();
     if (query) urlParams.set("q", query);
     if (categorySlug) urlParams.set("category", categorySlug);
-    appendFilters(urlParams, filters);
     urlParams.set("page", pageNumber.toString());
     return buildCatalogUrl(urlParams);
   };
 
   return (
     <div className="min-h-screen bg-background pb-16 pt-6 md:pb-20 md:pt-9">
-      <div className="mb-6 md:mb-8">
-        <div className="container mx-auto max-w-7xl px-4">
-          <h1 className="mb-2 text-3xl font-bold text-text-main">
-            {labels.heading}
-          </h1>
-          <p className="text-text-muted">{labels.intro}</p>
-        </div>
-      </div>
-
       <div className="container mx-auto max-w-7xl px-4">
+        <h1 className="mb-5 text-3xl font-bold tracking-tight text-text-main md:mb-7">
+          {labels.heading}
+        </h1>
         <div className="grid gap-5 lg:grid-cols-[244px_minmax(0,1fr)] lg:items-start lg:gap-7">
           <aside className="min-w-0 space-y-3 lg:sticky lg:top-24">
-            <div className="rounded-[var(--radius-xl)] border border-border/80 bg-surface p-4">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-main">
-                <Search className="h-5 w-5 text-primary" />{" "}
-                {labels.searchHeading}
+            <div className="lg:rounded-[var(--radius-xl)] lg:border lg:border-border/80 lg:bg-surface lg:p-4">
+              <h2 className="mb-3 hidden items-center gap-2 text-sm font-semibold text-text-main lg:flex">
+                {labels.searchAria}
               </h2>
               <form action={catalogPath} method="GET" className="relative">
                 {categorySlug && (
@@ -281,15 +239,16 @@ export default async function ProductsPage({ searchParams }: Props) {
                   name="q"
                   aria-label={labels.searchAria}
                   defaultValue={query}
-                  placeholder={labels.searchPlaceholder}
+                  placeholder={labels.searchHeading}
                   className="w-full rounded-[var(--radius)] border border-input bg-background py-3 pl-4 pr-12 text-sm font-medium text-text-main outline-none transition-all placeholder:text-text-muted/50 focus:border-primary focus:ring-2 focus:ring-ring/30"
                 />
                 <button
+                  title={labels.searchAria}
                   type="submit"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg bg-primary p-1.5 text-primary-foreground transition-colors hover:bg-primary/90"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-lg bg-primary p-3 text-primary-foreground transition-colors hover:bg-primary/90"
                   aria-label={labels.searchAria}
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <Search className="h-4 w-4" aria-hidden />
                 </button>
               </form>
             </div>
@@ -431,36 +390,6 @@ export default async function ProductsPage({ searchParams }: Props) {
                 {locale === "en" ? "Exact product code" : "Tam kod eşleşmesi"} · {query}
               </p>
             )}
-            {!!facets.size && (
-              <div className="mb-4 flex flex-wrap items-start gap-2">
-                {Array.from(facets).filter(([, options]) => options.size > 1).map(([name, options]) => (
-                  <details name="catalog-features" key={name} className="group rounded-xl border border-border bg-surface px-3 open:order-last open:w-full">
-                    <summary className="cursor-pointer py-3 text-sm font-semibold text-text-main">
-                      {catalogLabel(name, locale)}{dimensionLabel(name, [...options])}
-                      {filters.has(name) && <span className="ml-2 text-primary">{catalogLabel(filters.get(name)!, locale)}</span>}
-                    </summary>
-                    <div className="flex flex-wrap gap-2 pb-3">
-                      {[...options].map(option => {
-                        const active = filters.get(name) === option;
-                        if (!active && !choices.get(name)?.has(option)) return null;
-                        const next = new Map(filters);
-                        if (active) next.delete(name);
-                        else next.set(name, option);
-                        const params = appendFilters(new URLSearchParams({ category: categorySlug }), next);
-                        return <Link key={option} scroll={false} prefetch={false} href={buildCatalogUrl(params)} aria-current={active ? "true" : undefined}
-                          className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm hover:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground">
-                          {catalogLabel(option, locale)}{active && <X className="size-4" />}
-                        </Link>;
-                      })}
-                    </div>
-                  </details>
-                ))}
-                {!!filters.size && <Link scroll={false} href={buildCatalogUrl(new URLSearchParams({category: categorySlug}))}
-                  className="px-2 py-3 text-sm font-semibold text-primary underline">
-                  {locale === "en" ? "Clear options" : "Seçenekleri temizle"}
-                </Link>}
-              </div>
-            )}
             {products.length === 0 ? (
               <div className="flex min-h-[400px] flex-col items-center justify-center rounded-[var(--radius-2xl)] border border-border bg-surface px-5 py-12 text-center shadow-sm">
                 <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-surface-muted text-text-muted">
@@ -487,7 +416,6 @@ export default async function ProductsPage({ searchParams }: Props) {
                       key={product.id}
                       product={product}
                       query={query}
-                      variantId={filters.size ? matchingRows.get(product.id) : undefined}
                       locale={locale}
                     />
                   ))}

@@ -85,18 +85,20 @@ export default async function HomePage() {
     );
   }
 
-  const blocks = [...(homePage.layout ?? [])];
-  const guide = blocks.findIndex(block => block.blockType === "mediaText" &&
-    ["Medikal koltuk seçerken", "Choosing a medical chair"].includes(block.title ?? ""));
-  const featured = blocks.findIndex(block => block.blockType === "featuredProducts");
-  if (featured >= 0 && guide > featured) blocks.splice(featured, 0, ...blocks.splice(guide, 1));
-  const end = blocks.findIndex(block => ["features", "newsFeed", "newsletter"].includes(block.blockType));
-  const context = {pageTitle: homePage.title, pageSlug: homePage.slug || "home", isHome: true};
+  const blocks = homePage.layout ?? [];
+  // Keep the CMS links alongside the steps when the standard support block is present.
+  const support = blocks.find(block => block.blockType === "features" &&
+    block.features?.length === 4 && ["/products", "/certificates", "/contact", "/about-us"]
+      .every(path => block.features?.some(item => item.link === path)));
+  const content = blocks.filter(block => block !== support);
+  const index = content.findIndex(block => ["features", "newsFeed", "newsletter"].includes(block.blockType));
+  const end = index < 0 ? content.length : index;
+  const context = { pageTitle: homePage.title, pageSlug: homePage.slug || "home", isHome: true };
   return (
     <div className="flex flex-col bg-background">
-      <RenderBlocks blocks={end < 0 ? blocks : blocks.slice(0,end)} context={context} />
-      <QuoteGuide locale={locale} />
-      {end >= 0 && <RenderBlocks blocks={blocks.slice(end)} context={context} />}
+      <RenderBlocks blocks={content.slice(0, end)} context={context} />
+      <QuoteGuide locale={locale} support={support?.blockType === "features" ? support : undefined} />
+      <RenderBlocks blocks={content.slice(end)} context={context} />
     </div>
   );
 }

@@ -223,8 +223,8 @@ export default async function ProductDetailPage({ params }: Args) {
         <section className="container mx-auto max-w-5xl px-4 pt-8">
           <h2 className="mb-5 text-2xl font-bold tracking-tight text-text-main">{locale === "en" ? "Compare 0.9 mm manual punch tips" : "0,9 mm manuel Punch uçlarını karşılaştırın"}</h2>
           <picture>
-            <source media="(max-width: 639px)" srcSet={`/showroom/films/punch-${locale}-mobile.webp`} />
-            <Image width={1280} height={720} className="h-auto w-full rounded-2xl" src={`/showroom/films/punch-${locale}.webp`}
+            <source media="(max-width: 639px)" srcSet={`/showroom/punch-${locale}-mobile.webp`} />
+            <Image width={1280} height={720} className="h-auto w-full rounded-2xl" src={`/showroom/punch-${locale}.webp`}
               alt={locale === "en" ? "Smooth 310-900-304, star 310-900 S-304, V-shaped 310-900 B-304" : "Düz 310-900-304, yıldız 310-900 S-304, V uçlu 310-900 B-304"} />
           </picture>
         </section>}

@@ -34,45 +34,13 @@ export function withParams(path: string, params: URLSearchParams) {
 export function localizedCatalogHref(path: string, params: URLSearchParams) {
   const catalog = /^\/(?:en|tr)\/products$/.test(path);
   if (!catalog && !/^\/(?:en|tr)\/products\/[^/]+$/.test(path)) return path;
-  const keep = catalog ? ["q", "category", "page", "feature", "value"] : ["sku", "variant", "tab", "edit"];
+  const keep = catalog ? ["q", "category", "page"] : ["sku", "variant", "tab", "edit"];
   const next = new URLSearchParams();
   for (const key of keep) {
-    const values = key === "feature" || key === "value" ? params.getAll(key) : [params.get(key)];
-    for (const val of values) if (val) next.append(key, key === "category" ? getCanonicalCategorySlug(val) : val);
+    const val = params.get(key);
+    if (val) next.set(key, key === "category" ? getCanonicalCategorySlug(val) : val);
   }
   return withParams(path, next);
-}
-
-export function appendFilters(params: URLSearchParams, filters: Map<string, string>) {
-  filters.forEach((value, feature) => {
-    params.append("feature", feature);
-    params.append("value", value);
-  });
-  return params;
-}
-
-export function filterRows(
-  rows: { productId: number; id?: string | null; selection: Record<string,string> }[],
-  requested: Map<string,string>,
-) {
-  const options = new Map<string, Set<string>>();
-  for (const row of rows) for (const [name,value] of Object.entries(row.selection)) {
-    if (!options.has(name)) options.set(name, new Set());
-    options.get(name)!.add(value);
-  }
-  const filters = new Map([...requested].filter(([name,value]) => options.get(name)?.has(value)));
-  const match = new Map<number,string | undefined>();
-  const choices = new Map<string,Set<string>>();
-  for (const {productId,id,selection} of rows) {
-    const conflicts = [...filters].filter(([name,value]) => selection[name] !== value);
-    if (!conflicts.length && !match.has(productId)) match.set(productId,id ?? undefined);
-    for (const [name,value] of Object.entries(selection)) {
-      if (conflicts.some(([other]) => other !== name)) continue;
-      if (!choices.has(name)) choices.set(name,new Set());
-      choices.get(name)!.add(value);
-    }
-  }
-  return { filters, match, options, choices };
 }
 
 export function dimensionLabel(name: string, values: string[]) {

@@ -1,3 +1,4 @@
+import { previewContent } from "@/lib/catalog/showroom";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import { localizeInternalHref } from "@/lib/i18n/routing";
 import React from "react";
@@ -33,8 +34,9 @@ export async function ContactFormBlock({
   const en = locale === "en";
   const settings = await getPublicFooterSettings(locale);
 
-  const phone = readText(quickContact?.phone) || readText(settings?.contact?.phone);
-  const email = readText(quickContact?.email) || readText(settings?.contact?.email);
+  const preview = await previewContent(locale);
+  const phone = preview?.contact.phone || readText(quickContact?.phone) || readText(settings?.contact?.phone);
+  const email = preview?.contact.email || readText(quickContact?.email) || readText(settings?.contact?.email);
   const privacyLink = findPrivacyLink(settings);
   const privacyHref = readText(privacyLink?.url);
   const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
