@@ -1,10 +1,11 @@
 import { previewContent } from "@/lib/catalog/showroom";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
-import { localizeInternalHref } from "@/lib/i18n/routing";
+import Link from "next/link";
+import { getPagePath, localizeInternalHref } from "@/lib/i18n/routing";
 import React from "react";
 import { getPublicFooterSettings } from "@/lib/i18n/publicFooter";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { Mail, PhoneCall, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Mail, PhoneCall, ShieldCheck } from "lucide-react";
 
 function readText(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
@@ -102,17 +103,20 @@ export async function ContactFormBlock({
               <div className="mb-3 flex items-center gap-3">
                 <ShieldCheck className="h-6 w-6 text-primary-foreground" />
                 <span className="font-bold text-primary-foreground">
-                  {en ? "MDR and ISO Quality Standards" : "MDR & ISO Kalitesi"}
+                  {en ? "Quality and company documents" : "Kalite ve şirket belgeleri"}
                 </span>
               </div>
-              <p className="text-sm italic leading-relaxed text-primary-foreground/80">
-                {quickContact?.descriptionText ||
-                  (en ? "We record all inquiries in line with international quality standards and respond as soon as possible." : "Tüm talepleriniz uluslararası kalite standartları çerçevesinde kayıt altına alınarak en kısa sürede yanıtlanmaktadır.")}
+              <p className="text-sm leading-relaxed text-primary-foreground/95">
+                {readText(quickContact?.descriptionText) || (en ? "Browse Ertip’s quality systems, product documents and company registrations."
+                  : "Ertıp’ın kalite sistemi belgelerini, ürün dokümanlarını ve şirket tescillerini inceleyin.")}
               </p>
+              <Link href={getPagePath(locale, "certificates")} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:underline">
+                {en ? "View documents" : "Belgeleri incele"} <ArrowUpRight aria-hidden className="size-4" />
+              </Link>
             </div>
           </div>
 
-          <div className="row-start-2 lg:col-span-7 lg:row-auto">
+          <div id="contact-form" className="row-start-2 scroll-mt-24 lg:col-span-7 lg:row-auto">
             <div className="rounded-3xl border border-border bg-surface p-5 shadow-sm md:p-10">
               <div className="mb-10">
                 <h2 className="mb-3 text-3xl font-black text-text-main">

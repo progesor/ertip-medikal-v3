@@ -1,10 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { chairFinishes, chairViews } from "@/lib/catalog/chair-gallery";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { chairViews } from "@/lib/catalog/chair-gallery";
+import { finishSwatch } from "@/lib/catalog/finish-swatch";
+import { ProductFacts } from "./ProductFacts";
+import { CopySelection, ProductSupport } from "./SelectionActions";
 import { VariantBrowser } from "./VariantBrowser";
-import { codeKey, codeMatches, dimensionLabel, resolveVariant, selectionParams } from "@/lib/catalog/selection";
-import { getQuoteCartPath } from "@/lib/i18n/routing";
+import { codeKey, codeMatches, dimensionLabel, resolveVariant, selectionParams, shareSelection } from "@/lib/catalog/selection";
+import { getProductsPath, getQuoteCartPath } from "@/lib/i18n/routing";
 import type { CatalogVariant } from "@/types/product-presentation";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -234,6 +237,12 @@ function PackagingTable({ mode, product }: LogisticsProps) {
   );
 }
 
+function focusSection(id: string) {
+  const target = document.getElementById(id);
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: "start" });
+}
+
 export function ProductView({ product }: any) {
   const { addToCart, cartItems } = useCart();
   const router = useRouter();
@@ -296,10 +305,35 @@ export function ProductView({ product }: any) {
     label: string;
   } | null>(null);
 
+  const en = locale === "en";
+  const pendingSection = useRef<string | null>(null);
+  const headerTabs = "min-h-12 rounded-none border-b-2 border-transparent px-3 py-3 text-sm font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none md:px-6 md:text-base";
+  const hasSpecs = Array.isArray(product.specs) && product.specs.length > 0;
   const requestedTab = searchParams.get("tab");
   const activeTab = requestedTab === "variants" && rows.length ? requestedTab :
     requestedTab === "video" && getYouTubeId(product.videoUrl || "") ? requestedTab :
     requestedTab === "docs" && (product.publicDocs?.length || product.protectedDocs?.length) ? requestedTab : "description";
+
+  function chooseTab(tab: string) {
+    const url = new URL(window.location.href);
+    if (tab === "description") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", tab);
+    window.history.replaceState(null, "", url.pathname + url.search);
+  }
+  useEffect(() => {
+    if (pendingSection.current) {
+      focusSection(pendingSection.current);
+      pendingSection.current = null;
+    }
+  }, [activeTab]);
+
+  function showSection(tab: string, section: string) {
+    if (tab === activeTab) focusSection(section);
+    else {
+      pendingSection.current = section;
+      chooseTab(tab);
+    }
+  }
 
   const chosenSku = selectedRow?.sku || "";
   const matches = useMemo(() => {
@@ -323,6 +357,8 @@ export function ProductView({ product }: any) {
   const hasCompleteVariantSelection = Boolean(currentVariant);
   const selectedSku = (options.length ? currentVariant?.sku : product.sku) || "";
   const canAddToCart = options.length === 0 || (hasCompleteVariantSelection && currentVariant.isActive !== false);
+
+  const sharePath = shareSelection(getProductsPath(locale, product.slug), currentVariant, rows);
 
   const mediaVariant = useMemo(() => {
     if (!hasCompleteVariantSelection || !currentVariant) return null;
@@ -509,7 +545,7 @@ export function ProductView({ product }: any) {
   ]);
 
   return (
-    <div className="container relative mx-auto max-w-7xl px-4 pt-6 md:pt-8">
+    <div className="container relative mx-auto max-w-7xl px-4 pt-1 md:pt-6">
       {verifiedDoc && (
         <div className="fixed inset-0 z-[100] flex flex-col bg-surface-inverse/95 p-2 backdrop-blur-md sm:p-8">
           <div className="mx-auto flex w-full max-w-6xl flex-col justify-between gap-4 rounded-t-3xl bg-surface p-4 shadow-2xl sm:flex-row sm:items-center">
@@ -585,8 +621,27 @@ export function ProductView({ product }: any) {
         )}
       </AnimatePresence>
 
-      <div className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-14">
-        <div className="min-w-0">
+      <div className="mb-6 grid grid-cols-1 gap-y-4 lg:mb-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-14">
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+            <h1 className="mb-2 text-balance text-2xl font-bold leading-tight tracking-tight text-text-main sm:text-3xl lg:mb-4 lg:text-4xl">
+              {product.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              {(!rows.length || rows.some(row => row.isActive !== false)) && <span className="inline-flex items-center gap-1.5 font-semibold text-success">
+                <span className="size-2 rounded-full bg-success" />{dictionary.product.inStock}
+              </span>}
+              <span className="rounded-full border border-border/70 bg-surface-muted px-2 py-1 font-mono text-xs font-bold text-text-muted">
+                {selectedSku ? "SKU: " + selectedSku : locale === "en" ? "Choose by option" : "Seçenekle belirtin"}
+              </span>
+              {product.isOriginalErtipProduct !== false && (
+                <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 font-semibold text-primary">
+                  <Award className="h-4 w-4" />
+                  {dictionary.product.originalErtipProduct}
+                </span>
+              )}
+            </div>
+        </div>
+        <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <div id="product-gallery" className="scroll-mt-24 lg:sticky lg:top-24">
         <ProductGallery
           key={
@@ -622,33 +677,27 @@ export function ProductView({ product }: any) {
           )}
         </div>
         </div>
-        <div id="product-options" tabIndex={-1} className="flex min-w-0 scroll-mt-24 flex-col space-y-5 focus:outline-none">
-          <div>
-            <h1 className="mb-4 text-3xl font-black text-text-main md:text-4xl">
-              {product.title}
-            </h1>
-            <div className="flex flex-wrap items-center gap-2">
-              {(!rows.length || rows.some(row => row.isActive !== false)) && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
-                <span className="size-2 rounded-full bg-success" />{dictionary.product.inStock}
-              </span>}
-              <span className="rounded-full border border-border/70 bg-surface-muted px-3 py-1 font-mono text-xs font-bold text-text-muted">
-                {selectedSku ? "SKU: " + selectedSku : locale === "en" ? "Choose by option" : "Seçenekle belirtin"}
-              </span>
-              {product.isOriginalErtipProduct !== false && (
-                <span className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary">
-                  <Award className="h-4 w-4" />
-                  {dictionary.product.originalErtipProduct}
-                </span>
-              )}
-            </div>
-          </div>
-
+        <div id="product-options" tabIndex={-1} className="flex min-w-0 scroll-mt-24 flex-col gap-4 focus:outline-none lg:col-start-2 lg:row-start-2">
           {product.shortDescription && (
-            <p className="leading-relaxed text-text-muted">
+            <p className="text-pretty text-[0.9375rem] leading-relaxed text-text-muted sm:text-base">
               {product.shortDescription}
             </p>
           )}
 
+          <div className="-mt-2 flex flex-wrap items-center gap-x-5 border-b border-border/80 pb-1">
+            {hasSpecs && <button type="button" onClick={() => showSection("description", "product-specs")}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+              <Ruler aria-hidden className="size-4" />
+              {en ? "Specifications" : "Teknik özellikler"}
+            </button>}
+            {rows.length > 1 && (
+              <button type="button" onClick={() => showSection("variants", "product-information")}
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+                {en ? "Models" : "Modeller"} ({rows.length})
+              </button>
+            )}
+            {(!rows.length || canAddToCart) && <CopySelection key={sharePath} locale={locale} href={sharePath} />}
+          </div>
           {Array.isArray(product.attributes) && product.attributes.length > 0 && (
             <div className="space-y-4">
               {unresolved && <p role="status" className="rounded-lg bg-surface-muted p-3 text-sm font-semibold">
@@ -662,6 +711,9 @@ export function ProductView({ product }: any) {
                 );
                 const values = String(attribute.values || "").split("-").map(value => value.trim())
                   .filter(value => value && (!available || available.some(selection => selection[attribute.name] === value)));
+
+                const upholstery = attribute.name === "Döşeme" && values.length > 0 &&
+                  values.every(value => finishSwatch(Boolean(product.chairModel), product.slug, value));
 
                 function choose(value: string) {
                   if (selectedAttrs[attribute.name] === value) return;
@@ -678,25 +730,37 @@ export function ProductView({ product }: any) {
                 }
 
                 return (
-                  <fieldset key={attribute.id || index} className="min-w-0 space-y-3">
-                    <legend className="text-sm font-bold uppercase tracking-wider text-text-main">
-                      {catalogLabel(attribute.name, locale)} {dictionary.product.selectionSuffix}{dimensionLabel(attribute.name, values)}
+                  <fieldset key={attribute.id || index} className="min-w-0">
+                    <legend className="mb-2 text-sm font-semibold text-text-main">
+                      {catalogLabel(attribute.name, locale)}{dimensionLabel(attribute.name, values)}
                     </legend>
-                    <div className="flex flex-wrap gap-2">
-                      {values.map((value) => (
-                        <label key={value} className="cursor-pointer">
+                    <div className={upholstery
+                      ? "grid grid-cols-3 gap-2 min-[360px]:grid-cols-4 sm:grid-cols-6 lg:grid-cols-5 xl:grid-cols-6"
+                      : "flex flex-wrap gap-2"}>
+                      {values.map(value => (
+                        <label key={value} className="min-w-0 cursor-pointer">
                           <input name={`option-${index}`} type="radio" className="peer sr-only"
                             value={value} checked={selectedAttrs[attribute.name] === value} onChange={() => choose(value)} />
-                          <span className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-border bg-surface px-4 py-2 text-sm font-bold text-text-muted transition-colors hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
-                            {product.chairModel && attribute.name === "Döşeme" && chairFinishes.has(value) && (
-                              <span aria-hidden="true" className="mr-2 size-3.5 shrink-0 rounded-full border border-current/25"
-                                style={{ backgroundColor: chairFinishes.get(value)?.swatch }} />
-                            )}
-                            {catalogLabel(value, locale)}
-                          </span>
+                          {upholstery ? (
+                            <span className="flex h-full min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-surface px-1 py-1.5 text-center text-xs font-medium leading-tight text-text-main transition-colors hover:border-primary/70 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-bold peer-checked:ring-1 peer-checked:ring-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
+                              <span aria-hidden className="h-6 w-full max-w-14 rounded-md border border-text-main/10 shadow-inner"
+                                style={{ backgroundColor: finishSwatch(Boolean(product.chairModel), product.slug, value) }} />
+                              {catalogLabel(value, locale)}
+                            </span>
+                          ) : (
+                            <span className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-muted transition-colors hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
+                              {catalogLabel(value, locale)}
+                            </span>
+                          )}
                         </label>
                       ))}
                     </div>
+                    {upholstery && selectedPhoto && (
+                      <a href="#product-gallery" className="mt-3 flex min-h-12 items-center gap-3 rounded-xl bg-surface-muted pr-2 text-sm font-semibold text-primary lg:hidden">
+                        <Image key={selectedPhoto.url} src={selectedPhoto.url} width={56} height={56} alt="" className="size-14 rounded-lg object-contain" />
+                        <span>{en ? "View in " : ""}{catalogLabel(selectedAttrs[attribute.name], locale)}{en ? "" : " rengini gör"}</span>
+                      </a>
+                    )}
                   </fieldset>
                 );
               })}
@@ -721,7 +785,7 @@ export function ProductView({ product }: any) {
             </div>
           )}
 
-          <div className="sticky bottom-0 z-30 rounded-[var(--radius-xl)] border border-border bg-surface p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-sm sm:static sm:bg-surface-muted sm:p-4">
+          <div className="rounded-2xl border border-border bg-surface-muted p-3 sm:p-4">
             {currentVariant && (
               <div className="mb-2 flex items-center gap-3">
                 {selectedPhoto && (
@@ -731,7 +795,7 @@ export function ProductView({ product }: any) {
                       className="size-[60px] rounded-lg object-contain" />
                   </a>
                 )}
-                <p aria-live="polite" className="text-xs leading-relaxed text-text-main sm:text-sm">
+                <p aria-live="polite" className="min-w-0 text-sm leading-relaxed text-text-main [overflow-wrap:anywhere]">
                   <strong className="mr-2 font-mono text-sm text-primary sm:block">{selectedSku || (locale === "en" ? "Your selection" : "Seçiminiz")}</strong>
                   {catalogLabel(currentVariant.title, locale)}
                 </p>
@@ -744,20 +808,16 @@ export function ProductView({ product }: any) {
               {editing ? (locale === "en" ? "Update selection" : "Seçimi güncelle") : dictionary.product.addToQuoteCart}
             </Button>
           </div>
+          <ProductSupport locale={locale} sku={selectedSku} />
         </div>
       </div>
 
-      <Tabs value={activeTab}
-        onValueChange={tab => {
-          const url = new URL(window.location.href);
-          if (tab === "description") url.searchParams.delete("tab");
-          else url.searchParams.set("tab", tab);
-          window.history.replaceState(null, "", url.pathname + url.search);
-        }} className="w-full">
-        <TabsList className="mb-12 h-auto w-full flex-wrap justify-start gap-y-4 rounded-none border-b border-border bg-transparent p-0">
+      <Tabs id="product-information" tabIndex={-1} value={activeTab}
+        onValueChange={chooseTab} className="w-full scroll-mt-24 focus:outline-none">
+        <TabsList className="mb-5 h-auto w-full flex-wrap justify-start gap-1 rounded-none border-b border-border bg-transparent p-0 md:mb-8">
           <TabsTrigger
             value="description"
-            className="rounded-none border-b-2 border-transparent px-6 py-4 text-base font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent md:px-8 md:text-lg"
+            className={headerTabs}
           >
             {dictionary.product.descriptionTab}
           </TabsTrigger>
@@ -765,7 +825,7 @@ export function ProductView({ product }: any) {
           {Array.isArray(product.variants) && product.variants.length > 0 && (
             <TabsTrigger
               value="variants"
-              className="rounded-none border-b-2 border-transparent px-6 py-4 text-base font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent md:px-8 md:text-lg"
+              className={headerTabs}
             >
               {dictionary.product.variantsTab}
             </TabsTrigger>
@@ -774,7 +834,7 @@ export function ProductView({ product }: any) {
           {videoId && (
             <TabsTrigger
               value="video"
-              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-6 py-4 text-base font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent md:px-8 md:text-lg"
+              className={headerTabs}
             >
               <PlayCircle className="h-5 w-5" />
               {dictionary.product.videoTab}
@@ -786,7 +846,7 @@ export function ProductView({ product }: any) {
               product.protectedDocs.length > 0)) && (
             <TabsTrigger
               value="docs"
-              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-6 py-4 text-base font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent md:px-8 md:text-lg"
+              className={headerTabs}
             >
               <FileText className="h-5 w-5" />
               {dictionary.product.documentsTab}
@@ -795,10 +855,10 @@ export function ProductView({ product }: any) {
         </TabsList>
 
         <TabsContent value="description" className="max-w-none">
-          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-3">
-            <div className="space-y-8 leading-relaxed text-text-muted lg:col-span-2">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3 lg:gap-12">
+            <div className="min-w-0 space-y-8 leading-relaxed text-text-muted lg:col-span-2">
               {product.description ? (
-                <div className="prose prose-lg max-w-none prose-headings:text-text-main prose-p:text-text-muted prose-a:text-primary prose-strong:text-text-main prose-blockquote:border-primary prose-blockquote:text-text-main prose-li:text-text-muted prose-img:rounded-2xl prose-img:border prose-img:border-border prose-table:w-full prose-table:border-collapse prose-th:bg-surface-muted prose-th:p-4 prose-th:text-text-main prose-td:border-b prose-td:border-border prose-td:p-4 prose-td:text-text-muted prose-code:rounded-lg prose-code:bg-surface-muted prose-code:px-2.5 prose-code:py-1 prose-code:font-mono prose-code:text-sm prose-code:font-bold prose-code:text-text-muted prose-code:before:hidden prose-code:after:hidden hover:prose-a:text-primary/80">
+                <div className="prose max-w-none [overflow-wrap:anywhere] md:prose-lg [&_table]:block [&_table]:overflow-x-auto prose-headings:text-text-main prose-p:text-text-muted prose-a:text-primary prose-strong:text-text-main prose-blockquote:border-primary prose-blockquote:text-text-main prose-li:text-text-muted prose-img:rounded-2xl prose-img:border prose-img:border-border prose-table:w-full prose-table:border-collapse prose-th:bg-surface-muted prose-th:p-4 prose-th:text-text-main prose-td:border-b prose-td:border-border prose-td:p-4 prose-td:text-text-muted prose-code:rounded-lg prose-code:bg-surface-muted prose-code:px-2.5 prose-code:py-1 prose-code:font-mono prose-code:text-sm prose-code:font-bold prose-code:text-text-muted prose-code:before:hidden prose-code:after:hidden hover:prose-a:text-primary/80">
                   {typeof product.description === "string" ? (
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
@@ -827,29 +887,8 @@ export function ProductView({ product }: any) {
               )}
             </div>
 
-            <div className="sticky top-24 space-y-6">
-              {Array.isArray(product.specs) && product.specs.length > 0 && (
-                <div className="space-y-6 rounded-2xl border border-border bg-surface-muted p-8">
-                  <h4 className="flex items-center gap-2 text-lg font-bold">
-                    <Info className="h-5 w-5 text-primary" />
-                    {dictionary.product.keyFeatures}
-                  </h4>
-                  <ul className="space-y-4 text-sm">
-                    {product.specs.map((spec: any, index: number) => (
-                      <li
-                        key={spec.id || index}
-                        className="flex items-center justify-between border-b border-border pb-3 last:border-0 last:pb-0"
-                      >
-                        <span className="text-text-muted">{spec.key}:</span>
-                        <strong className="max-w-[60%] text-right text-text-main">
-                          {spec.value}
-                        </strong>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
+            <div className="order-first min-w-0 space-y-6 empty:hidden lg:order-last">
+              {hasSpecs && <ProductFacts facts={product.specs} locale={locale} />}
               {(logisticsPosition === "sidebar" ||
                 logisticsPosition === "both") && (
                 <>

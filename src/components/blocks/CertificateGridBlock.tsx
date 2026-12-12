@@ -2,7 +2,10 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { certificateGroup, certificateGroups } from "@/lib/catalog/inquiry";
+import { catalogText } from "@/lib/catalog/selection";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import type { Certificate } from "@/types";
 import { getCertificateDictionary } from "@/lib/i18n/certificateDictionary";
 import { useSiteLocale } from "@/providers/SiteLocaleProvider";
@@ -27,27 +30,55 @@ export function CertificateGridBlock({title, certificates}: { title?: string; ce
   const locale = useSiteLocale();
   const en = locale === "en";
   const dictionary = getCertificateDictionary(locale);
-  const [group, setGroup] = useState(0);
+  const requestedGroup = certificateGroup(useSearchParams().get("group"));
+  const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const labels = en ? ["All", "Product documents", "Quality systems", "Company and brand", "Distribution"] :
     ["Tümü", "Ürün belgeleri", "Kalite sistemleri", "Şirket ve marka", "Distribütörlük"];
   const docs = (certificates ?? []).filter(c => c.image?.url || c.document?.url).map(c => describe(c, en));
-  const list = group ? docs.filter(d => d.group === group) : docs;
+  const group = docs.some(doc => doc.group === requestedGroup) ? requestedGroup : 0;
+  const terms = catalogText(query).trim().split(/\s+/).filter(Boolean);
+  const list = docs.filter(d => (!group || d.group === group) &&
+    terms.every(term => catalogText(d.label).includes(term)));
+  function changeGroup(next: number) {
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set("group", certificateGroups[next]);
+    else url.searchParams.delete("group");
+    setIndex(0);
+    setQuery("");
+    window.history.replaceState(null, "", url.pathname + url.search);
+  }
   const current = list[index] ?? list[0];
   if (!docs.length) return null;
   const move = (by: number) => setIndex(i => (i + by + list.length) % list.length);
 
   return <section className="bg-surface-muted/40 py-10 md:py-14">
     <div className="container mx-auto max-w-7xl px-4">
-      <h1 className="mb-7 text-balance text-3xl font-bold tracking-tight text-text-main md:text-4xl">{title || dictionary.defaultTitle}</h1>
-      <div className="mb-8 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-balance text-3xl font-bold tracking-tight text-text-main md:text-4xl">{title || dictionary.defaultTitle}</h1>
+        <label className="flex h-12 w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 focus-within:ring-2 focus-within:ring-ring sm:max-w-xs">
+          <Search className="size-4 shrink-0 text-text-muted" aria-hidden />
+          <input type="search" className="min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm"
+            value={query} onChange={event => { setQuery(event.target.value); setIndex(0); }}
+            aria-label={en ? "Search documents" : "Belge ara"}
+            placeholder={en ? "Name or standard, e.g. ISO 13485" : "Belge adı veya standart, ör. ISO 13485"} />
+        </label>
+      </div>
+      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label={en ? "Document categories" : "Belge grupları"}>
         {labels.map((label,i) => {
           const count = i ? docs.filter(d => d.group === i).length : docs.length;
-          return count ? <button type="button" key={label} aria-pressed={i === group} onClick={() => {setIndex(0);setGroup(i)}}
+          return count ? <button type="button" key={label} aria-pressed={i === group} onClick={() => changeGroup(i)}
             className="min-h-11 rounded-xl border border-border bg-surface px-3 text-sm font-semibold hover:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground">{label} ({count})</button> : null;
         })}
       </div>
+      <p role="status" className={terms.length ? "mb-4 text-sm text-text-muted" : "sr-only"}>
+        {en ? `Showing ${list.length} documents` : `${list.length} belge gösteriliyor`}
+      </p>
+      {!list.length && <button type="button" onClick={() => changeGroup(0)}
+        className="min-h-11 text-sm font-semibold text-primary underline underline-offset-4">
+        {en ? "Clear filters and view all documents" : "Filtreleri temizle ve tüm belgeleri göster"}
+      </button>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
         {list.map((doc,i) => <button key={doc.id || i} type="button" aria-label={doc.label} aria-haspopup="dialog"
           onClick={() => { setIndex(i); dialog.current?.showModal(); }}

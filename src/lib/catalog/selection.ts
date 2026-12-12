@@ -1,4 +1,5 @@
 import type { CatalogVariant } from "@/types/product-presentation";
+import { certificateGroup, certificateGroups, contactCode } from "./inquiry";
 import { getCanonicalCategorySlug } from "@/lib/i18n/routing";
 
 export function codeKey(code?: string | null) {
@@ -56,8 +57,24 @@ export function withParams(path: string, params: URLSearchParams) {
   return params.size ? path + "?" + params : path;
 }
 
+// Build from the selected row alone. A cart edit ID or open tab is local UI state.
+export function shareSelection(path: string, selected: CatalogVariant | undefined, rows: CatalogVariant[]) {
+  return selected && selected.isActive !== false ? withParams(path, selectionParams(selected, rows)) : path;
+}
+
 // Only public catalog state can move between locales. Never forward arbitrary parameters.
 export function localizedCatalogHref(path: string, params: URLSearchParams) {
+  if (/^\/(?:en|tr)\/contact$/.test(path)) {
+    const next = new URLSearchParams();
+    if (params.get("topic") === "technical") next.set("topic", "technical");
+    const code = contactCode(params.get("sku"));
+    if (code) next.set("sku", code);
+    return withParams(path, next) + (next.size ? "#contact-form" : "");
+  }
+  if (/^\/(?:en|tr)\/certificates$/.test(path)) {
+    const index = certificateGroup(params.get("group"));
+    return index ? path + "?group=" + certificateGroups[index] : path;
+  }
   const catalog = /^\/(?:en|tr)\/products$/.test(path);
   if (!catalog && !/^\/(?:en|tr)\/products\/[^/]+$/.test(path)) return path;
   const keep = catalog ? ["q", "category", "page"] : ["sku", "variant", "tab", "edit"];
