@@ -663,7 +663,7 @@ export function ProductView({ product }: any) {
           }
         />
 
-          <ProductMedia title={product.title} film={product.film} rows={rows} selected={currentVariant}
+          <ProductMedia title={product.title} film={product.film} general={product.generalCloseUp} rows={rows} selected={currentVariant}
             select={row => updateSelection(row, undefined, true)} />
           {chairColour && selectedPhoto && (
             <p className="mt-2 text-sm text-text-muted">

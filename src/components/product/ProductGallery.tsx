@@ -41,11 +41,6 @@ export function ProductGallery({ studioGallery, ...props }: ProductGalleryProps 
   const [showStudio, setShowStudio] = useState(false);
   if (!studioGallery?.length) return <GalleryFrame {...props} />;
 
-  // A different lead photo belongs to a particular variant. Keep its gallery intact.
-  if (props.images[0]?.url === studioGallery[0].url) {
-    return <GalleryFrame {...props} landscapeDetails images={[...studioGallery, ...props.images.slice(1)]} />;
-  }
-
   const switchStyle = "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-text-muted transition-colors hover:text-primary aria-pressed:bg-surface aria-pressed:text-primary aria-pressed:shadow-sm";
   return (
     <>
@@ -61,7 +56,7 @@ export function ProductGallery({ studioGallery, ...props }: ProductGalleryProps 
       </div>
       {showStudio ? (
         <>
-          <GalleryFrame key="studio" layout={props.layout} productTitle={studioGallery[0].alt}
+          <GalleryFrame key="studio" layout={props.layout} productTitle={props.productTitle}
             images={studioGallery} landscapeDetails />
           <p className="mt-2 text-sm text-text-muted">
             {en ? "Reference model. Your selected colour and equipment may differ."
@@ -274,8 +269,8 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
                       ? "border-2 border-primary ring-2 ring-primary/20"
                       : "border border-border hover:border-primary/60",
                   )}
-                  aria-label={image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
-                  title={image.focus?.label}
+                  aria-label={image.label || image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
+                  title={image.label || image.focus?.label}
                   aria-pressed={normalizedIndex === index}
                 >
                   <Image
@@ -303,12 +298,10 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
           <p role="status" aria-atomic="true" className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 tabular-nums text-text-muted">{normalizedIndex + 1} / {safeImages.length}</span>
             <span className="truncate font-semibold">
-              {currentImage.focus?.label || (normalizedIndex === 0
-                ? (locale === "en" ? "Overview" : "Genel görünüm")
-                : dictionary.gallery.productImage)}
+              {currentImage.label || currentImage.focus?.label || (locale === "en" ? "Studio detail" : "Stüdyo detayı")}
             </span>
           </p>
-          <div className="flex shrink-0 gap-1">
+          {hasMultipleImages && <div className="flex shrink-0 gap-1">
             <button type="button" onClick={goToPrevious} aria-label={dictionary.gallery.previous}
               className="grid size-11 place-items-center rounded-full border border-border text-primary hover:bg-surface-muted">
               <ChevronLeft aria-hidden className="size-5" />
@@ -317,7 +310,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
               className="grid size-11 place-items-center rounded-full border border-border text-primary hover:bg-surface-muted">
               <ChevronRight aria-hidden className="size-5" />
             </button>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -332,7 +325,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
           <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 pb-4">
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-surface-inverse-foreground">
-                {currentImage.focus?.label || productTitle || dictionary.gallery.productImageTitle}
+                {currentImage.label || currentImage.focus?.label || productTitle || dictionary.gallery.productImageTitle}
               </p>
               {hasMultipleImages && (
                 <p className="text-xs text-surface-inverse-foreground/60">
@@ -407,7 +400,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
                       ? "border-2 border-primary"
                       : "border border-surface-inverse-foreground/15 opacity-70 hover:opacity-100",
                   )}
-                  aria-label={image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
+                  aria-label={image.label || image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
                 >
                   <Image
                     src={image.thumbnailUrl || image.url}

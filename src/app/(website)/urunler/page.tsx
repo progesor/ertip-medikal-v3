@@ -194,6 +194,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       title: true,
       slug: true,
       mainImage: true,
+      catalogImage: true,
       sku: true,
       variants: { isActive: true, title: true, sku: true },
       attributes: true,

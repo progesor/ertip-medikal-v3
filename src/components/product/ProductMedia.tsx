@@ -5,12 +5,13 @@ import Image from "next/image";
 import { ArrowRight, Check, Play, ScanSearch, X } from "lucide-react";
 import { useSiteLocale } from "@/providers/SiteLocaleProvider";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
-import type { CatalogVariant, ProductFilm } from "@/types/product-presentation";
+import type { CatalogVariant, CloseUpPhoto, ProductFilm } from "@/types/product-presentation";
 
 type Detail = CatalogVariant & { detailPhoto: NonNullable<CatalogVariant["detailPhoto"]> };
 
-export function ProductMedia({ film, rows, selected, select, title }: {
+export function ProductMedia({ film, general, rows, selected, select, title }: {
   film?: ProductFilm;
+  general?: CloseUpPhoto;
   rows: CatalogVariant[];
   selected?: CatalogVariant;
   select: (row: CatalogVariant) => void;
@@ -20,11 +21,14 @@ export function ProductMedia({ film, rows, selected, select, title }: {
   const en = locale === "en";
   const dialog = useRef<HTMLDialogElement>(null);
   const label = useId();
-  const [view, setView] = useState<"film" | Detail | null>(null);
+  const [view, setView] = useState<"film" | "general" | Detail | null>(null);
   const details = rows.filter((row): row is Detail => Boolean(row.detailPhoto) && row.isActive !== false);
   const matching = details.find(row => row === selected);
-  const first = matching ?? details[0];
-  const active = view && view !== "film" ? view : null;
+  const first = matching ?? (general ? "general" : details[0]);
+  const active = typeof view === "object" ? view : null;
+  const visiblePhoto = view === "general" ? general : active?.detailPhoto;
+  const thumbnail = first === "general" ? general : first?.detailPhoto;
+  const overview = en ? "Product detail" : "Ürün detayı";
   const open = view !== null;
 
   useEffect(() => {
@@ -66,15 +70,15 @@ export function ProductMedia({ film, rows, selected, select, title }: {
           {duration && <span className="pr-2 text-xs tabular-nums text-text-muted">{duration}</span>}
         </button>
       )}
-      {first && (
+      {first && thumbnail && (
         <button type="button" className={button} aria-haspopup="dialog" onClick={() => setView(first)}>
           <span className="relative h-14 w-24 shrink-0 overflow-hidden rounded-lg bg-white">
-            <Image src={first.detailPhoto.src} fill alt="" sizes="96px"
-              className={first.detailPhoto.wide ? "object-cover" : "object-contain"} />
+            <Image src={thumbnail.src} fill alt="" sizes="96px"
+              className="object-contain" />
           </span>
           <span className="grow">{detailLabel}
             <span className="mt-0.5 block text-xs font-normal text-text-muted">
-              {matching ? matching.sku || names(matching) :
+              {matching ? matching.sku || names(matching) : general ? overview :
                 en ? `${details.length} available` : `${details.length} model`}
             </span>
           </span>
@@ -104,23 +108,29 @@ export function ProductMedia({ film, rows, selected, select, title }: {
               {film.caption}
             </p>}
           </>}
-          {active && (
+          {visiblePhoto && (
             <div className="space-y-3 p-4 sm:p-6">
-              <div className={`relative overflow-hidden rounded-xl border border-border bg-white ${active.detailPhoto.wide ? "aspect-[2/1]" : "h-[min(46dvh,80vw)]"}`}>
-                <Image key={active.detailPhoto.src} src={active.detailPhoto.src} fill sizes="(max-width: 960px) 94vw, 850px"
-                  className={active.detailPhoto.wide ? "object-cover" : "object-contain"}
-                  alt={active.detailPhoto.alt || [title, active.sku, names(active)].filter(Boolean).join(" · ")} />
+              <div className="relative h-[min(46dvh,80vw)] overflow-hidden rounded-xl border border-border bg-white">
+                <Image key={visiblePhoto.src} src={visiblePhoto.src} fill sizes="(max-width: 960px) 94vw, 850px"
+                  className="object-contain"
+                  alt={visiblePhoto.alt || (active ? [title, active.sku, names(active)].filter(Boolean).join(" · ") : title)} />
               </div>
-              <div role="group" aria-label={en ? "Available close-ups" : "Yakın çekimi bulunan modeller"}
+              {details.length > 0 && <div role="group" aria-label={en ? "Available close-ups" : "Yakın çekimi bulunan modeller"}
                 className="flex flex-wrap gap-2">
+                {general && (
+                  <button type="button" aria-pressed={view === "general"} onClick={() => setView("general")}
+                    className="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary">
+                    {overview}
+                  </button>
+                )}
                 {details.map(row => (
-                  <button key={row.id || row.sku} type="button" aria-pressed={row === active} onClick={() => setView(row)}
+                  <button key={row.id || row.combinationKey || row.sku} type="button" aria-pressed={row === active} onClick={() => setView(row)}
                     className="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary">
                     {row.sku || names(row)}
                   </button>
                 ))}
-              </div>
-              <div className="flex flex-col gap-3 border-t border-border pt-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+              </div>}
+              {active && <div className="flex flex-col gap-3 border-t border-border pt-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <div aria-live="polite">
                   <strong className="block">{active.sku}</strong>
                   {names(active)}
@@ -133,7 +143,7 @@ export function ProductMedia({ film, rows, selected, select, title }: {
                       className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white">
                       {en ? "Select this model" : "Bu modeli seç"} <ArrowRight className="size-4" />
                     </button>}
-              </div>
+              </div>}
             </div>
           )}
         </div>}

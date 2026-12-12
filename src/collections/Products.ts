@@ -1,6 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from "payload";
 import { validatePalette } from "@/lib/catalog/finish-swatch";
-import { filmTypes, photoTypes } from "@/lib/catalog/product-media";
+import { catalogImageField, presentationFields, variantDetailField } from "./productMediaFields";
 import { metaFields } from "@/fields/meta";
 import { slugField } from "@/fields/slug";
 
@@ -252,6 +252,7 @@ export const Products: CollectionConfig = {
               required: true,
               label: "Ana Görsel",
             },
+            catalogImageField,
             {
               name: "galleryLayout",
               type: "select",
@@ -289,35 +290,12 @@ export const Products: CollectionConfig = {
                 },
               ],
             },
-            {
-              name: "promoFilm",
-              type: "upload",
-              relationTo: "media",
-              label: "Ürün filmi",
-              filterOptions: { mimeType: { in: filmTypes } },
-              admin: {
-                description: "Galerinin altında bir oynatma düğmesi gösterir. Film açıklaması için medya dosyasının altyazı alanını kullanın.",
-              },
-            },
-            {
-              name: "promoFilmMobile",
-              type: "upload",
-              relationTo: "media",
-              label: "Telefonlar için dikey film (isteğe bağlı)",
-              filterOptions: { mimeType: { in: filmTypes } },
-              admin: {
-                condition: (_, data) => Boolean(data?.promoFilm),
-                description: "Boş bırakılırsa tüm ekranlarda ana film oynatılır.",
-              },
-            },
-            {
-              name: "promoFilmPoster",
-              type: "upload",
-              relationTo: "media",
-              label: "Film kapağı (isteğe bağlı)",
-              filterOptions: { mimeType: { in: photoTypes } },
-              admin: { condition: (_, data) => Boolean(data?.promoFilm) },
-            },
+          ],
+        },
+        {
+          label: "Video ve detaylar",
+          fields: [
+            ...presentationFields,
             {
               name: "videoUrl",
               type: "text",
@@ -465,16 +443,7 @@ export const Products: CollectionConfig = {
                   type: "text",
                   label: "Liste Fiyatı (Opsiyonel)",
                 },
-                {
-                  name: "variantDetail",
-                  type: "upload",
-                  relationTo: "media",
-                  label: "Varyant yakın çekimi (isteğe bağlı)",
-                  filterOptions: { mimeType: { in: photoTypes } },
-                  admin: {
-                    description: "Yakın çekim penceresinde yalnızca bu seçeneğe ait fotoğraf olarak gösterilir. Diğer varyantlara aktarılmaz.",
-                  },
-                },
+                variantDetailField,
                 {
                   name: "variantImages",
                   type: "array",

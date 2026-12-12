@@ -2,8 +2,9 @@ export type ProductGalleryImage = {
   url: string;
   alt?: string;
   thumbnailUrl?: string;
+  label?: string;
   focus?: {
-    label: string;
+    label?: string;
     origin: string;
     zoom: number;
   };

@@ -1,3 +1,5 @@
+import type { Product } from "@/payload-types";
+
 export type ProductFilm = {
   landscape: string;
   portrait?: string;
@@ -7,8 +9,10 @@ export type ProductFilm = {
   durationSeconds?: number;
 };
 
+export type CloseUpPhoto = { src: string; alt?: string };
+
 export type CatalogVariant = {
-  detailPhoto?: { src: string; alt?: string; wide?: boolean };
+  detailPhoto?: CloseUpPhoto;
   id?: string | null;
   title?: string | null;
   sku?: string | null;
@@ -22,6 +26,7 @@ export type ProductCardData = {
   slug: string;
   shortDescription?: string | null;
   sku?: string | null;
+  catalogImage?: Product["catalogImage"];
   mainImage?: number | { url?: string | null; alt?: string | null } | null;
   attributes?: { name: string; values: string }[] | null;
   variants?: CatalogVariant[] | null;

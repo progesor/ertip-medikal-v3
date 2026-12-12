@@ -307,6 +307,10 @@ export interface Product {
     | null;
   mainImage: number | Media;
   /**
+   * Liste ve öneri kartları için 3:2 yatay görsel seçin. Ürün galerisini değiştirmez. Boşsa varsayılan görsel kullanılır.
+   */
+  catalogImage?: (number | null) | Media;
+  /**
    * Otomatik düzende ana görsel dahil en az üç görsel varsa küçük görseller sağda, iki görsel varsa altta yer alır. Telefonda her zaman altta gösterilir.
    */
   galleryLayout?: ('auto' | 'right' | 'bottom') | null;
@@ -317,14 +321,58 @@ export interface Product {
       }[]
     | null;
   /**
-   * Galerinin altında bir oynatma düğmesi gösterir. Film açıklaması için medya dosyasının altyazı alanını kullanın.
+   * Kapatınca dosyalar korunur. Ana filmi kaldırırsanız oynatma düğmesi de kalkar.
+   */
+  showProductFilm?: boolean | null;
+  /**
+   * Galerinin altında açılır. Medya kütüphanesinden seçin veya yeni bir dosya yükleyin.
    */
   promoFilm?: (number | null) | Media;
   /**
-   * Boş bırakılırsa tüm ekranlarda ana film oynatılır.
+   * Boş bırakılırsa telefonda da ana film oynatılır.
    */
   promoFilmMobile?: (number | null) | Media;
   promoFilmPoster?: (number | null) | Media;
+  /**
+   * Bu dilde boşsa ana videonun medya kütüphanesindeki altyazısı kullanılır.
+   */
+  filmCaption?: string | null;
+  filmDuration?: number | null;
+  filmAnimation?: boolean | null;
+  /**
+   * Genel bir yakın çekim seçin veya Varyantlar ve Stok sekmesinde her seçeneğe ayrı bir görsel ekleyin. Fotoğraf yoksa düğme gösterilmez.
+   */
+  showCloseUps?: boolean | null;
+  /**
+   * Tüm seçeneklerde ve varyantsız ürünlerde kullanılabilir.
+   */
+  closeUpImage?: (number | null) | Media;
+  /**
+   * Galeriye ayrı bir stüdyo görünümü ekler. Kapatınca aşağıdaki görseller ve odak ayarları saklanır.
+   */
+  showStudioDetails?: boolean | null;
+  /**
+   * Bir detay fotoğrafı seçin veya ana görselden bir bölgeyi büyütün. Satırları sürükleyerek sıralayabilirsiniz.
+   */
+  studioDetails?:
+    | {
+        label?: string | null;
+        image?: (number | null) | Media;
+        /**
+         * 1 tam görsel, 2 iki kat büyütme.
+         */
+        zoom?: number | null;
+        /**
+         * 0 sol, 50 orta, 100 sağ.
+         */
+        focusX?: number | null;
+        /**
+         * 0 üst, 50 orta, 100 alt.
+         */
+        focusY?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   videoUrl?: string | null;
   /**
    * Punch ürünlerinde doğrulanmış profili, diğer ürün ailelerinde Şablon profilini kullanın.
@@ -397,7 +445,7 @@ export interface Product {
         sku?: string | null;
         price?: string | null;
         /**
-         * Yakın çekim penceresinde yalnızca bu seçeneğe ait fotoğraf olarak gösterilir. Diğer varyantlara aktarılmaz.
+         * Yalnızca bu seçeneğe ait yakın çekimdir. Diğer varyantlara aktarılmaz.
          */
         variantDetail?: (number | null) | Media;
         /**
@@ -1711,6 +1759,7 @@ export interface ProductsSelect<T extends boolean = true> {
         id?: T;
       };
   mainImage?: T;
+  catalogImage?: T;
   galleryLayout?: T;
   gallery?:
     | T
@@ -1718,9 +1767,26 @@ export interface ProductsSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
+  showProductFilm?: T;
   promoFilm?: T;
   promoFilmMobile?: T;
   promoFilmPoster?: T;
+  filmCaption?: T;
+  filmDuration?: T;
+  filmAnimation?: T;
+  showCloseUps?: T;
+  closeUpImage?: T;
+  showStudioDetails?: T;
+  studioDetails?:
+    | T
+    | {
+        label?: T;
+        image?: T;
+        zoom?: T;
+        focusX?: T;
+        focusY?: T;
+        id?: T;
+      };
   videoUrl?: T;
   skuRuleProfile?: T;
   maxVariantCombinations?: T;

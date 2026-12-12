@@ -2,62 +2,86 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import sharp from "sharp";
-import { productMedia } from "../../src/lib/catalog/product-media";
+import { productMedia, publicPhoto } from "../../src/lib/catalog/product-media";
 import photos from "../../src/lib/catalog/showroom.json";
-import samples from "../../src/lib/catalog/showroom-media.json";
+import samples from "../../scripts/catalog-assets/films.json";
 
-const filmSlug = "ertip-soft-tension-implantation-forceps-with-fenestrated-handle";
-const slug = "ertip-implantation-forceps-with-solid-handle";
-const row = { sku: "E20.01-45" };
 const asset = {
   id: 9, alt: "Detail", mimeType: "image/jpeg", url: "/api/media/file/detail.jpg",
   createdAt: "", updatedAt: "",
 };
 const promoFilm = { ...asset, id: 12, url: "/api/media/file/film.mp4", mimeType: "video/mp4", caption: "Description" };
 
-test("showroom photos need a unique, active, exact model on the right test page", () => {
-  const product = { slug, variants: [row] };
-  assert.equal(productMedia(product, false).closeUp(row), undefined);
-  assert.equal(productMedia({ ...product, slug: filmSlug }, true).closeUp(row), undefined);
-  const { closeUp } = productMedia(product, true);
-  assert.equal(closeUp(row)?.src, "/showroom/closeups/E20.01-45.jpg");
-  assert.equal(closeUp({ sku: "E20.01" }), undefined);
-  assert.equal(closeUp({ ...row, isActive: false }), undefined);
-  assert.equal(productMedia({ slug, variants: [row, row] }, true).closeUp(row), undefined);
-  assert.equal(productMedia({ slug: filmSlug }, false).film, undefined);
+
+test("film switch, clearing and replacing the upload always override old preview data", () => {
+  const pair = { promoFilm, promoFilmMobile: promoFilm, promoFilmPoster: asset };
+  assert.equal(productMedia(pair).film, undefined);
+  assert.equal(productMedia({ ...pair, showProductFilm: false }).film, undefined);
+  assert.equal(productMedia({ ...pair, showProductFilm: true, promoFilm: null }).film, undefined);
+  const { film } = productMedia({ ...pair, showProductFilm: true, filmCaption: " Alternate ", filmDuration: 18, filmAnimation: true });
+  assert.deepEqual(film, {
+    landscape: promoFilm.url, portrait: promoFilm.url, poster: asset.url, caption: "Alternate",
+    durationSeconds: 18, animation: true,
+  });
+  const onlyMain = productMedia({ showProductFilm: true, promoFilm, filmCaption: " " }).film;
+  assert.equal(onlyMain?.portrait, undefined);
+  assert.equal(onlyMain?.caption, "Description");
+  assert.equal(onlyMain?.poster, undefined);
+  assert.equal(onlyMain?.durationSeconds, undefined);
 });
 
-test("any CMS product can use its own uploads independently of preview defaults", () => {
-  for (const preview of [true, false]) {
-    const { film } = productMedia({ slug: filmSlug, promoFilm, promoFilmPoster: asset }, preview);
-    assert.deepEqual(film, { landscape: promoFilm.url, portrait: undefined, poster: asset.url, caption: "Description" });
-    const { closeUp } = productMedia({ slug, variants: [row] }, preview);
-    assert.deepEqual(closeUp({ ...row, variantDetail: asset }), { src: asset.url, alt: asset.alt });
-    assert.equal(closeUp({ isActive: false, variantDetail: asset }), undefined);
-    const mobile = { ...promoFilm, url: "https://example.org/film.webm", mimeType: "video/webm" };
-    assert.equal(productMedia({ slug: "motor", promoFilmMobile: mobile }, preview).film, undefined);
-    assert.equal(productMedia({ slug: "motor", promoFilm, promoFilmMobile: mobile }, preview).film?.portrait, mobile.url);
-  }
+test("close-ups are disabled by default and general photos do not impersonate variant photos", () => {
+  const row = { variantDetail: asset };
+  const off = productMedia({ closeUpImage: asset });
+  assert.equal(off.closeUp(row), undefined);
+  assert.equal(off.generalCloseUp, undefined);
+  const on = productMedia({ showCloseUps: true, closeUpImage: asset });
+  assert.deepEqual(on.generalCloseUp, { src: asset.url, alt: asset.alt });
+  assert.deepEqual(on.closeUp(row), on.generalCloseUp);
+  assert.equal(on.closeUp({ ...row, isActive: false }), undefined);
+  assert.equal(on.closeUp({}), undefined);
+  assert.equal(productMedia({ showCloseUps: true }).generalCloseUp, undefined);
 });
 
-test("unresolved, protected, wrong-type and unsafe uploads stay out of the presentation", () => {
+test("unresolved, protected, wrong-type and unsafe uploads stay out of all optional views", () => {
   for (const invalid of [3, asset, { ...promoFilm, mimeType: "application/pdf" },
     ...["javascript:void(0)", "//example.org/file", "/\\host", ""].map(url => ({ ...promoFilm, url }))]) {
-    assert.equal(productMedia({ slug: filmSlug, promoFilm: invalid }, true).film, undefined);
+    assert.equal(productMedia({ showProductFilm: true, promoFilm: invalid }).film, undefined);
   }
-  const hidden = productMedia({ slug: filmSlug, promoFilm }, true, new Set(["9", "12"]));
+  const protectedIds = new Set(["9", "12"]);
+  const hidden = productMedia({
+    showProductFilm: true, promoFilm, showCloseUps: true, closeUpImage: asset,
+    showStudioDetails: true, mainImage: asset, studioDetails: [{ image: asset }, { zoom: 2 }],
+  }, protectedIds);
   assert.equal(hidden.film, undefined);
+  assert.equal(hidden.generalCloseUp, undefined);
   assert.equal(hidden.closeUp({ variantDetail: asset }), undefined);
-  assert.equal(productMedia({ slug }, true).closeUp({ variantDetail: promoFilm }), undefined);
+  assert.equal(publicPhoto(asset, protectedIds), undefined);
+  assert.deepEqual(hidden.studioGallery, []);
+  assert.equal(productMedia({ showCloseUps: true }).closeUp({ variantDetail: promoFilm }), undefined);
 });
 
-test("each film has localized captions, an independent portrait edit and matching durations only in preview", async () => {
+test("archived showroom slugs do not enable any presentation feature", () => {
+  for (const slug of Object.keys(samples)) {
+    const legacy = { slug, showCloseUps: false };
+    const view = productMedia(legacy);
+    assert.equal(view.film, undefined);
+    assert.equal(view.closeUp({ isActive: true }), undefined);
+    assert.deepEqual(view.studioGallery, []);
+  }
+});
+
+const archive = (slug: string, locale: "tr" | "en" = "tr") => {
+  const entry = samples[slug as keyof typeof samples];
+  return entry && { ...entry.film, caption: entry.captions[locale] };
+};
+
+test("each film has localized captions, an independent portrait edit and matching durations in the import archive", async () => {
   const files = new Set<string>();
   for (const [slug, sample] of Object.entries(samples)) {
     if (!("film" in sample)) continue;
-    assert.equal(productMedia({ slug }, false).film, undefined);
-    const film = productMedia({ slug }, true, undefined, "tr").film;
-    const en = productMedia({ slug }, true, undefined, "en").film;
+    const film = archive(slug);
+    const en = archive(slug, "en");
     assert.ok(film?.portrait && film.poster && film.animation && film.caption && en?.caption);
     assert.notEqual(film.caption, en.caption);
     assert.equal(film.landscape, en.landscape);
@@ -81,8 +105,8 @@ test("every photographed forceps has a film for its own model in both languages"
   const forceps = Object.keys(photos.products).filter(slug => slug.split("-").includes("forceps"));
   assert.ok(forceps.length >= 28);
   for (const slug of forceps) {
-    const tr = productMedia({ slug }, true, undefined, "tr").film;
-    const en = productMedia({ slug }, true, undefined, "en").film;
+    const tr = archive(slug);
+    const en = archive(slug, "en");
     const model = tr?.caption?.match(/^E\d{2}\.\d{2}(?:-\d{2})?\b/)?.[0];
     assert.ok(model && en?.caption?.includes(model), slug);
     const path = "/showroom/films/forceps/" + model.toLowerCase().replace(".", "-");
@@ -103,22 +127,22 @@ test("the punch range and Versi holder use the matching preview without masking 
     "versi-manual-punch-holder": "180-004",
   };
   for (const [slug, code] of Object.entries(models)) {
-    const film = productMedia({ slug }, true).film;
+    const film = archive(slug);
     const name = code.toLowerCase().replaceAll(" ", "-");
     assert.ok(film, slug);
     assert.ok(film.landscape.startsWith("/showroom/films/punches/" + name + "-v"), slug);
     assert.ok(film.caption?.includes(code), slug);
-    assert.ok(productMedia({ slug }, true, undefined, "en").film?.caption?.includes(code), slug);
-    assert.equal(productMedia({ slug, promoFilm }, true).film?.landscape, promoFilm.url);
+    assert.ok(archive(slug, "en")?.caption?.includes(code), slug);
+    assert.equal(productMedia({ showProductFilm: true, promoFilm }).film?.landscape, promoFilm.url);
   }
-  assert.equal(productMedia({ slug: "xs-extra-safe-motorized-fue-punch" }, true).film?.landscape, "/showroom/films/xs.mp4");
-  assert.equal(productMedia({ slug: "slotted-motorized-fue-punch-for-long-hair" }, true).film?.landscape, "/showroom/films/slotted.mp4");
+  assert.equal(archive("xs-extra-safe-motorized-fue-punch")?.landscape, "/showroom/films/xs.mp4");
+  assert.equal(archive("slotted-motorized-fue-punch-for-long-hair")?.landscape, "/showroom/films/slotted.mp4");
 });
 
 test("the Crown film describes the button-based 710-002 and CMS replacement clears sample captions", () => {
   const product = { slug: "ertip-crown-fue-micromotor-for-long-hair" };
-  assert.match(productMedia(product, true).film?.caption ?? "", /710-002.*Fiziksel tuşlu.*3,5 inç/);
-  const replacement = productMedia({ ...product, promoFilm: { ...promoFilm, caption: null } }, true);
+  assert.match(archive(product.slug)?.caption ?? "", /710-002.*Fiziksel tuşlu.*3,5 inç/);
+  const replacement = productMedia({ showProductFilm: true, promoFilm: { ...promoFilm, caption: null } });
   assert.equal(replacement.film?.caption, undefined);
   assert.equal(replacement.film?.portrait, undefined);
   assert.equal(replacement.film?.poster, undefined);

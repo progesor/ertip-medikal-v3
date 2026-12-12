@@ -1,17 +1,15 @@
 import type { Media, Product } from "@/payload-types";
-import type { SiteLocale } from "@/lib/i18n/config";
-import type { CatalogVariant, ProductFilm } from "@/types/product-presentation";
-import { codeKey, codeMatches } from "./selection";
-import samples from "./showroom-media.json";
+import type { CloseUpPhoto, ProductFilm } from "@/types/product-presentation";
+import { studioDetails } from "./studio-details";
 
 type Asset = Pick<Media, "id" | "url" | "mimeType" | "alt" | "caption"> | number | null;
-type Variant = CatalogVariant & { variantDetail?: Asset };
-type Preview = {
-  film?: ProductFilm;
-  captions?: Record<SiteLocale, string>;
-  details?: Record<string, string>;
-};
-const previews: Record<string, Preview> = samples;
+type Variant = { isActive?: boolean | null; variantDetail?: Asset };
+type Presentation = Pick<Product,
+  "showProductFilm" | "promoFilm" | "promoFilmMobile" | "promoFilmPoster" |
+  "filmDuration" | "filmAnimation" | "filmCaption" | "showCloseUps" |
+  "closeUpImage" | "showStudioDetails" | "studioDetails"
+> & { mainImage?: Asset };
+
 export const filmTypes = ["video/mp4", "video/webm"];
 export const photoTypes = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
 
@@ -22,39 +20,35 @@ function publicAsset(asset: Asset | undefined, types: string[], protectedIds?: R
   return { url, alt: asset.alt?.trim() || undefined, caption: asset.caption?.trim() || undefined };
 }
 
-// Resolve on the server. Never serialize the upload relationship or borrow a
-// neighbouring SKU's close-up through the normal gallery inheritance setting.
-export function productMedia(
-  product: Pick<Product, "slug" | "promoFilm" | "promoFilmMobile" | "promoFilmPoster"> & {
-    variants?: Variant[] | null;
-  },
-  preview: boolean,
-  protectedIds?: ReadonlySet<string>,
-  locale: SiteLocale = "tr",
-) {
-  const sample = preview && product.slug && Object.hasOwn(previews, product.slug) ? previews[product.slug] : undefined;
-  const video = publicAsset(product.promoFilm, filmTypes, protectedIds);
-  const previewFilm = !product.promoFilm && sample?.film
-    ? { ...sample.film, caption: sample.captions?.[locale] }
-    : undefined;
+export function publicPhoto(asset: Asset | undefined, protectedIds?: ReadonlySet<string>) {
+  const photo = publicAsset(asset, photoTypes, protectedIds);
+  return photo && { url: photo.url, alt: photo.alt };
+}
+
+// Publish only explicitly enabled CMS assets. Never infer them from an SKU,
+// a URL, a neighbouring variant or the host on which the page is served.
+export function productMedia(product: Presentation, protectedIds?: ReadonlySet<string>) {
+  const video = product.showProductFilm && publicAsset(product.promoFilm, filmTypes, protectedIds);
+  const seconds = product.filmDuration;
   const film: ProductFilm | undefined = video ? {
     landscape: video.url,
     portrait: publicAsset(product.promoFilmMobile, filmTypes, protectedIds)?.url,
-    poster: publicAsset(product.promoFilmPoster, photoTypes, protectedIds)?.url,
-    caption: video.caption,
-  } : previewFilm;
+    poster: publicPhoto(product.promoFilmPoster, protectedIds)?.url,
+    caption: product.filmCaption?.trim() || video.caption,
+    animation: product.filmAnimation === true,
+    durationSeconds: seconds && Number.isFinite(seconds) && seconds >= 1 ? Math.round(seconds) : undefined,
+  } : undefined;
 
-  function closeUp(row: Variant): CatalogVariant["detailPhoto"] {
-    if (row.isActive === false) return;
-    if (row.variantDetail) {
-      const image = publicAsset(row.variantDetail, photoTypes, protectedIds);
-      return image && { src: image.url, alt: image.alt };
-    }
-    const key = codeKey(row.sku);
-    const photos = sample?.details;
-    if (photos && Object.hasOwn(photos, key) && codeMatches(product.variants ?? [], key).length === 1) {
-      return { src: photos[key], wide: true };
-    }
+  const photo = (asset: Asset | undefined) => publicPhoto(asset, protectedIds);
+  const studioGallery = product.showStudioDetails
+    ? studioDetails(product.studioDetails, photo(product.mainImage), photo)
+    : [];
+
+  function closeUp({ isActive, variantDetail }: Variant): CloseUpPhoto | undefined {
+    if (!product.showCloseUps || isActive === false) return;
+    const image = photo(variantDetail);
+    return image && { src: image.url, alt: image.alt };
   }
-  return { film, closeUp };
+
+  return { film, studioGallery, closeUp, generalCloseUp: closeUp({ variantDetail: product.closeUpImage }) };
 }

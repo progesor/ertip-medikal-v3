@@ -1,12 +1,10 @@
 import { getThemeSettings } from "@/lib/catalog/theme-settings";
 import { presentAttribute } from "@/lib/catalog/finish-swatch";
 import { chairPreview } from "@/lib/catalog/chair-photos";
-import { ProductGallery } from "@/components/product/ProductGallery";
 import { stoolPreview } from "@/lib/catalog/stool-photos";
-import { studioDetails } from "@/lib/catalog/studio-details";
 import { productMedia } from "@/lib/catalog/product-media";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
-import { showroomPreview, studioImages } from "@/lib/catalog/showroom";
+import { studioImages } from "@/lib/catalog/showroom";
 import { publicDocuments, productSchema } from "@/lib/catalog/presentation";
 import { serverEnv } from "@/lib/config/env";
 import { recordAlternates } from "@/lib/i18n/metadata";
@@ -192,18 +190,16 @@ export default async function ProductDetailPage({ params }: Args) {
 
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
-  const [[studio, ...details], theme, preview] = await Promise.all([
+  const [[studio, ...details], theme] = await Promise.all([
     studioImages(slug, product.title),
     getThemeSettings(payload),
-    showroomPreview(),
   ]);
-  const protectedMedia = product.promoFilm || product.variants?.some(row => row.variantDetail)
+  const protectedMedia = product.showProductFilm || product.showStudioDetails || product.showCloseUps
     ? await getProtectedMediaSnapshot(payload) : undefined;
-  const { film, closeUp } = productMedia(product, preview, protectedMedia?.ids, locale);
+  const { film, closeUp, generalCloseUp, studioGallery } = productMedia(product, protectedMedia?.ids);
   // studioImages is populated only on the test host. Keep live CMS media authoritative.
   const chair = studio && chairPreview(slug, product.attributes);
   const optionPhotos = chair?.photos ?? (studio && stoolPreview(slug, product.attributes));
-  const closeUps = studio && !optionPhotos ? studioDetails(studio, locale) : [];
   const productForClient = {
     id: product.id, slug: product.slug, title: product.title, description: product.description,
     shortDescription: product.shortDescription, specs: product.specs,
@@ -211,7 +207,8 @@ export default async function ProductDetailPage({ params }: Args) {
     width: product.width, height: product.height, depth: product.depth, weight: product.weight,
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
     mainImage: studio ?? product.mainImage,
-    studioGallery: studio && closeUps.length ? [studio, ...closeUps] : undefined,
+    studioGallery,
+    generalCloseUp,
     chairModel: chair?.model,
     galleryLayout: product.galleryLayout ?? "auto",
     gallery: optionPhotos ? [] : [...details.map(image => ({ image })), ...(product.gallery ?? [])],
@@ -224,7 +221,7 @@ export default async function ProductDetailPage({ params }: Args) {
     variants: product.variants?.map(({ id, sku, title, combinationKey, isActive, variantImages, variantDetail }) =>
       ({
         id, sku, title, combinationKey, isActive,
-        detailPhoto: closeUp({ sku, isActive, variantDetail }),
+        detailPhoto: closeUp({ isActive, variantDetail }),
         variantImages: optionPhotos ? optionPhotos({ title, combinationKey, isActive }) : variantImages,
       })),
     publicDocs: publicDocuments(product.publicDocs),
@@ -246,29 +243,6 @@ export default async function ProductDetailPage({ params }: Args) {
         __html: productSchema(product, new URL(getProductsPath(locale, slug), serverEnv.publicSiteUrl).href),
       }} />
       <ProductView key={product.slug} product={productForClient} />
-
-      {chair && (
-        <section className="container mx-auto max-w-7xl px-4 py-8">
-          <details className="group border-y border-border">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold text-text-main hover:text-primary [&::-webkit-details-marker]:hidden">
-              {locale === "en" ? "Model details and studio photos" : "Model detayları ve stüdyo fotoğrafları"}
-              <span className="text-2xl text-primary group-open:rotate-45" aria-hidden>+</span>
-            </summary>
-            <div className="mx-auto max-w-3xl pb-8">
-              <p className="mb-4 text-sm text-text-muted">
-                {locale === "en"
-                  ? "These photos show other finishes and equipment. Your selection above stays the same."
-                  : "Bu fotoğraflarda farklı döşeme ve donanım örnekleri yer alır. Yukarıdaki seçiminiz korunur."}
-              </p>
-              <ProductGallery productTitle={product.title} images={[
-                { url: `/showroom/chairs/${chair.model}-macro.webp`,
-                  alt: product.title + (locale === "en" ? " · Upholstery and stitching" : " · Döşeme ve dikiş detayı") },
-                ...details,
-              ]} />
-            </div>
-          </details>
-        </section>
-      )}
 
       {["smooth-edged-manual-fue-punch","star-tipped-manual-fue-punch","v-tipped-manual-beard-fue-punch"].includes(slug) &&
         <section className="container mx-auto max-w-5xl px-4 pt-8">

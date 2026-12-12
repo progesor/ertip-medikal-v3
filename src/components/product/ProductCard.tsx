@@ -1,3 +1,7 @@
+import { getPayload } from "payload";
+import configPromise from "@payload-config";
+import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
+import { publicPhoto } from "@/lib/catalog/product-media";
 import { studioImages } from "@/lib/catalog/showroom";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,7 +22,10 @@ export async function ProductCard({
   locale: SiteLocale;
 }) {
   const [studio] = await studioImages(product.slug, product.title);
-  const media = studio ?? (typeof product.mainImage === "object" ? product.mainImage : null);
+  const cover = product.catalogImage
+    ? publicPhoto(product.catalogImage, (await getProtectedMediaSnapshot(await getPayload({ config: configPromise }))).ids)
+    : undefined;
+  const media = cover ?? studio ?? (typeof product.mainImage === "object" ? product.mainImage : null);
   const variantCount =
     product.variants?.filter((variant) => variant.isActive !== false).length ||
     0;
