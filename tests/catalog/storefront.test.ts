@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { catalogText, codeMatches, dimensionLabel, localizedCatalogHref, resolveVariant, selectionParams } from "../../src/lib/catalog/selection";
+import { cardCodeMatches, catalogText, codeMatches, dimensionLabel, localizedCatalogHref, resolveVariant, selectionParams } from "../../src/lib/catalog/selection";
 import { upsertCart } from "../../src/lib/catalog/cart";
 import { productSchema, publicDocuments } from "../../src/lib/catalog/presentation";
 import type { Product } from "../../src/payload-types";
@@ -14,6 +14,17 @@ test("catalog lookup keeps zeros, spaces, XS and XSS distinct", () => {
   assert.equal(resolveVariant(rows,"CV-1",""), undefined);
   assert.equal(resolveVariant([{ ...rows[0], isActive:false }],"CV-01","1"), undefined);
   assert.equal(resolveVariant(rows,"CV-14","1"), undefined);
+});
+test("card search shows one full SKU per model without guessing incomplete or ambiguous codes", () => {
+  for (const row of rows.slice(2,5)) {
+    assert.deepEqual(cardCodeMatches([row], "110-094"), [row]);
+    assert.equal(resolveVariant([row], "110-094", ""), undefined);
+  }
+  assert.deepEqual(cardCodeMatches(rows, "110-094"), []);
+  assert.deepEqual(cardCodeMatches([rows[2]], "110-09"), []);
+  assert.deepEqual(cardCodeMatches([{...rows[2], isActive: false}], "110-094"), []);
+  assert.deepEqual(cardCodeMatches(rows, "cv-14"), [rows[1]]);
+  assert.deepEqual(cardCodeMatches(rows, "st"), rows.slice(5,7));
 });
 test("shared codes need an explicit row, unnumbered variants round-trip by row", () => {
   assert.equal(resolveVariant(rows,"ST",""), undefined);

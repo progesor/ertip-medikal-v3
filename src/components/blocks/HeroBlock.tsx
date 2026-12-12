@@ -303,7 +303,12 @@ export async function HeroBlock({
               </div>
             )}
 
-            <h1 className={cn("font-bold leading-[1.1] tracking-tight", isHome ? "text-balance text-[2.1rem] sm:text-[2.6rem] lg:text-[clamp(3rem,4.35vw,4rem)]" : "text-3xl md:text-5xl")}>
+            <h1 className={cn(
+              "font-bold tracking-tight",
+              isHome
+                ? "text-balance text-[2.1rem] leading-[1.14] sm:text-[2.6rem] sm:leading-[1.14] lg:text-[clamp(3rem,4.35vw,4rem)] lg:leading-[1.12]"
+                : "text-balance text-3xl leading-tight md:text-5xl md:leading-[1.12]",
+            )}>
               {heading}
             </h1>
 
@@ -322,7 +327,7 @@ export async function HeroBlock({
               <div
                 className={cn(
                   "mt-7 flex flex-wrap gap-3",
-                  original && en && "max-sm:flex-col max-sm:items-stretch",
+                  original && (en ? "max-sm:w-full max-sm:flex-col" : "max-[359px]:w-full max-[359px]:flex-col"),
                   resolvedAlignment === "center" && "justify-center",
                   resolvedAlignment === "right" && "justify-end",
                 )}

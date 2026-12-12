@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Package } from "lucide-react";
 import { getProductsPath } from "@/lib/i18n/routing";
 import type { SiteLocale } from "@/lib/i18n/config";
-import { codeMatches, dimensionLabel, selectionParams, withParams } from "@/lib/catalog/selection";
+import { cardCodeMatches, codeKey, codeMatches, dimensionLabel, selectionParams, withParams } from "@/lib/catalog/selection";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
 import type { ProductCardData } from "@/types/product-presentation";
 
@@ -24,14 +24,16 @@ export async function ProductCard({
     0;
 
   const variants = product.variants ?? [];
-  const matches = codeMatches(variants, query);
+  const matches = codeKey(product.sku) === codeKey(query)
+    ? codeMatches(variants, query) : cardCodeMatches(variants, query);
   const matched = matches.length === 1 ? matches[0] : undefined;
   const params = matched ? selectionParams(matched, variants) : new URLSearchParams();
   if (matches.length > 1 && matches[0].sku) {
     params.set("sku", matches[0].sku);
     params.set("tab", "variants");
   }
-  const features = product.attributes?.slice(0, 2).map(attr => {
+  const isPunch = product.slug.includes("-fue-punch");
+  const features = isPunch ? undefined : product.attributes?.slice(0, 2).map(attr => {
     const values = attr.values.split("-").map(v => v.trim()).filter(Boolean);
     const units = dimensionLabel(attr.name, values);
     const range = values.length <= 2 ? values.map(value => catalogLabel(value, locale)).join(" / ") :
@@ -87,7 +89,7 @@ export async function ProductCard({
           <div className="hidden text-sm leading-relaxed text-text-muted sm:block">
             {features.map(s => <div key={s} className="line-clamp-1">{s}</div>)}
           </div>
-        ) : product.shortDescription && !matched && !matches.length && (
+        ) : !isPunch && product.shortDescription && !matched && !matches.length && (
           <p className="hidden text-sm leading-relaxed text-text-muted sm:line-clamp-2">
             {product.shortDescription}
           </p>

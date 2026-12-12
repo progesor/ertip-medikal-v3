@@ -11,6 +11,19 @@ export function codeMatches<T extends CatalogVariant>(rows: T[], query: string) 
   return key ? rows.filter(r => r.isActive !== false && codeKey(r.sku) === key) : [];
 }
 
+// Catalog cards can expand a complete code segment to a single model.
+// Deep links and quote edits must always resolve the full SKU.
+export function cardCodeMatches<T extends CatalogVariant>(rows: T[], query: string) {
+  const exact = codeMatches(rows, query);
+  const key = codeKey(query);
+  if (exact.length || key.length < 5 || !key.includes("-") || !/\d$/.test(key)) return exact;
+  const candidates = rows.filter(row => {
+    const code = codeKey(row.sku);
+    return row.isActive !== false && (code.startsWith(key + "-") || code.startsWith(key + " "));
+  });
+  return candidates.length === 1 ? candidates : [];
+}
+
 export function resolveVariant<T extends CatalogVariant>(rows: T[], sku: string, id: string) {
   const matches = sku ? codeMatches(rows, sku) : rows.filter(r => r.isActive !== false);
   if (id) return matches.find(r => r.id === id);
