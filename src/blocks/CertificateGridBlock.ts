@@ -28,6 +28,31 @@ export const CertificateGridBlock: Block = {
           ]
         },
         {
+          type: "row",
+          fields: [
+            {
+              name: "documentGroup", enumName: "cert_group", type: "select", label: "Belge grubu",
+              admin: { width: "50%", description: "Boşsa yalnızca tüm belgeler arasında listelenir." },
+              options: [
+                { label: "Ürün belgeleri", value: "products" },
+                { label: "Kalite sistemleri", value: "quality" },
+                { label: "Şirket ve marka", value: "company" },
+                { label: "Distribütörlük", value: "distribution" },
+              ],
+            },
+            {
+              name: "documentLanguage", enumName: "cert_language", type: "select", label: "Belgenin yazıldığı dil",
+              admin: { width: "50%", description: "Belgenin dili bilinmiyorsa boş bırakın." },
+              options: [
+                { label: "Türkçe", value: "tr" },
+                { label: "İngilizce", value: "en" },
+                { label: "Türkçe ve İngilizce", value: "both" },
+                { label: "Diğer", value: "other" },
+              ],
+            },
+          ],
+        },
+        {
           type: 'row',
           fields: [
             {

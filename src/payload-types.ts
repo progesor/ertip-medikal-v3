@@ -622,8 +622,21 @@ export interface Category {
   displayOrder: number;
   slug: string;
   parent?: (number | null) | Category;
+  /**
+   * Boş bırakırsanız kategori adı kullanılır. Arama sonuçlarındaki başlık da bu alandan alınır.
+   */
+  catalogHeading?: string | null;
+  /**
+   * Katalog sayfasında ürünlerden önce gösterilir. Bir veya iki kısa cümle önerilir.
+   */
   description?: string | null;
   image?: (number | null) | Media;
+  /**
+   * Görünmesi için 1 ve üzeri bir sıra girin. Gizlemek için boş bırakın. İki dil için ortaktır.
+   */
+  menuOrder?: number | null;
+  menuLabel?: string | null;
+  menuCaption?: string | null;
   productSortMode?: ('inherit' | 'newest' | 'oldest' | 'manual') | null;
   manualProductOrder?: (number | Product)[] | null;
   updatedAt: string;
@@ -1253,6 +1266,14 @@ export interface Page {
               | {
                   name: string;
                   issuer?: string | null;
+                  /**
+                   * Boşsa yalnızca tüm belgeler arasında listelenir.
+                   */
+                  documentGroup?: ('products' | 'quality' | 'company' | 'distribution') | null;
+                  /**
+                   * Belgenin dili bilinmiyorsa boş bırakın.
+                   */
+                  documentLanguage?: ('tr' | 'en' | 'both' | 'other') | null;
                   image: number | Media;
                   document?: (number | null) | Media;
                   description?: string | null;
@@ -1351,6 +1372,7 @@ export interface Page {
             title?: string | null;
             formTitle?: string | null;
             description?: string | null;
+            showCertificates?: boolean | null;
             /**
              * Kullanıcının formda seçebileceği departmanları belirleyin.
              */
@@ -1361,7 +1383,13 @@ export interface Page {
                 }[]
               | null;
             quickContact?: {
+              /**
+               * Boşsa site ayarlarındaki telefon kullanılır.
+               */
               phone?: string | null;
+              /**
+               * Boşsa site ayarlarındaki e-posta kullanılır.
+               */
               email?: string | null;
               descriptionText?: string | null;
             };
@@ -2099,8 +2127,12 @@ export interface CategoriesSelect<T extends boolean = true> {
   displayOrder?: T;
   slug?: T;
   parent?: T;
+  catalogHeading?: T;
   description?: T;
   image?: T;
+  menuOrder?: T;
+  menuLabel?: T;
+  menuCaption?: T;
   productSortMode?: T;
   manualProductOrder?: T;
   updatedAt?: T;
@@ -2681,6 +2713,8 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     name?: T;
                     issuer?: T;
+                    documentGroup?: T;
+                    documentLanguage?: T;
                     image?: T;
                     document?: T;
                     description?: T;
@@ -2767,6 +2801,7 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               formTitle?: T;
               description?: T;
+              showCertificates?: T;
               departments?:
                 | T
                 | {

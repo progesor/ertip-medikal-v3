@@ -1,7 +1,6 @@
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import { publicPhoto } from "@/lib/catalog/product-media";
 import type { Section } from "@/lib/catalog/page-showcase";
-import { categoryPhoto, showroomPreview } from "@/lib/catalog/showroom";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, FolderOpen, Package } from "lucide-react";
@@ -232,7 +231,7 @@ export async function ProductCategoryShowcaseBlock({
       </SectionShell>
     );
   }
-  const preview = await showroomPreview();
+  const { ids } = await getProtectedMediaSnapshot(payload);
   const resolvedLayout = layoutMode || "grid";
   const resolvedColumns = columns || "3";
   const resolvedCardStyle = cardStyle || "overlay";
@@ -262,8 +261,7 @@ export async function ProductCategoryShowcaseBlock({
         <div className={cn("grid gap-4 md:gap-5", columnClasses[resolvedColumns], resolvedLayout === "compact" && "grid-cols-2 gap-3 md:gap-5")}>
           {categories.map((category, index) => {
             if (!category) return null;
-            const image = (preview && categoryPhoto(category.slug, category.title)) ||
-              (typeof category.image === "object" && category.image?.url ? category.image : null);
+            const image = publicPhoto(category.image, ids);
             const productCount = countForCategory(String(category.id));
             const featured = resolvedLayout === "featured" && index === 0;
             const compact = resolvedLayout === "compact";

@@ -56,6 +56,11 @@ function UnknownBlock({ blockType }: { blockType?: string | null }) {
 export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
   if (!blocks || blocks.length === 0) return null;
 
+  const office = blocks.findIndex(item => {
+    const row = item as BlockItem;
+    return row.blockType === "location" && Array.isArray(row.locations) && row.locations.length > 0;
+  });
+  const firstForm = blocks.findIndex(item => (item as BlockItem).blockType === "contactForm");
   return blocks.map((rawBlock, index) => {
     const block = rawBlock as BlockItem;
     const key = String(block.id || `${block.blockType || "block"}-${index}`);
@@ -111,19 +116,21 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "logoSlider":
         return <LogoSliderBlock key={key} {...props} />;
       case "location":
-        return <LocationBlock key={key} {...props} />;
+        return <LocationBlock key={key} {...props} anchor={index === office ? "locations" : undefined} />;
       case "team":
         return <TeamBlock key={key} {...props} />;
       case "newsletter":
         return <NewsletterBlock key={key} {...props} />;
       case "certificateGrid":
-        return <CertificateGridBlock key={key} {...props} />;
+        return <CertificateGridBlock key={key} {...props} first={index === 0} />;
       case "process":
         return <ProcessBlock key={key} {...props} />;
       case "cta":
         return <CTABlock key={key} {...props} />;
       case "contactForm":
-        return <ContactFormBlock key={key} {...props} />;
+        return <ContactFormBlock key={key} {...props} first={index === 0}
+          formId={index === firstForm ? "contact-form" : `contact-form-${index}`}
+          locationAnchor={office >= 0 ? "#locations" : undefined} />;
       case "newsFeed":
         return <NewsFeedBlock key={key} {...props} isHome={context?.isHome} />;
       default:

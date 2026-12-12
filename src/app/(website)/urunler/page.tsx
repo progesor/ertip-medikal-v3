@@ -1,4 +1,9 @@
-import { alternates } from "@/lib/i18n/metadata";
+import { cache } from "react";
+import Image from "next/image";
+import { categoryPath, categoryScope, publishedCategories } from "@/lib/catalog/category-pages";
+import { publicPhoto } from "@/lib/catalog/product-media";
+import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
+import type { SiteLocale } from "@/lib/i18n/config";
 import React from "react";
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -23,22 +28,58 @@ import { getProductsPath } from "@/lib/i18n/routing";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+const readCatalog = cache(async (locale: SiteLocale, query: string) => {
+  const payload = await getPayload({ config: configPromise });
+  const [{ docs: categoryList }, { docs: index }] = await Promise.all([payload.find({
+    collection: "categories",
+    locale,
+    fallbackLocale: false,
+    where: { slug: { exists: true } },
+    pagination: false,
+    depth: 0,
+    select: { title: true, slug: true, parent: true, catalogHeading: true, description: true },
+  }), payload.find({
+    collection: "products", locale, fallbackLocale: false, depth: 0, pagination: false,
+    where: { _status: { equals: "published" }, slug: { exists: true } },
+    select: {
+      category: true,
+      title: true,
+      ...(query ? { slug: true, sku: true, variants: { sku: true, title: true, isActive: true } } : {}),
+    },
+  })]);
+  return { categories: publishedCategories(categoryList, index), index };
+});
 
-  return locale === "en"
-    ? {
-        title: "Products",
-        alternates: alternates(locale, getProductsPath),
-        description:
-          "Explore Ertip Medical's medical device catalog, professional instruments and innovative clinical solutions.",
-      }
-    : {
-        title: "Ürünlerimiz",
-        alternates: alternates(locale, getProductsPath),
-        description:
-          "Ertip Medikal yenilikçi cihaz kataloğu. Saç ekim motorları, iğnesiz anestezi cihazları ve tüm medikal çözümlerimiz.",
-      };
+function catalogParams(params: Awaited<Props["searchParams"]>) {
+  const query = typeof params.q === "string" ? params.q.trim() : "";
+  const categorySlug = typeof params.category === "string" ? params.category : "";
+  const number = typeof params.page === "string" ? Number(params.page) : 1;
+  return { query, categorySlug, currentPage: Number.isSafeInteger(number) && number > 0 ? number : 1 };
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const en = locale === "en";
+  const { query, categorySlug, currentPage } = catalogParams(await searchParams);
+  const { categories } = await readCatalog(locale, query);
+  const active = categories.find(row => row.slug === categorySlug);
+  const heading = active?.catalogHeading?.trim() || active?.title || (en ? "Products" : "Ürünlerimiz");
+  const canonical = categoryPath(locale, active?.slug, currentPage);
+  const other = en ? "tr" : "en";
+  const alternateSlug = active ? (await (await getPayload({ config: configPromise })).findByID({
+    collection: "categories", id: active.id, depth: 0, locale: other, fallbackLocale: false, select: { slug: true },
+  })).slug : undefined;
+  return {
+    title: heading + (currentPage > 1 ? ` · ${en ? "Page" : "Sayfa"} ${currentPage}` : ""),
+    description: active?.description?.trim() || (en
+      ? `Explore ${heading.toLowerCase()} in the Ertip Medical catalog. View models and request a quote.`
+      : `Ertıp Medikal ürün kataloğunda ${heading} seçeneklerini inceleyin. Ürün kodları ve teknik bilgilere ulaşın, teklif isteyin.`),
+    alternates: {
+      canonical,
+      ...(!active || alternateSlug ? { languages: { [locale]: canonical, [other]: categoryPath(other, alternateSlug, currentPage) } } : {}),
+    },
+    ...(query || (categorySlug && !active) ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 type Props = {
@@ -94,39 +135,9 @@ export default async function ProductsPage({ searchParams }: Props) {
         };
   const catalogPath = getProductsPath(locale);
 
-  const query = typeof params.q === "string" ? params.q.trim() : "";
-  const categorySlug =
-    typeof params.category === "string" ? params.category : "";
-  const parsedPage =
-    typeof params.page === "string" ? Number.parseInt(params.page, 10) : 1;
-  const currentPage =
-    Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage;
+  const { query, categorySlug, currentPage } = catalogParams(params);
   const pageSize = 12;
-
-  const [{ docs: categoryList }, { docs: index }] = await Promise.all([payload.find({
-    collection: "categories",
-    locale,
-    fallbackLocale: false,
-    where: { slug: { exists: true } },
-    pagination: false,
-    depth: 0,
-    select: { title: true, slug: true, parent: true },
-  }), payload.find({
-    collection: "products", locale, fallbackLocale: false, depth: 0, pagination: false,
-    where: { _status: { equals: "published" }, slug: { exists: true } },
-    select: {
-      category: true,
-      title: true,
-      ...(query ? { slug: true, sku: true, variants: { sku: true, title: true, isActive: true } } : {}),
-    },
-  })]);
-  const groups = new Set(index.flatMap(item => item.category?.map(id => typeof id === "number" ? id : id.id) ?? []));
-  const categories = categoryList.filter(group => {
-    if (groups.has(group.id)) return true;
-    return categoryList.some(child => groups.has(child.id) &&
-      (typeof child.parent === "number" ? child.parent : child.parent?.id) === group.id);
-  });
-
+  const { categories, index } = await readCatalog(locale, query);
   const parentCategories = categories.filter(
     (category: any) => !category.parent,
   );
@@ -143,14 +154,11 @@ export default async function ProductsPage({ searchParams }: Props) {
   const activeCategory = categories.find(
     (category: any) => category.slug === categorySlug,
   );
-  const categoryIds: (string | number)[] = [];
-
-  if (activeCategory) {
-    categoryIds.push(activeCategory.id);
-    getChildren(activeCategory.id).forEach((child: any) => {
-      categoryIds.push(child.id);
-    });
-  }
+  const categoryIds = categoryScope(categories, activeCategory);
+  const cover = activeCategory && !query ? await Promise.all([
+    payload.findByID({ collection: "categories", id: activeCategory.id, locale, fallbackLocale: false, depth: 1, select: { image: true } }),
+    getProtectedMediaSnapshot(payload),
+  ]).then(([record, restricted]) => publicPhoto(record.image, restricted.ids)) : undefined;
 
   const whereClause: any = {
     _status: { equals: "published" },
@@ -212,16 +220,33 @@ export default async function ProductsPage({ searchParams }: Props) {
     const urlParams = new URLSearchParams();
     if (query) urlParams.set("q", query);
     if (categorySlug) urlParams.set("category", categorySlug);
-    urlParams.set("page", pageNumber.toString());
+    if (pageNumber > 1) urlParams.set("page", pageNumber.toString());
     return buildCatalogUrl(urlParams);
   };
 
   return (
     <div className="min-h-screen bg-background pb-16 pt-6 md:pb-20 md:pt-9">
       <div className="container mx-auto max-w-7xl px-4">
-        <h1 className="mb-5 text-3xl font-bold tracking-tight text-text-main md:mb-7">
-          {labels.heading}
-        </h1>
+        {activeCategory ? (
+          <div className="mb-5 flex items-center gap-4 md:mb-7 md:gap-7">
+            <div className="min-w-0 flex-1">
+              <Link href={catalogPath} className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                <ChevronLeft className="size-4" aria-hidden />{labels.heading}
+              </Link>
+              <h1 className="mt-1 text-balance text-2xl font-bold leading-tight tracking-tight text-text-main [overflow-wrap:anywhere] md:text-4xl">
+                {activeCategory.catalogHeading?.trim() || activeCategory.title}
+              </h1>
+              {!query && activeCategory.description?.trim() && (
+                <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-text-muted md:text-base">
+                  {activeCategory.description}
+                </p>
+              )}
+            </div>
+            {cover && <div className="product-media relative aspect-[3/2] w-[30%] max-w-64 shrink-0 overflow-hidden rounded-2xl border border-border/60 max-sm:mt-8 max-sm:self-start">
+              <Image src={cover.url} alt="" fill sizes="(max-width: 860px) 30vw, 256px" className="object-contain" />
+            </div>}
+          </div>
+        ) : <h1 className="mb-5 text-3xl font-bold tracking-tight text-text-main md:mb-7">{labels.heading}</h1>}
         <div className="grid gap-5 lg:grid-cols-[244px_minmax(0,1fr)] lg:items-start lg:gap-7">
           <aside className="min-w-0 space-y-3 lg:sticky lg:top-24">
             <div className="lg:rounded-[var(--radius-xl)] lg:border lg:border-border/80 lg:bg-surface lg:p-4">
@@ -254,7 +279,7 @@ export default async function ProductsPage({ searchParams }: Props) {
             <CatalogFilters
               key={categorySlug}
               label={labels.categories}
-              activeLabel={activeCategory?.title}
+              activeLabel={activeCategory ? (locale === "en" ? "Change category" : "Kategori değiştir") : undefined}
             >
               <h2 className="mb-3 hidden items-center gap-2 text-sm font-semibold text-text-main lg:flex">
                 <LayoutGrid className="size-4 text-primary" />{" "}
@@ -349,16 +374,15 @@ export default async function ProductsPage({ searchParams }: Props) {
                 <strong className="text-base text-text-main">
                   {totalDocs}
                 </strong>{" "}
-                {labels.foundSuffix} ({labels.page} {currentPage}/
-                {totalPages || 1})
+                {labels.foundSuffix}{totalPages > 1 && ` (${labels.page} ${currentPage}/${totalPages})`}
               </p>
 
-              {(query || categorySlug) && (
+              {query && (
                 <div className="flex flex-wrap gap-2">
                   {query && (
                     <Link
                       href={`${catalogPath}${categorySlug ? `?category=${encodeURIComponent(categorySlug)}` : ""}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-surface-muted px-3 py-1.5 text-xs font-bold text-text-main transition-colors hover:bg-error/10 hover:text-error"
+                      className="inline-flex items-center gap-1.5 [overflow-wrap:anywhere] rounded-lg bg-surface-muted px-3 py-1.5 text-xs font-bold text-text-main transition-colors hover:bg-error/10 hover:text-error"
                     >
                       {labels.searchChip}: &quot;{query}&quot;{" "}
                       <X className="h-3.5 w-3.5" />

@@ -14,7 +14,7 @@
     "build:deploy": "pnpm build",
     "build:debug": "next build --debug-prerender",
     "build:webpack": "next build --webpack",
-    "start": "pnpm db:migrate && next start",
+    "start": "pnpm db:migrate && node scripts/staging-catalog-content/start.mjs && next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
@@ -75,7 +75,7 @@
     "remark-gfm": "^4.0.1",
     "sharp": "0.35.5",
     "tailwind-merge": "^2.6.1",
-    "tar": "^7.5.23",
+    "tar": "8.1.8",
     "typescript": "6.0.3",
     "zod": "4.6.7"
   },

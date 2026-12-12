@@ -13,6 +13,10 @@ export const ContactFormBlock: Block = {
         },
         { name: "description", type: "textarea", label: "Kısa Açıklama" },
         {
+            name: "showCertificates", type: "checkbox", defaultValue: true,
+            label: "Sertifikalar bağlantısını göster",
+        },
+        {
             name: "departments",
             type: "array",
             label: "İletişim Konuları / Departmanlar",
@@ -29,9 +33,9 @@ export const ContactFormBlock: Block = {
             type: "group",
             label: "Hızlı İletişim Bilgileri (Sol Panel)",
             fields: [
-                { name: "phone", type: "text", label: "Acil Destek Hattı" },
-                { name: "email", type: "text", label: "Genel E-Posta" },
-                { name: "descriptionText", type: "textarea", label: "Güven Metni", defaultValue: "Tüm teknik servis talepleri kalite standartlarında kayıt altına alınır." },
+                { name: "phone", type: "text", label: "Telefon", admin: { description: "Boşsa site ayarlarındaki telefon kullanılır." } },
+                { name: "email", type: "text", label: "E-posta", admin: { description: "Boşsa site ayarlarındaki e-posta kullanılır." } },
+                { name: "descriptionText", type: "textarea", label: "Sertifikalar bağlantısı açıklaması (isteğe bağlı)" },
             ],
         },
     ],

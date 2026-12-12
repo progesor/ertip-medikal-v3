@@ -1,4 +1,3 @@
-import { previewContent } from "@/lib/catalog/showroom";
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,7 +14,7 @@ export async function Footer() {
   const settings = await getPublicFooterSettings(locale);
 
   const { footer, general } = settings;
-  const contact = (await previewContent(locale))?.contact ?? settings.contact;
+  const contact = settings.contact;
   const columnCount = footer?.columns?.length || 0;
 
   const gridClasses: Record<number, string> = {
@@ -97,7 +96,7 @@ export async function Footer() {
                       {column.showAddress && contact?.address && (
                         <li className="flex items-start gap-3 text-sm">
                           <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                          <span>{contact.address.replace("Akar Cd.", "Akar Sok.")}</span>
+                          <span>{contact.address}</span>
                         </li>
                       )}
                       {column.showPhone && contact?.phone && (

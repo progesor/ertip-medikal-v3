@@ -37,6 +37,8 @@ export interface Certificate {
   id: string;
   image: { url: string; alt?: string };
   document?: { url: string };
+  documentGroup?: "products" | "quality" | "company" | "distribution" | null;
+  documentLanguage?: "tr" | "en" | "both" | "other" | null;
   name: string;
   issuer?: string;
   description?: string;

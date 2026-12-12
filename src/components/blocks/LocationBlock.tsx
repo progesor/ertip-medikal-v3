@@ -1,4 +1,3 @@
-import { previewContent } from "@/lib/catalog/showroom";
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import type { LocationBlockProps, LocationItem, LocationLayoutMode } from "@/types/location";
@@ -174,7 +173,7 @@ function SingleLocationLayout({
   const mapHref = createMapHref(location);
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-border bg-surface shadow-xl shadow-surface-inverse/5">
+    <article className="overflow-hidden rounded-3xl border border-border bg-surface shadow-sm shadow-surface-inverse/5">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)]">
         <MapFrame
           location={location}
@@ -199,7 +198,7 @@ function SingleLocationLayout({
               href={mapHref}
               target="_blank"
               rel="noreferrer"
-              className="mt-10 inline-flex w-fit items-center gap-2 rounded-[var(--radius)] bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm shadow-primary/20 transition-colors hover:bg-primary/90"
+              className="mt-6 inline-flex w-fit items-center gap-2 rounded-[var(--radius)] bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm shadow-primary/20 transition-colors hover:bg-primary/90"
             >
               {labels.openMap}
               <ArrowUpRight className="h-4 w-4" />
@@ -221,16 +220,11 @@ function resolveLayoutMode(mode: LocationLayoutMode | null | undefined, count: n
 export async function LocationBlock({
   title,
   layoutMode = "auto",
-  locations: cmsLocations,
-}: LocationBlockProps) {
-  if (!cmsLocations?.length) return null;
+  locations, anchor,
+}: LocationBlockProps & { anchor?: string }) {
+  if (!locations?.length) return null;
 
   const locale = await getRequestLocale();
-  const preview = await previewContent(locale);
-  const locations = preview
-    ? cmsLocations.map(location => location.title?.includes("Şişli")
-      ? { ...location, ...preview.contact, ...preview.office } : location)
-    : cmsLocations;
   const labels: LocationLabels =
     locale === "en"
       ? {
@@ -250,19 +244,16 @@ export async function LocationBlock({
   const resolvedLayout = resolveLayoutMode(layoutMode, locations.length);
 
   return (
-    <section className="bg-surface-muted/50 py-12 md:py-16">
+    <section id={anchor} className="scroll-mt-20 bg-surface-muted/50 py-7 md:py-12">
       <div className="container mx-auto max-w-7xl px-4">
         {title && (
-          <div className="mb-8 text-center md:mb-10">
-            <h2 className="text-3xl font-bold tracking-tight text-text-main md:text-4xl">
-              {title}
-            </h2>
-            <div className="mx-auto mt-6 h-1.5 w-20 rounded-full bg-primary" />
-          </div>
+          <h2 className="mb-5 text-balance text-2xl font-bold tracking-tight text-text-main md:mb-8 md:text-3xl">
+            {title}
+          </h2>
         )}
 
         {resolvedLayout === "single-column" && (
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8">
+          <div className="grid grid-cols-1 gap-8">
             {locations.map((location, index) =>
               locations.length === 1 ? (
                 <SingleLocationLayout

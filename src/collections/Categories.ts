@@ -43,15 +43,31 @@ export const Categories: CollectionConfig = {
       admin: { position: "sidebar" },
     },
     {
+      name: "catalogHeading", type: "text", localized: true, label: "Katalog sayfa başlığı",
+      admin: { description: "Boş bırakırsanız kategori adı kullanılır. Arama sonuçlarındaki başlık da bu alandan alınır." },
+    },
+    {
       name: "description",
       type: "textarea",
       label: "Kategori Kısa Açıklaması",
+      admin: { description: "Katalog sayfasında ürünlerden önce gösterilir. Bir veya iki kısa cümle önerilir." },
     },
     {
       name: "image",
       type: "upload",
       relationTo: "media",
       label: "Kategori Görseli",
+    },
+    {
+      type: "collapsible", label: "Ürünler menüsünde gösterim",
+      fields: [
+        {
+          name: "menuOrder", type: "number", min: 1, label: "Menü sırası",
+          admin: { step: 1, description: "Görünmesi için 1 ve üzeri bir sıra girin. Gizlemek için boş bırakın. İki dil için ortaktır." },
+        },
+        { name: "menuLabel", type: "text", localized: true, label: "Kısa menü adı (isteğe bağlı)" },
+        { name: "menuCaption", type: "text", localized: true, label: "Menü açıklaması (isteğe bağlı)" },
+      ],
     },
     {
       name: "productSortMode",

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
 import type { SiteLocale } from "@/lib/i18n/config";
 
-export type MenuGroup = { label: string; href: string; image: string; detail: string };
+export type MenuGroup = { label: string; href: string; image?: string; detail: string };
 
 export function ProductGroups({ groups, close, expanded = false }: { groups: MenuGroup[]; close: () => void; expanded?: boolean }) {
   return (
@@ -15,13 +15,13 @@ export function ProductGroups({ groups, close, expanded = false }: { groups: Men
         <li key={href} className="min-w-0">
           <Link href={href} prefetch={false} onNavigate={close}
             className="group flex h-full min-h-14 items-center gap-2 rounded-xl border border-border/65 bg-surface-muted/50 p-1.5 text-xs font-semibold leading-snug text-text-main transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary sm:gap-3 sm:p-2 sm:text-sm lg:pr-3 lg:text-base">
-            <span className="relative aspect-[3/2] w-[32%] max-w-24 shrink-0 overflow-hidden rounded-lg">
+            {image && <span className="relative aspect-[3/2] w-[32%] max-w-24 shrink-0 overflow-hidden rounded-lg">
               <Image src={image} alt="" fill sizes="(max-width: 640px) 60px, 96px"
                 className="object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105" />
-            </span>
+            </span>}
             <span className="min-w-0 [overflow-wrap:anywhere]">
               {label}
-              {expanded && <span aria-hidden className="mt-1 block text-pretty text-xs font-normal leading-snug text-text-muted">{detail}</span>}
+              {expanded && detail && <span aria-hidden className="mt-1 block text-pretty text-xs font-normal leading-snug text-text-muted">{detail}</span>}
             </span>
             {expanded && <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-primary motion-safe:transition-transform group-hover:translate-x-0.5" />}
           </Link>

@@ -107,10 +107,8 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .pin span, .pin svg { transition: transform 240ms, color 240ms, background 240ms; }
-  .pin span { animation: reveal .55s cubic-bezier(.18,.85,.32,1.28) backwards; }
-  .pin:nth-child(2) span { animation-delay: .14s; }
-  .pin:nth-child(3) span { animation-delay: .28s; }
-  .pin:nth-child(4) span { animation-delay: .42s; }
+  .pin span { animation: revealPin .35s ease-out; }
+  @keyframes revealPin { from { transform: scale(.8); } }
   .callout[open] { animation: reveal .2s ease-out; }
   .callout:modal[open] { animation: openPanel .22s ease-out; }
   @keyframes openPanel { from { opacity: 0; transform: translateY(1rem); } }
@@ -128,6 +126,7 @@
   .copy { padding: 1.75rem 1rem 1.35rem; }
   .title { font-size: clamp(2rem,8.5vw,3.2rem); }
   .intro { font-size: .94rem; max-width: 36rem; padding-right: 0; }
+  .pin span { width: 1.85rem; height: 1.85rem; }
 }
 @media (max-width: 24.49rem) {
   .copy { padding-inline: .875rem; }

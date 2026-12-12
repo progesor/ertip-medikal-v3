@@ -13,15 +13,17 @@ type ContactResponse = {
 };
 
 type ContactFormProps = {
-  departments?: any[];
+  idPrefix?: string;
+  departments?: { label?: string | null }[];
   privacyHref?: string;
   privacyLabel?: string;
 };
 
-export function ContactForm({ departments, privacyHref, privacyLabel }: ContactFormProps) {
+export function ContactForm({ idPrefix = "contact", departments, privacyHref, privacyLabel }: ContactFormProps) {
   const dictionary = useUiDictionary();
   const en = useSiteLocale() === "en";
-  const topics = departments?.length ? departments.map(item => item.label).filter(Boolean)
+  const supplied = [...new Set(departments?.flatMap(row => row.label?.trim() ? [row.label.trim()] : []))];
+  const topics = supplied.length ? supplied
     : en ? ["Sales", "Technical support", "Distribution"] : ["Satış", "Teknik destek", "Bayilik"];
   const params = useSearchParams();
   const initialCode = contactCode(params.get("sku"));
@@ -44,6 +46,11 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
       ? `[${dictionary.contact.departmentPrefix}: ${selectedDepartment}]\n\n${rawMessage}`
       : rawMessage;
 
+    if (finalMessage.length > 5000) {
+      setError(en ? "Please shorten your message. The limit includes the subject and product code." : "Lütfen mesajınızı kısaltın. Konu ve ürün kodu da karakter sınırına dahildir.");
+      setIsSubmitting(false);
+      return;
+    }
     try {
       const response = await fetch("/api/public/contact", {
         method: "POST",
@@ -98,14 +105,14 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative space-y-6">
+    <form onSubmit={handleSubmit} className="relative space-y-4 md:space-y-5">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
       >
-        <label htmlFor="contact-website">Website</label>
+        <label htmlFor={`${idPrefix}-website`}>Website</label>
         <input
-          id="contact-website"
+          id={`${idPrefix}-website`}
           name="website"
           type="text"
           tabIndex={-1}
@@ -131,16 +138,17 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
           </label>)}
         </div>
       </fieldset>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label
-            htmlFor="contact-name"
+            htmlFor={`${idPrefix}-name`}
             className="text-sm font-bold text-text-main"
           >
             {dictionary.contact.name}
           </label>
           <input
-            id="contact-name"
+            id={`${idPrefix}-name`}
+            minLength={2}
             required
             name="name"
             type="text"
@@ -152,13 +160,13 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
         </div>
         <div className="space-y-2">
           <label
-            htmlFor="contact-email"
+            htmlFor={`${idPrefix}-email`}
             className="text-sm font-bold text-text-main"
           >
             {dictionary.contact.email}
           </label>
           <input
-            id="contact-email"
+            id={`${idPrefix}-email`}
             required
             name="email"
             type="email"
@@ -170,16 +178,16 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label
-            htmlFor="contact-phone"
+            htmlFor={`${idPrefix}-phone`}
             className="text-sm font-bold text-text-main"
           >
             {dictionary.contact.phone}
           </label>
           <input
-            id="contact-phone"
+            id={`${idPrefix}-phone`}
             name="phone"
             type="tel"
             maxLength={50}
@@ -190,29 +198,29 @@ export function ContactForm({ departments, privacyHref, privacyLabel }: ContactF
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="contact-product-code" className="text-sm font-bold text-text-main">
+          <label htmlFor={`${idPrefix}-product-code`} className="text-sm font-bold text-text-main">
             {en ? "Product code (optional)" : "Ürün kodu (isteğe bağlı)"}
           </label>
-          <input id="contact-product-code" name="productCode" defaultValue={initialCode} maxLength={80} placeholder="CV-14"
+          <input id={`${idPrefix}-product-code`} name="productCode" defaultValue={initialCode} maxLength={80} placeholder="CV-14"
             className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text-main focus:ring-1 focus:ring-ring" />
         </div>
       </div>
 
       <div className="space-y-2">
         <label
-          htmlFor="contact-message"
+          htmlFor={`${idPrefix}-message`}
           className="text-sm font-bold text-text-main"
         >
           {dictionary.contact.message}
         </label>
         <textarea
-          id="contact-message"
+          id={`${idPrefix}-message`}
           required
           name="message"
-          rows={4}
+          rows={3}
           minLength={5}
           maxLength={5_000}
-          className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-text-main outline-none transition-all placeholder:text-text-muted/50 focus:border-primary focus:ring-1 focus:ring-ring"
+          className="w-full resize-y rounded-xl border border-border bg-background px-4 py-3 text-text-main outline-none transition-all placeholder:text-text-muted/50 focus:border-primary focus:ring-1 focus:ring-ring"
           placeholder={dictionary.contact.messagePlaceholder}
         />
       </div>
