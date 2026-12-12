@@ -107,3 +107,42 @@ test("mobile quote line keeps the selected CMS colour and quantity through editi
   await removeButton.click();
   await expect(page.getByText("1 kalem · 2 adet")).toHaveCount(0);
 });
+
+test("category details leave the first products in view on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tr/products?category=punches");
+  const main = page.getByRole("main");
+  await expect(main.getByText("Ürünü incele", { exact: true }).first()).toBeInViewport();
+  const intro = main.locator("details").filter({ hasText: "Devamını oku" });
+  await intro.getByText("Devamını oku").click();
+  await expect(intro.locator("p")).toBeVisible();
+  await intro.getByText("Daha az göster").click();
+  await expect(intro.locator("p")).toBeHidden();
+});
+
+test("document search and language filters work together and reset", async ({ page }) => {
+  await page.goto("/en/certificates");
+  const main = page.getByRole("main");
+  const documents = main.locator('button[aria-haspopup="dialog"]');
+  await expect(documents).toHaveCount(21);
+  await main.getByRole("searchbox", { name: "Search documents" }).fill("ISO13485");
+  await main.getByLabel("Document language").selectOption({ label: "English" });
+  await expect(documents).toHaveCount(2);
+  await expect(main.getByRole("button", { name: /^ISO 13485.* · English$/ })).toHaveCount(2);
+  await main.getByRole("button", { name: "Clear filters" }).click();
+  await expect(documents).toHaveCount(21);
+});
+
+test("direct contact links are visible before scrolling on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 710 });
+  await page.goto("/tr/contact");
+  const main = page.getByRole("main");
+  await expect(main.locator('a[href^="tel:"]').first()).toBeInViewport();
+  await expect(main.locator('a[href^="mailto:"]').first()).toBeInViewport();
+  const address = main.getByRole("link", { name: "Adres ve çalışma saatleri" });
+  await expect(address).toBeInViewport();
+  const destination = await address.getAttribute("href");
+  expect(destination).toMatch(/^#.+/);
+  await address.click();
+  await expect(page.locator(destination)).toBeInViewport();
+});
