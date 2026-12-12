@@ -19,7 +19,7 @@ async function readProducts(locale: SiteLocale) {
     populate: { media: { filename: true, url: true, mimeType: true, alt: true } },
     select: {
       mainImage: true, catalogImage: true,
-      title: true, slug: true, sku: true, useOptionGalleries: true,
+      title: true, slug: true, sku: true,
       variants: { sku: true, title: true, combinationKey: true, isActive: true },
     },
   });

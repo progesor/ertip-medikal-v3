@@ -3,7 +3,8 @@ import type { CatalogVariant } from "@/types/product-presentation";
 import type { ProductGalleryImage } from "@/types/product-gallery";
 import { parseLegacyAttributes } from "../sku-engine/legacyPunch";
 import { getVariantSelection } from "../sku-engine/storefrontSelection";
-import { publicPhoto } from "./product-media";
+import { resolveVariant } from "./selection";
+import { publicGallery, publicPhoto } from "./product-media";
 import { studioDetails } from "./studio-details";
 
 type Config = Pick<Product, "useOptionGalleries" | "galleryAttribute" | "galleryAttribute2" |
@@ -70,4 +71,17 @@ export function optionGalleryIndex(product: Config, protectedIds: ReadonlySet<st
     if (!selection[first] || (second && !selection[second])) return;
     return groups.get(key(selection[first], second && selection[second]));
   };
+}
+
+// Recheck the current published SKU before using a match from the short-lived search index.
+export function variantCover(
+  product: Config & Pick<Product, "variants">,
+  matched: CatalogVariant,
+  restricted: ReadonlySet<string>,
+) {
+  if (!matched.sku || matched.isActive === false) return;
+  const row = resolveVariant(product.variants ?? [], matched.sku, matched.id ?? "");
+  if (!row) return;
+  return optionGalleryIndex(product, restricted)?.(row)?.images[0]
+    ?? publicGallery(row.variantImages, restricted)[0]?.image;
 }
