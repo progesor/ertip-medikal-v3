@@ -55,7 +55,7 @@ export async function NewsFeedBlock({
   if (isHome && !news.length) return null;
   if (isHome && archive) return (
     <div className="border-y border-surface-inverse-foreground/15 bg-surface-inverse text-surface-inverse-foreground">
-      <Link href={getNewsPath(locale)} className="container mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-4 px-5 py-3 text-sm font-medium hover:underline sm:px-6">
+      <Link href={getNewsPath(locale)} className="container mx-auto flex min-h-12 max-w-7xl items-center justify-between gap-4 px-5 py-3 text-sm font-medium hover:underline sm:px-6">
         {en ? "Browse past congresses and events" : "Geçmiş kongre ve etkinlikleri inceleyin"}
         <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
       </Link>

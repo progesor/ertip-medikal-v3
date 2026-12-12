@@ -61,6 +61,8 @@ for (const locale of ["tr", "en"]) {
     await expect(floating).toBeInViewport();
     await expect(floating).toHaveCSS("position", "fixed");
     await expect(floating).toHaveAttribute("href", await footer.getByRole("link", { name: "WhatsApp" }).getAttribute("href"));
+    const height = () => footer.evaluate(node => node.getBoundingClientRect().height);
+    await expect.poll(height).toBeLessThan(650);
     const group = footer.getByRole("button", { name: locale === "en" ? "Products" : "Ürünler" });
     await group.click();
     await expect(group).toHaveAttribute("aria-expanded", "true");
@@ -74,5 +76,8 @@ for (const locale of ["tr", "en"]) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect(group).toBeHidden();
     await expect(footer.locator('a[href$="/privacy-policy"]')).toBeVisible();
+    await expect.poll(height).toBeLessThan(365);
+    await page.keyboard.press("End");
+    await credit.click({ trial: true });
   });
 }

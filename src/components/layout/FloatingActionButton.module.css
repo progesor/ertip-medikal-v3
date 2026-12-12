@@ -32,9 +32,30 @@
 .action:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 4px; }
 .label, .help { display: none; }
 
-/* Leave room to reach the last legal and designer links at the scroll limit. */
+/* Keep the last links clear of the fixed control without an empty footer row. */
 .action + footer {
-  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  --clear-left: 0px;
+  --clear-right: max(4.25rem, calc(60px + env(safe-area-inset-right, 0px)));
+  padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.action[data-side="bottom-left"] + footer {
+  --clear-left: max(4.25rem, calc(60px + env(safe-area-inset-left, 0px)));
+  --clear-right: 0px;
+}
+
+@media (max-width: 767px) {
+  .action + footer [data-footer-end] {
+    padding-left: var(--clear-left);
+    padding-right: var(--clear-right);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1439px) {
+  .action + footer [data-footer-base] {
+    padding-left: var(--clear-left);
+    padding-right: var(--clear-right);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -89,7 +110,7 @@
   }
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 768px) {
   .action + footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 

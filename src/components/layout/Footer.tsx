@@ -9,7 +9,7 @@ import { FooterMenu } from "./FooterMenu";
 import { contactLink, ActionIcon } from "./FloatingActionButton";
 
 type Entry = { label: string; href: string };
-const link = "inline-flex min-h-11 items-center gap-2 text-sm opacity-80 hover:opacity-100 hover:underline underline-offset-4 md:min-h-9";
+const link = "inline-flex min-h-11 items-center gap-2 text-sm opacity-80 hover:opacity-100 hover:underline underline-offset-4 lg:min-h-[1.875rem]";
 const icon = "size-[17px] shrink-0 opacity-80";
 
 function FooterLinks({ items, legal = false }: { items: Entry[]; legal?: boolean }) {
@@ -99,9 +99,9 @@ export async function Footer() {
   return (
     <footer className="border-t border-surface-inverse-foreground/15 bg-surface-inverse text-surface-inverse-foreground">
       <div className="container mx-auto max-w-7xl px-5 sm:px-6">
-        <div className="grid gap-x-9 pt-7 md:grid-cols-2 md:gap-y-8 md:py-12 lg:grid-cols-[1.15fr_1fr_1fr_1.35fr]">
+        <div className="grid gap-x-9 pt-5 md:grid-cols-2 md:gap-y-5 md:py-7 lg:grid-cols-[1.15fr_1fr_1fr_1.35fr]">
           {(company.length > 0 || socials) && (
-            <div className="pb-4 md:pb-0">
+            <div className="pb-2 md:pb-0">
               {company.map((column, i) => (
                 <div key={column.id || i}>
                   {column.showLogo && logo && (
@@ -109,7 +109,7 @@ export async function Footer() {
                       <Image src={logo} alt={en ? "Ertip Medical" : "Ertıp Medikal"} width={180} height={50} className="h-9 w-auto object-contain md:h-10" />
                     </Link>
                   )}
-                  {column.text && <p className="my-2 max-w-sm text-pretty text-sm leading-relaxed opacity-80 md:my-4">
+                  {column.text && <p className="my-1 max-w-sm text-pretty text-sm leading-relaxed opacity-80 md:my-2">
                     {/çeyrek asır|quarter century/i.test(column.text)
                       ? en ? "Hair transplant instruments, clinical equipment and technical support since 2005."
                         : "2005’ten bu yana saç ekim aletleri, klinik ekipmanları ve teknik destek."
@@ -121,8 +121,8 @@ export async function Footer() {
             </div>
           )}
           {contacts.map((column, i) => (
-            <div key={column.id || i} className="min-w-0 border-t border-surface-inverse-foreground/15 py-5 text-sm md:border-0 md:py-0 lg:order-last">
-              <h2 className="mb-2 text-base font-semibold md:mb-3">{column.title}</h2>
+            <div key={column.id || i} className="min-w-0 border-t border-surface-inverse-foreground/15 py-3 text-sm md:border-0 md:py-0 lg:order-last">
+              <h2 className="mb-1 text-base font-semibold md:mb-2">{column.title}</h2>
               <div className="flex flex-wrap items-center gap-x-5">
                 {column.showPhone && contact?.phone && (
                   <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={link}>
@@ -143,7 +143,7 @@ export async function Footer() {
               {column.showAddress && contact?.address && (
                 <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`}
                   target="_blank" rel="noopener noreferrer"
-                  className="mt-2 flex items-start gap-2.5 leading-relaxed opacity-80 hover:opacity-100 hover:underline">
+                  className="mt-1 flex items-start gap-2.5 leading-relaxed opacity-80 hover:opacity-100 hover:underline">
                   <MapPin aria-hidden className={icon + " mt-0.5"} />
                   <span>{contact.address}
                     <span className="mt-1 flex items-center gap-1 font-medium">
@@ -159,17 +159,17 @@ export async function Footer() {
           ))}
         </div>
 
-        <div className="border-surface-inverse-foreground/15 md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:border-t md:py-3">
+        <div data-footer-base className="border-surface-inverse-foreground/15 md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:border-t md:py-2">
           {legal.length > 0 && (
             <FooterMenu title={en ? "Legal" : "Yasal"} legal>
               <FooterLinks items={legal} legal />
             </FooterMenu>
           )}
-          <div className="flex flex-col gap-1 border-t border-surface-inverse-foreground/15 pt-5 text-xs leading-relaxed md:-order-1 md:border-0 md:pt-0">
+          <div data-footer-end className="flex flex-col gap-1 border-t border-surface-inverse-foreground/15 pt-3 text-xs leading-relaxed md:-order-1 md:border-0 md:pt-0">
             <p className="opacity-70">{footer?.copyright}</p>
           </div>
           {credit && (
-            <div className="flex min-h-11 flex-wrap items-center gap-x-1.5 text-xs">
+            <div data-footer-end className="flex min-h-11 flex-wrap items-center gap-x-1.5 text-xs">
               <span className="opacity-70">{en ? "Web design by" : "Web tasarım"}</span>
               {url ? <a href={url} target="_blank" rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center gap-1 font-semibold hover:underline">
