@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { chairFinishes, chairViews } from "@/lib/catalog/chair-gallery";
 import { VariantBrowser } from "./VariantBrowser";
 import { codeKey, codeMatches, dimensionLabel, resolveVariant, selectionParams } from "@/lib/catalog/selection";
 import { getQuoteCartPath } from "@/lib/i18n/routing";
@@ -452,6 +453,9 @@ export function ProductView({ product }: any) {
     });
   }, [product.gallery, product.title]);
 
+  const chairColour = product.chairModel && selectedAttrs["Döşeme"]
+    ? catalogLabel(selectedAttrs["Döşeme"], locale)
+    : null;
   const variantImages = useMemo(() => {
     if (!Array.isArray(mediaVariant?.variantImages)) return [];
 
@@ -464,17 +468,20 @@ export function ProductView({ product }: any) {
               url: image.url,
               alt:
                 image.alt ||
-                `${product.title} - ${catalogLabel(currentVariant?.title || mediaVariant.title, locale)}`,
+                `${product.title} - ${chairColour || catalogLabel(currentVariant?.title || mediaVariant.title, locale)}`,
             },
           ]
         : [];
     });
-  }, [currentVariant?.title, mediaVariant, product.title, locale]);
+  }, [chairColour, currentVariant?.title, mediaVariant, product.title, locale]);
 
   const hasUpholstery = attributes.some(({ name }) => /renk|döşeme|colou?r|upholstery/i.test(name));
   const selectedPhoto = hasUpholstery && mediaVariant === currentVariant ? variantImages[0] : null;
 
   const displayedProductImages = useMemo(() => {
+    if (product.chairModel && selectedPhoto) {
+      return [selectedPhoto, ...chairViews(product.chairModel, selectedPhoto, locale)];
+    }
     const seenUrls = new Set<string>();
     const hasVariantMedia = variantImages.length > 0;
     const includeMainImage =
@@ -492,6 +499,9 @@ export function ProductView({ product }: any) {
       return true;
     });
   }, [
+    locale,
+    selectedPhoto,
+    product.chairModel,
     mainProductImages,
     product.hideMainImageWhenVariantSelected,
     sharedProductImages,
@@ -580,18 +590,30 @@ export function ProductView({ product }: any) {
         <div id="product-gallery" className="scroll-mt-24 lg:sticky lg:top-24">
         <ProductGallery
           key={
-            hasCompleteVariantSelection && currentVariant
-              ? currentVariant.id || currentVariant.sku
-              : "default"
+            product.chairModel && selectedPhoto
+              ? product.chairModel
+              : hasCompleteVariantSelection && currentVariant
+                ? currentVariant.id || currentVariant.sku
+                : "default"
           }
           images={displayedProductImages}
           productTitle={
             variantImages.length > 0
-              ? `${product.title} - ${catalogLabel(currentVariant?.title, locale)}`
+              ? `${product.title} - ${chairColour || catalogLabel(currentVariant?.title, locale)}`
               : product.title
           }
         />
 
+          {chairColour && selectedPhoto && (
+            <p className="mt-2 text-sm text-text-muted">
+              <strong className="text-text-main">{chairColour}</strong>
+              {" · "}
+              {product.chairModel !== "elegance" && (locale === "en"
+                ? "The base is shown in the same colour as the upholstery. "
+                : "Taban kaplaması döşemeyle aynı renkte gösterilir. ")}
+              {locale === "en" ? "Equipment may vary with your selection." : "Donanım seçiminize göre değişebilir."}
+            </p>
+          )}
           {currentVariant && hasUpholstery && !selectedPhoto && (
             <p className="mt-3 flex gap-2 text-sm text-text-muted"><Info className="size-4 shrink-0" />
               {locale === "en" ? "General product photo. Your selected colour and options are listed in the summary." : "Genel ürün fotoğrafı. Seçtiğiniz renk ve donanımı seçim özetinde görebilirsiniz."}
@@ -665,6 +687,10 @@ export function ProductView({ product }: any) {
                           <input name={`option-${index}`} type="radio" className="peer sr-only"
                             value={value} checked={selectedAttrs[attribute.name] === value} onChange={() => choose(value)} />
                           <span className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-border bg-surface px-4 py-2 text-sm font-bold text-text-muted transition-colors hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
+                            {product.chairModel && attribute.name === "Döşeme" && chairFinishes.has(value) && (
+                              <span aria-hidden="true" className="mr-2 size-3.5 shrink-0 rounded-full border border-current/25"
+                                style={{ backgroundColor: chairFinishes.get(value)?.swatch }} />
+                            )}
                             {catalogLabel(value, locale)}
                           </span>
                         </label>

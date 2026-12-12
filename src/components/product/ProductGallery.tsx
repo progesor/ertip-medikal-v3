@@ -11,11 +11,18 @@ import {
 import { cn } from "@/lib/utils";
 import { useUiDictionary } from "@/providers/SiteLocaleProvider";
 
-type ProductGalleryImage = {
-  url: string;
-  alt?: string;
-  thumbnailUrl?: string;
-};
+import type { ProductGalleryImage } from "@/types/product-gallery";
+
+function focusStyle(image: ProductGalleryImage) {
+  if (!image.focus) return;
+  const { origin, zoom } = image.focus;
+  return {
+    objectFit: "cover" as const,
+    objectPosition: origin,
+    transformOrigin: origin,
+    transform: `scale(${zoom})`,
+  };
+}
 
 type ProductGalleryProps = {
   images: ProductGalleryImage[];
@@ -129,13 +136,15 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
             alt={currentImage.alt || productTitle || dictionary.gallery.productImage}
             fill
             className="object-contain"
-            sizes="(max-width: 1024px) 100vw, 50vw"
+            style={focusStyle(currentImage)}
+            sizes={currentImage.focus ? "1280px" : "(max-width: 1024px) 100vw, 50vw"}
             quality={85}
             preload={normalizedIndex === 0}
           />
 
           {hasMultipleImages && (
             <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border/70 bg-surface/90 px-3 py-1 text-xs font-bold text-text-muted shadow-sm backdrop-blur">
+              {currentImage.focus && <span className="mr-2">{currentImage.focus.label}</span>}
               {normalizedIndex + 1} / {safeImages.length}
             </div>
           )}
@@ -154,7 +163,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
                     ? "border-2 border-primary ring-2 ring-primary/20"
                     : "border border-border hover:border-primary/60",
                 )}
-                aria-label={`${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
+                aria-label={image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
                 aria-pressed={normalizedIndex === index}
               >
                 <Image
@@ -166,7 +175,8 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
                   }
                   fill
                   className="object-contain"
-                  sizes="96px"
+                  style={focusStyle(image)}
+                  sizes={image.focus ? "240px" : "96px"}
                   quality={70}
                 />
               </button>
@@ -180,7 +190,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
           <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 pb-4">
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-surface-inverse-foreground">
-                {productTitle || dictionary.gallery.productImageTitle}
+                {currentImage.focus?.label || productTitle || dictionary.gallery.productImageTitle}
               </p>
               {hasMultipleImages && (
                 <p className="text-xs text-surface-inverse-foreground/60">
@@ -226,8 +236,9 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
               src={currentImage.url}
               alt={currentImage.alt || productTitle || dictionary.gallery.productImage}
               fill
-              className="object-contain p-4 md:p-8"
-              sizes="100vw"
+              className={currentImage.focus ? "" : "object-contain p-4 md:p-8"}
+              style={focusStyle(currentImage)}
+              sizes={currentImage.focus ? "1280px" : "100vw"}
               quality={85}
             />
           </div>
@@ -245,7 +256,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
                       ? "border-2 border-primary"
                       : "border border-surface-inverse-foreground/15 opacity-70 hover:opacity-100",
                   )}
-                  aria-label={`${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
+                  aria-label={image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
                 >
                   <Image
                     src={image.thumbnailUrl || image.url}
@@ -255,8 +266,9 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
                       dictionary.gallery.productThumbnail
                     }
                     fill
-                    className="object-contain p-1"
-                    sizes="64px"
+                    className={image.focus ? "" : "object-contain p-1"}
+                    style={focusStyle(image)}
+                    sizes={image.focus ? "160px" : "64px"}
                     quality={70}
                   />
                 </button>
