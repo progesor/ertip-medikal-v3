@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalendarDays, ArrowRight, SlidersHorizontal } from "lucide-react";
 import type { SiteLocale } from "@/lib/i18n/config";
@@ -112,17 +112,17 @@ export function NewsGridClient({
             const newsHref = getNewsPath(locale, item.slug || String(item.id));
 
             return (
-              <Card
+              <Link
                 key={item.id}
-                className="group overflow-hidden rounded-2xl border-0 bg-surface shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 flex flex-col motion-reduce:transform-none"
+                href={newsHref}
+                prefetch={false}
+                aria-label={item.title}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
-                <Link
-                  href={newsHref}
-                  className="relative block aspect-[16/9] overflow-hidden"
-                >
+                <div className="relative aspect-[16/9] overflow-hidden">
                   <Image
                     src={imageUrl}
-                    alt={item.title}
+                    alt=""
                     fill
                     className="object-contain bg-surface-muted"
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -135,8 +135,7 @@ export function NewsGridClient({
                       </Badge>
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-inverse/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                </Link>
+                </div>
 
                 <CardContent className="flex flex-grow flex-col p-5 md:p-7">
                   <div className="flex items-center gap-2 text-sm text-text-muted mb-4 font-bold">
@@ -144,23 +143,19 @@ export function NewsGridClient({
                     <time dateTime={item.publishedDate}>{formattedDate}</time>
                   </div>
                   <Heading className="mb-4 text-xl font-bold leading-snug transition-colors group-hover:text-primary">
-                    <Link href={newsHref}>{item.title}</Link>
+                    {item.title}
                   </Heading>
                   {item.excerpt && (
                     <p className="text-text-muted line-clamp-2 mb-8 text-base leading-relaxed flex-grow">
                       {item.excerpt}
                     </p>
                   )}
-                  <Link
-                    href={newsHref}
-                    aria-label={`${labels.read} – ${item.title}`}
-                    className="inline-flex items-center text-primary font-black text-sm group/btn mt-auto uppercase tracking-wide"
-                  >
+                  <span className="mt-auto inline-flex items-center text-sm font-semibold text-primary">
                     {labels.read}
-                    <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
-                  </Link>
+                    <ArrowRight aria-hidden className="ml-2 size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+                  </span>
                 </CardContent>
-              </Card>
+              </Link>
             );
           })}
         </div>

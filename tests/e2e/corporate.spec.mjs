@@ -45,4 +45,9 @@ test("the mobile event archive exposes its active filter and can show all events
   expect(await titles.count()).toBeLessThan(total);
   await buttons.first().click();
   await expect(titles).toHaveCount(total);
+  const article = await titles.first().innerText();
+  const card = main.getByRole("link", { name: article, exact: true });
+  await expect(card).toHaveCount(1);
+  await card.click();
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText(article);
 });
