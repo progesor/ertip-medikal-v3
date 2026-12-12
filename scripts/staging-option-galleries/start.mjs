@@ -1,22 +1,15 @@
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
-// One-off staging import. No HTTP endpoint, no client-supplied host.
+// Start the storefront immediately after schema migration. The standalone
+// staging worker publishes each product only after verifying its entire gallery.
 const site = (
   process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
   process.env.NEXT_PUBLIC_SERVER_URL?.trim()
 )?.replace(/\/$/, "");
 if (site === "https://ertip.progesor.net") {
-  const run = spawnSync(
-    process.execPath,
-    [
-      "node_modules/payload/bin.js",
-      "run",
-      "scripts/staging-option-galleries/import.mjs",
-    ],
-    { stdio: "inherit", timeout: 180000 },
-  );
-  if (run.status !== 0)
-    console.error(
-      "Gallery import was skipped. The storefront will still start.",
-    );
+  const run = spawn(process.execPath, [
+    "node_modules/payload/bin.js", "run", "scripts/staging-option-galleries/import.mjs",
+  ], { stdio: ["ignore", "inherit", "inherit"], detached: true, windowsHide: true });
+  run.on("error", (error) => console.error("Gallery worker could not start", error.message));
+  run.unref();
 }

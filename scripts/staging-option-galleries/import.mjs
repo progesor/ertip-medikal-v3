@@ -65,7 +65,8 @@ async function register(payload, source, filename, tr, en) {
       file: { name: filename, mimetype, size: data.length, data },
       overwriteExistingFiles: false,
     }));
-  assert.equal(doc.filename, filename);
+  // A rolled-back deployment may have left an unregistered file. Payload
+  // will reserve a unique name and we still verify the stored image below.
   await verify(payload, doc, data);
   await payload.update({ ...media, id: doc.id, locale: "en", data: en });
   return doc.id;
@@ -175,6 +176,7 @@ export async function run(payload) {
   for (const slug of slugs) {
     try {
       await apply(payload, slug);
+      console.info('Gallery checked', slug);
     } catch (error) {
       errors++;
       console.error(
