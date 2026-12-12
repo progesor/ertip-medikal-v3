@@ -31,6 +31,12 @@
 .row[data-fit="drawer"] > nav,
 .row[data-fit="drawer"] [data-header-search] { display: none; }
 .row[data-fit="drawer"] > :first-child { max-width: min(40%, 20rem); }
+@media (max-width: 22.49rem) {
+  .row { padding-inline: .5rem; gap: .25rem; }
+  .row > :last-child { gap: .25rem; }
+  .row > :last-child > :first-child { padding-inline: .5rem; min-width: 2.5rem; justify-content: center; }
+  .row > :last-child > :first-child svg { display: none; }
+}
 @media (max-width: 39.99rem) {
   .row > :first-child { flex: 1; }
 }

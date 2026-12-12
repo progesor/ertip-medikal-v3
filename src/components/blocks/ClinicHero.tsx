@@ -8,8 +8,8 @@ import { ClinicPoints, CrownFilm } from "./ClinicInteraction";
 import styles from "./ClinicHero.module.css";
 
 const placements = [
-  { slug: "ertip-crown-fue-micromotor-for-long-hair", x: 20, y: 37, tr: "Crown mikromotor", en: "Crown micromotor" },
-  { slug: "ertip-implantation-forceps-with-solid-handle", x: 34, y: 51, tr: "Ekim penseti", en: "Implantation forceps" },
+  { slug: "ertip-crown-fue-micromotor-for-long-hair", x: 16, y: 36, tr: "Crown mikromotor", en: "Crown micromotor" },
+  { slug: "ertip-implantation-forceps-with-solid-handle", x: 38, y: 49, tr: "Ekim penseti", en: "Implantation forceps" },
   { slug: "three-shelf-stainless-steel-z-frame-stand", x: 20, y: 70, tr: "Üç raflı Z sehpa", en: "Three-shelf Z stand" },
   { slug: "comfort-vip-hair-transplant-and-aesthetic-treatment-chair", x: 78, y: 32, tr: "Comfort VIP koltuk", en: "Comfort VIP chair" },
 ];

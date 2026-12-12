@@ -10,9 +10,11 @@ import { stoolPreview } from "@/lib/catalog/stool-photos";
 
 async function readProducts(locale: SiteLocale) {
   const payload = await getPayload({ config: configPromise });
+  // Use the storefront's server-side Local API. Keep the public response an
+  // explicit projection of published products, independent of caller input.
   const { docs } = await payload.find({
     collection: "products", depth: 0, locale, fallbackLocale: false,
-    pagination: false, overrideAccess: false,
+    pagination: false, draft: false,
     where: { _status: { equals: "published" }, slug: { exists: true } },
     select: {
       title: true, slug: true, sku: true, attributes: true,
