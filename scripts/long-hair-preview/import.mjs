@@ -4,15 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { serverEnv } from "../../src/lib/config/env.ts";
-import {
-  createCombinationKey,
-  parseLegacyAttributes,
-  buildLegacyVariantTitle,
-} from "../../src/lib/sku-engine/legacyPunch.ts";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const copy = JSON.parse(readFileSync(path.join(dir, "product.json"), "utf8"));
-const { slug, attributes } = copy;
+const { slug } = copy;
 const photos = [
   "main",
   "edge",
@@ -22,191 +17,246 @@ const photos = [
   "profile",
   "hybrid",
 ];
-const files = [...photos, "desktop", "mobile", "poster"];
-const parsed = parseLegacyAttributes(attributes);
-const variants = parsed[0].values.flatMap((diameter) =>
-  parsed[1].values.map((length) => ({
-    title: buildLegacyVariantTitle(parsed, [diameter, length]),
-    combinationKey: createCombinationKey(parsed, [diameter, length]),
-    isActive: true,
-  })),
-);
-assert.equal(new Set(variants.map((row) => row.combinationKey)).size, 55);
+const stem = "ertip-long-hair-hybrid-";
+const original = (key) => stem + "v1-" + key + ".webp";
+const square = (key) => stem + "v2-" + key + ".webp";
 
 async function publish(payload) {
-  const settings = { depth: 0, fallbackLocale: false, overrideAccess: true };
-  const findProduct = async (name, locale = "tr", draft = false) => {
-    const { docs } = await payload.find({
-      ...settings,
-      collection: "products",
-      locale,
-      where: { slug: { equals: name } },
-      limit: 1,
-      draft,
-    });
-    return docs[0];
+  const settings = {
+    depth: 0,
+    locale: "tr",
+    fallbackLocale: false,
+    overrideAccess: true,
   };
-  for (const locale of ["tr", "en"]) {
+  const opts = { ...settings, collection: "products" };
+  const current = async (locale, draft = false) =>
+    (
+      await payload.find({
+        ...opts,
+        locale,
+        draft,
+        where: { slug: { equals: slug } },
+        limit: 1,
+      })
+    ).docs[0];
+  const item = await current("tr");
+  if (!item) return;
+  const latest = await current("tr", true);
+  if (latest?._status === "draft") return;
+  const english = await current("en");
+  if (
+    !english ||
+    english.id !== item.id ||
+    item.title !== copy.tr.title ||
+    english.title !== copy.en.title ||
+    item.variants?.length !== 55
+  )
+    return;
+  const mediaOpts = { ...settings, collection: "media" };
+  const media = async (id) => payload.findByID({ ...mediaOpts, id });
+  if ((await media(item.promoFilm)).filename !== stem + "v1-desktop.mp4")
+    return;
+  const ids = [item.mainImage, ...item.gallery.map((row) => row.image)];
+  const docs = await Promise.all(ids.map(media));
+  const hasHair = docs[1]?.filename === square("strand");
+  if (hasHair) docs.splice(1, 1);
+  if (docs.length !== photos.length) return;
+  for (const [i, key] of photos.entries()) {
     if (
-      (await findProduct(slug, locale, true)) ||
-      (await findProduct(slug, locale))
+      ![original(key), square(key)].includes(docs[i].filename) ||
+      docs[i].alt !== copy.tr.alt[key]
     )
       return;
   }
-  const slotted = await findProduct(
-    "slotted-motorized-fue-punch-for-long-hair",
-  );
-  const xss = await findProduct("xss-serrated-motorized-fue-punch");
-  const crown = await findProduct("ertip-crown-fue-micromotor-for-long-hair");
-  const category = slotted?.category?.length ? slotted.category : xss?.category;
-  assert.ok(
-    category?.length && category.every(Number.isInteger),
-    "Missing punch category",
-  );
-  const relatedProducts = [crown, slotted, xss]
-    .filter((p) => p?._status === "published")
-    .map((p) => p.id);
-  const media = {};
-  // Only reuse complete, identical assets on retry. Never replace another upload.
-  for (const key of files) {
-    const film = key === "desktop" || key === "mobile";
-    const filename =
-      "ertip-long-hair-hybrid-v1-" + key + (film ? ".mp4" : ".webp");
-    const filePath = path.join(dir, filename);
-    const data = (locale) => ({
-      alt: copy[locale].alt[key],
-      ...(film ? { caption: copy[locale].caption } : {}),
+  for (const [i, key] of photos.entries()) {
+    if (docs[i].filename !== original(key)) continue;
+    const filePath = path.join(dir, square(key));
+    const updated = await payload.update({
+      ...mediaOpts,
+      id: docs[i].id,
+      filePath,
+      overwriteExistingFiles: false,
+      data: { alt: copy.tr.alt[key] },
     });
-    const opts = { ...settings, collection: "media", locale: "tr" };
-    let doc = (
+    assert.equal(updated.filename, square(key));
+    assert.equal(updated.width, updated.height);
+  }
+  let strand;
+  if (!hasHair) {
+    const filename = square("strand");
+    const fromMedia = (
       await payload.find({
-        ...opts,
+        ...mediaOpts,
         where: { filename: { equals: filename } },
         limit: 1,
       })
     ).docs[0];
-    if (doc) {
-      assert.equal(doc.alt, data("tr").alt);
-      assert.ok(
-        readFileSync(
-          path.join(
-            payload.collections.media.config.upload.staticDir,
-            filename,
-          ),
-        ).equals(readFileSync(filePath)),
-      );
-      const other = await payload.findByID({
-        ...opts,
-        locale: "en",
-        id: doc.id,
-      });
-      assert.ok(!other.alt || data("en").alt === other.alt);
-      if (other.alt) {
-        media[key] = doc.id;
-        continue;
-      }
-    } else {
-      doc = await payload.create({
-        ...opts,
-        data: data("tr"),
-        filePath,
+    if (fromMedia) assert.equal(fromMedia.alt, copy.tr.alt.strand);
+    strand =
+      fromMedia ??
+      (await payload.create({
+        ...mediaOpts,
+        data: { alt: copy.tr.alt.strand },
+        filePath: path.join(dir, filename),
         overwriteExistingFiles: false,
-      });
-    }
+      }));
     await payload.update({
-      ...opts,
+      ...mediaOpts,
+      id: strand.id,
       locale: "en",
-      id: doc.id,
-      data: data("en"),
+      data: { alt: copy.en.alt.strand },
     });
-    media[key] = doc.id;
   }
-  const localized = (locale) => {
-    const { title, shortDescription, description, specs, meta } = copy[locale];
-    return {
-      title,
-      shortDescription,
-      description,
-      specs,
-      slug,
-      meta: { ...meta, image: media.hybrid },
-    };
-  };
-  const transactionID = await payload.db.beginTransaction();
-  assert.ok(transactionID);
-  const opts = {
-    ...settings,
-    req: { transactionID },
-    collection: "products",
-    locale: "tr",
-  };
-  try {
-    const item = await payload.create({
-      ...opts,
-      draft: true,
-      data: {
-        ...localized("tr"),
-        _status: "draft",
-        category,
-        relatedProducts,
-        mainImage: media.main,
-        galleryLayout: "right",
-        gallery: photos.slice(1).map((key) => ({ image: media[key] })),
-        promoFilm: media.desktop,
-        promoFilmMobile: media.mobile,
-        promoFilmPoster: media.poster,
-        isOriginalErtipProduct: true,
-        isFeatured: false,
-        attributes,
-        variants,
-        skuRuleProfile: "manual",
-        triggerVariantGeneration: false,
-      },
-    });
-    await payload.update({
-      ...opts,
-      locale: "en",
-      id: item.id,
-      draft: false,
-      data: { ...localized("en"), _status: "published" },
-    });
-    for (const locale of ["tr", "en"]) {
-      const p = await payload.findByID({
+  const fresh = await current("tr", true);
+  if (fresh?.updatedAt !== latest.updatedAt || fresh?._status === "draft")
+    return;
+  for (const [locale, p] of [
+    ["tr", item],
+    ["en", english],
+  ]) {
+    const data = {};
+    if (
+      p.shortDescription !== copy[locale].shortDescription &&
+      p.description.startsWith(
+        locale === "tr"
+          ? "## Uzun saç için iki farklı kenar"
+          : "## Two edge profiles for long hair FUE",
+      )
+    ) {
+      const { shortDescription, description, specs } = copy[locale];
+      Object.assign(data, { shortDescription, description, specs });
+    }
+    if (p.meta?.title === copy[locale].title + " | ERTIP Medikal")
+      data.meta = { ...p.meta, title: copy[locale].meta.title };
+    if (locale === "tr" && strand)
+      data.gallery = [{ image: strand.id }, ...p.gallery];
+    if (Object.keys(data).length)
+      await payload.update({
         ...opts,
         locale,
         id: item.id,
         draft: false,
+        data: { ...data, _status: "published" },
       });
-      assert.equal(p._status, "published");
-      assert.equal(p.slug, slug);
-      assert.equal(p.title, copy[locale].title);
-      assert.equal(p.description, copy[locale].description);
-      assert.equal(p.specs.length, copy[locale].specs.length);
-      assert.equal(p.variants.length, 55);
-      assert.equal(
-        new Set(
-          p.variants.filter((v) => v.isActive).map((v) => v.combinationKey),
-        ).size,
-        55,
-      );
-      assert.equal(p.gallery.length, photos.length - 1);
-      assert.equal(p.promoFilmMobile, media.mobile);
-      assert.equal(p.promoFilm, media.desktop);
-      assert.equal(p.promoFilmPoster, media.poster);
-    }
-    await payload.db.commitTransaction(transactionID);
-    console.info("Hybrid long hair punch published on staging.");
-  } catch (error) {
-    await payload.db.rollbackTransaction(transactionID);
-    throw error;
   }
+  for (const locale of ["tr", "en"]) {
+    const result = await current(locale);
+    assert.equal(result.meta.title, copy[locale].title);
+    assert.equal(result.gallery.length, 7);
+    assert.equal(result.description, copy[locale].description);
+    assert.equal(result.specs.length, copy[locale].specs.length);
+    assert.deepEqual(
+      result.variants.map((v) => v.id),
+      item.variants.map((v) => v.id),
+    );
+    assert.equal(result.variants.length, 55);
+    assert.equal(result.promoFilm, item.promoFilm);
+    assert.equal(result.promoFilmMobile, item.promoFilmMobile);
+    const hair = await payload.findByID({
+      ...mediaOpts,
+      locale,
+      id: result.gallery[0].image,
+    });
+    assert.equal(hair.alt, copy[locale].alt.strand);
+  }
+  console.log("Hybrid square gallery and headings verified");
 }
 
+async function manualGallery(payload, definition) {
+  const { slug, key, title } = definition;
+  const settings = {
+    depth: 0,
+    locale: "tr",
+    fallbackLocale: false,
+    overrideAccess: true,
+  };
+  const opts = { ...settings, collection: "products" };
+  const find = async (draft) =>
+    (
+      await payload.find({
+        ...opts,
+        draft,
+        limit: 1,
+        where: { slug: { equals: slug } },
+      })
+    ).docs[0];
+  const item = await find(false);
+  const latest = await find(true);
+  if (
+    item?.title !== title ||
+    item?._status !== "published" ||
+    latest?._status !== "published"
+  )
+    return;
+  const mediaOpts = { ...settings, collection: "media" };
+  const upload = async (angle, index) => {
+    const filename = "ertip-manual-" + key + "-" + angle + "-v1.webp";
+    const alt = definition.tr[index];
+    const filePath = path.join(dir, filename);
+    const existing = (
+      await payload.find({
+        ...mediaOpts,
+        where: { filename: { equals: filename } },
+        limit: 1,
+      })
+    ).docs[0];
+    if (existing) assert.equal(existing.alt, alt);
+    const doc =
+      existing ||
+      (await payload.create({
+        ...mediaOpts,
+        filePath,
+        data: { alt },
+        overwriteExistingFiles: false,
+      }));
+    const en = await payload.findByID({
+      ...mediaOpts,
+      id: doc.id,
+      locale: "en",
+    });
+    if (!en.alt)
+      await payload.update({
+        ...mediaOpts,
+        id: doc.id,
+        locale: "en",
+        data: { alt: definition.en[index] },
+      });
+    return doc.id;
+  };
+  const mainImage = await upload("main", 0);
+  const detail = await upload("detail", 1);
+  const oldGallery = item.gallery || [];
+  if (mainImage === item.mainImage && oldGallery[0]?.image === detail) return;
+  if ((await find(true))?.updatedAt !== latest.updatedAt) return;
+  // Only these media relationships change. The previous main stays in Media.
+  const gallery = [
+    { image: detail },
+    ...oldGallery.filter(
+      (row) => row.image !== detail && row.image !== mainImage,
+    ),
+  ];
+  await payload.update({
+    ...opts,
+    id: item.id,
+    draft: false,
+    data: { mainImage, gallery, _status: "published" },
+  });
+  const updated = await find(false);
+  assert.equal(updated.mainImage, mainImage);
+  assert.equal(updated.gallery[0].image, detail);
+  assert.deepEqual(updated.variants, item.variants);
+  assert.equal(updated.description, item.description);
+  console.log("Manual gallery ready", slug);
+}
 if (serverEnv.publicSiteUrl === "https://ertip.progesor.net") {
   const config = (await import("../../src/payload.config.ts")).default;
   const payload = await getPayload({ config });
   try {
     await publish(payload);
+    for (const definition of JSON.parse(
+      readFileSync(path.join(dir, "manual.json"), "utf8"),
+    ))
+      await manualGallery(payload, definition);
   } finally {
     await payload.destroy();
   }
