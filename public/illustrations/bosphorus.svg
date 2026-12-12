@@ -23,11 +23,33 @@
       <stop stop-color="#2c5470"/><stop offset=".35" stop-color="#112d4a"/>
       <stop offset=".78" stop-color="#406884"/><stop offset="1" stop-color="#92b5c6"/>
     </linearGradient>
-    <pattern id="district" width="116" height="46" patternUnits="userSpaceOnUse">
-      <path fill="#285578" d="M0 46V19h9v5h8V14h10v6h5v-9h4V7h8v4h3v7h7v8h6V15h12v4h7v-9h9v5h3v6h6v-4h11v10h8v19Z"/>
-      <path stroke="#88b4c9" opacity=".48" stroke-width="1.4" stroke-dasharray="2 4 2 3 3 5" d="M19 18h8m6-4h12m18 5h8m11-6h5M2 23h11m6 0h25m7 5h31m13-6h12M7 33h101M0 38h88"/>
-      <path stroke="#ffdfaf" stroke-width="1.6" d="M2 27h2m27 3h4m2-9h2m34 3h3m19 1h1m-35 9h5m43 2h2"/>
-    </pattern>
+    <!-- Small timber houses, apartment blocks and cypresses on the banks -->
+    <g id="villas">
+      <path fill="currentColor" d="M0-2h83l5 8-7 2-9-1-9 4H38L2 8Z"/>
+      <path fill="#0e2e47" opacity=".1" d="M-4 4L4-1l17 1 7-2 11 3 8-3 20 1 11-1 9 4-2 4-27-1-22 5-16-4L0 6Z"/>
+      <path fill="currentColor" d="M0 0v-11h2v-3h13v3h1V0Zm19 0v-16h15V0Zm19 0v-8h12v-4h15V0Zm29 0v-18h11v6h5V0Z"/>
+      <path fill="#123047" d="M-1-12l5-4h7l6 4zm19-4 8-4 9 4zm18 8 8-4 6 4zm13-4 6-4h5l7 4zm17-6 7-3 7 3z"/>
+      <path fill="#aed0db" opacity=".26" d="M12 0v-12h3V0Zm17 0v-16h5V0Zm32 0v-12h4V0Zm14 0v-18h3V0Z"/>
+      <path stroke="#112e49" stroke-width="2" stroke-dasharray="2 2" d="M2-9h11m-11 5h11m8-9h11m-11 4h11m-11 4h11m8 0h8m4-4h11m-11 5h11m6-11h7m-7 5h7m-7 5h7"/>
+      <path stroke="#ffdc99" stroke-width="1.7" d="M2-9h2m6 5h2m9-9h2m2 4h2m2 4h2m10 0h1.5m10 0h2m6-5h2m7 4h2m2-10h2"/>
+    </g>
+    <g id="grove" fill="currentColor">
+      <path d="M0 0v-6q0-6 7-6c3-8 10-8 12-3 7-2 9 4 10 6 5-7 13-4 15-1 4-1 7 0 7 5V0Z"/>
+      <path d="M5-5q1-23 3-23t2 23zm21 0q1-28 3-28t3 28zm7-2q1-16 2-16t2 16z"/>
+    </g>
+    <g id="town">
+      <path fill="currentColor" d="M2-2l141 1v9L95 22 57 14 5 18Z"/>
+      <use href="#villas" transform="translate(7 0) scale(.76 .88)"/>
+      <use href="#villas" transform="translate(142 0) scale(-.85 1.36)"/>
+      <use href="#grove" transform="translate(41 1) scale(.62)"/>
+      <use href="#grove" transform="translate(127 1) scale(.47)"/>
+    </g>
+    <g id="foundation">
+      <path fill="#0b253e" d="M-37 0h74l3 15h-80z"/>
+      <path fill="#486d85" d="M-40 15l3-15h8l-2 15z"/>
+      <path fill="#6c94aa" d="M-38-2h76v3h-76z"/>
+      <path stroke="#aecddd" stroke-width="1.4" d="M-37-2h74"/>
+    </g>
     <pattern id="tide" width="243" height="31" patternUnits="userSpaceOnUse" patternTransform="skewX(-22)">
       <path stroke="#93d9ed" opacity=".4" d="M0 3h34m9 0h19m28 0h58m45-1h31M14 9h68m22-1h12m8 1h67m8 1h44M4 15h18m46 0h24m3 0h36m28 0h46m7-1h8M0 20h58m36 0h17m22 1h44m8 0h34M26 26h92m8 1h27m18 1h57"/>
       <path stroke="#041f3b" stroke-width="2" opacity=".5" d="M31 6h88m22 0h56M0 12h15m19 0h21m77 1h27m64-1h20M64 19h21m99-1h36M7 24h26m78 0h62M35 30h18"/>
@@ -59,23 +81,54 @@
     <use href="#gull" transform="translate(904 158) scale(.36)"/>
   </g>
   <!-- Ridges on the far shore -->
-  <path fill="#78a4bb" d="M0 388q155-64 253-14t183 10q98-30 164 3t186-8l214-27v104H0z"/>
-  <path fill="#4f7e9d" d="M0 413q75-31 162-13t149-9q65-17 186 18 132 14 180-12t129-8l194-48v107H0z"/>
-  <path stroke="url(#district)" stroke-width="42" opacity=".4" d="M0 426q129-31 292-15t217 16q80 2 186-18t125-5l180-35"/>
-  <path fill="#315f81" d="M0 395q177-58 294 5t191 17q49-23 170 12l143-27q99-44 202-36v88H0z"/>
-  <path fill="url(#district)" d="M0 390q177-58 294 5t191 17q49-23 170 12l143-27q99-44 202-36v88H0z"/>
-  <g transform="translate(925 396)">
-    <path fill="#244969" d="M-51 10v-21h9q3-12 13-13v-10h6a23 23 0 0 1 46 0h7v10q9 0 12 13h9v21z"/>
-    <use href="#minaret" x="-43"/><use href="#minaret" x="43"/>
-    <use href="#minaret" transform="translate(-26 -8) scale(.9)"/><use href="#minaret" transform="translate(26 -8) scale(.9)"/>
-    <path stroke="#264c67" d="M0-54v-15"/><path stroke="#ffe2ab" stroke-dasharray="2 4" stroke-width="3" d="M-17-30h38m-52 15h62"/>
+  <path fill="#749bb1" d="M0 365Q67 334 130 341T240 350Q272 352 296 362T354 378Q387 384 429 385Q470 396 510 397Q551 392 596 406Q626 410 678 386Q690 382 710 381Q751 361 783 364Q809 359 827 353Q860 355 894 345Q930 349 965 334H1000V455H0Z"/>
+  <g opacity=".34" color="#719ab0">
+    <use href="#town" transform="translate(180 375) scale(.54 .47)"/>
+    <use href="#town" transform="translate(258 382) scale(.66 .56)"/>
+    <use href="#town" transform="translate(341 398) scale(.67 .49)"/>
+    <use href="#town" transform="translate(590 413) scale(.5 .4)"/>
+    <use href="#town" transform="translate(655 409) scale(.55 .37)"/>
+    <use href="#town" transform="translate(715 395) scale(.44 .59)"/>
+    <use href="#town" transform="translate(785 380) scale(.52 .41)"/>
+  </g>
+  <path fill="#507f99" d="M0 343q37-19 97-7t94 29q39 1 63 12l54 3q45 18 78 16l41 9q43-9 67 2l42 1q49 17 109 2l16-6q34 0 79-15l68-8q43-16 119-25l45-10 15-7 23 1v110H0Z"/>
+  <g opacity=".6" color="#507f99">
+    <use href="#town" transform="translate(18 366) scale(.82 .54)"/>
+    <use href="#town" transform="translate(128 378) scale(.62 .72)"/>
+    <use href="#town" transform="translate(206 390) scale(.68 .52)"/>
+    <use href="#town" transform="translate(309 400) scale(.49 .3)"/>
+    <use href="#town" transform="translate(418 416) scale(.82 .52)"/>
+    <use href="#town" transform="translate(570 428) scale(.67 .46)"/>
+    <use href="#town" transform="translate(675 411) scale(.65 .5)"/>
+    <use href="#town" transform="translate(815 387) scale(.92 .63)"/>
+  </g>
+  <path fill="#315e7b" d="M0 379l62-8 36 1 59 13 55 4 34 14 72 9 49-11 35 10 51 0 40 11 58-5 50 15 34-3 39-8 34 2 32-18 30-6 32 3 29-19 27-4 42-18 35 4 33-12 32-5v102H0Z"/>
+  <g color="#234966">
+    <use href="#grove" transform="translate(597 448) scale(.64 .36)"/>
+    <use href="#villas" transform="translate(572 440) scale(.69 .48)"/>
+    <use href="#town" transform="translate(623 439) scale(.68 .53)"/>
+    <use href="#town" transform="translate(417 435) scale(.71 .65)"/>
+    <use href="#grove" transform="translate(848 386) scale(.85)"/>
+    <use href="#grove" transform="translate(974 371) scale(.96)"/>
+  </g>
+  <!-- Hillside dome, half-domes and slender minarets -->
+  <g transform="translate(917 391)" fill="#214361">
+    <path d="M-52 14v-24h7q2-12 14-13v-6h7v-6h5q2-15 19-17 17 2 19 17h5v6h7v6q12 1 14 13h7v24z"/>
+    <path d="M-35-16q2-14 14-13 5-8 13-7H9q8 1 11 7 12-1 15 13z" fill="#2f5773"/>
+    <path d="M-17-14q1-11 17-13 15 2 17 13zM-18-35q2-13 18-16-11 5-12 16z" fill="#426987"/>
+    <use href="#minaret" transform="translate(-42 0) scale(.83 .85)"/>
+    <use href="#minaret" transform="translate(42 0) scale(.83 .85)"/>
+    <use href="#minaret" transform="translate(-28 -7) scale(.76 .91)"/>
+    <use href="#minaret" transform="translate(28 -7) scale(.76 .91)"/>
+    <path stroke="#254863" d="M0-51v-10m-15 34v-6m30 6v-6"/>
+    <path stroke="#ffe6b8" stroke-dasharray="1.7 3.2" stroke-width="2" d="M-15-32h31m-9 3h12m-36 0h11m-31 18h77"/>
   </g>
   <!-- Suspension cables and deck -->
   <g stroke="#153e5e">
-    <path d="M0 333Q410 317 412 218Q548 398 809 87Q895 215 1030 273" stroke-width="3"/>
-    <path d="M0 332Q396 316 397 218Q531 391 773 87Q855 214 1010 282" stroke-width="2"/>
-    <path d="M29 332V348M56 330V346M83 329V344M109 327V342M133 325V340M157 322V339M180 320V337M201 317V336M221 314V334M241 311V333M259 308V331M276 304V330M293 300V329M308 296V328M322 292V327M335 288V326M347 283V325M359 278V324M369 273V323M378 268V323M386 262V322M392 257V322M398 251V321M403 245V321M407 238V321M410 232V320M411 225V320M419 227V320M427 236V319M435 244V319M443 251V318M451 258V318M459 263V317M468 269V316M477 273V316M486 277V315M495 279V314M504 282V314M513 283V313M523 284V312M533 284V312M543 283V311M553 282V310M563 280V309M574 277V309M585 273V308M596 269V307M607 264V306M618 258V306M629 252V305M641 245V304M653 237V303M665 229V302M677 219V301M689 209V300M702 199V299M715 187V299M728 175V298M741 162V297M754 149V296M767 134V295M781 119V294M795 103V293M821 104V291M833 120V290M845 135V289M858 150V288M872 165V287M886 178V286M900 191V285M915 204V284M930 215V283M945 227V282M961 237V281M978 247V280M995 256V278M1012 265V277" stroke-width=".9" opacity=".85"/>
-    <path d="M0 332Q410 316 412 217Q548 397 809 86Q895 214 1030 272" stroke="#c7efff" stroke-width="2" stroke-dasharray="2 4"/>
+    <path d="M0 333Q267 359 412 218Q548 398 809 87Q895 215 1030 273" stroke-width="3"/>
+    <path d="M0 331Q252 356 397 218Q525 391 773 87Q855 214 1010 282" stroke-width="2"/>
+    <path d="M19 335V349M38 336V347M56 337V346M74 337V345M91 337V343M109 336V342M126 336V341M143 334V340M159 332V339M175 330V337M191 328V336M206 325V335M222 321V334M237 317V333M251 313V332M265 308V331M279 303V330M293 297V329M306 291V328M319 285V327M332 278V326M344 271V325M356 263V324M368 255V324M380 246V323M391 237V322M401 228V321M419 227V320M427 236V319M435 244V319M443 251V318M451 258V318M459 263V317M468 269V316M477 273V316M486 277V315M495 279V314M504 282V314M513 283V313M523 284V312M533 284V312M543 283V311M553 282V310M563 280V309M574 277V309M585 273V308M596 269V307M607 264V306M618 258V306M629 252V305M641 245V304M653 237V303M665 229V302M677 219V301M689 209V300M702 199V299M715 187V299M728 175V298M741 162V297M754 149V296M767 134V295M781 119V294M795 103V293M821 104V291M833 120V290M845 135V289M858 150V288M872 165V287M886 178V286M900 191V285M915 204V284M930 215V283M945 227V282M961 237V281M978 247V280M995 256V278M1012 265V277" stroke-width=".9" opacity=".85"/>
+    <path d="M0 332Q267 358 412 217Q548 397 809 86Q895 214 1030 272" stroke="#c7efff" stroke-width="2" stroke-dasharray="2 4"/>
   </g>
   <use href="#pylon" transform="translate(404 216) scale(.55 .59)"/>
   <use href="#pylon" transform="translate(791 85)"/>
@@ -83,9 +136,61 @@
   <path stroke="#73accb" stroke-width="2" d="M0 352L1000 280"/>
   <path stroke="#ffdfac" stroke-width="3" stroke-dasharray="2 4 4 5 2 6" d="M0 350L1000 278"/>
   <path stroke="#91dafa" stroke-width="1.5" d="M0 360L1000 288"/>
-  <path fill="#153550" d="M0 402q163-66 288 15t233 13q143 25 229-11t250-5v45H0z"/>
-  <path fill="url(#district)" opacity=".8" d="M0 417q168-64 328 10t202 9q145 18 238-10t232 2v34H0z"/>
-  <path stroke="#ffd5a1" stroke-width="2" stroke-dasharray="4 6 2 4 2 9 1 2 2 3 6 16 3 7" d="M0 445h1000m-972-6h378m305-5h289"/>
+  <!-- Both pylons bear on stone abutments recessed in the shoreline -->
+  <g color="#254963">
+    <use href="#grove" transform="translate(61 398) scale(1.14 .43)"/>
+    <use href="#grove" transform="translate(135 396) scale(1.6 .65)"/>
+    <use href="#grove" transform="translate(262 414) scale(.83 .61)"/>
+    <use href="#grove" transform="translate(357 413) scale(.47 .34)"/>
+    <use href="#grove" transform="translate(435 426) scale(1.34 .24)"/>
+    <use href="#grove" transform="translate(654 442) scale(.81 .46)"/>
+    <use href="#grove" transform="translate(740 412) scale(.74 .44)"/>
+  </g>
+  <path fill="#153850" d="M0 388l126-9 103 30 59-4 28 8 23-4 29 5 18-10h38l15 14 34 6 27 15 25 9H0ZM658 448l32-14 40-6 25-18h66l17-18 37 1 23-8 53-4 49-8v75Z"/>
+  <use href="#foundation" transform="translate(404 401) scale(.56 .72)"/>
+  <use href="#foundation" transform="translate(791 402)"/>
+  <g color="#132f48">
+    <use href="#grove" transform="translate(334 427) scale(.96 .9)"/>
+    <use href="#grove" transform="translate(422 426) scale(.76 .64)"/>
+    <use href="#grove" transform="translate(702 437) scale(.99 .83)"/>
+    <use href="#grove" transform="translate(828 417) scale(.9 1.35)"/>
+    <use href="#grove" transform="translate(917 396) scale(1.1 .74)"/>
+    <use href="#grove" transform="translate(969 387) scale(1.35 1.25)"/>
+  </g>
+  <g color="#476e87">
+    <use href="#town" transform="translate(30 408) scale(.9 1.1)"/>
+    <use href="#town" transform="translate(160 420) scale(.89 .94)"/>
+    <use href="#villas" transform="translate(283 418) scale(.86 .81)"/>
+    <use href="#villas" transform="translate(378 424) scale(.62 .5)"/>
+    <use href="#villas" transform="translate(450 435) scale(.48 .41)"/>
+    <use href="#villas" transform="translate(734 433) scale(.77 .81)"/>
+    <use href="#grove" transform="translate(790 428) scale(.76 .44)" color="#163951"/>
+    <use href="#villas" transform="translate(849 417) scale(.84 1.26)"/>
+    <use href="#town" transform="translate(910 410) scale(.88 .9)"/>
+  </g>
+  <path fill="#172f49" d="M0 412l55-4 49-1 31-3 18 3 15-3 15 8h31l22 5 34-2 48 5 9-3 38 4 44-3 9 2 14 7 19 2 28 9 16 11H0Zm674 38 26-10 44-8 4-4 24 1 25-4 21 3 38-15 20 5 32-12 92-3v46Z"/>
+  <path fill="#0c2942" d="M0 407l83 5 45-7 46 14 93 4 41-11 53 11 38-4 18 5 30 3 32 9 42 13H0ZM649 449l35-8 47-8 67-13 25 2 24-14 43 6 43-10 23-6 44 3v50Z"/>
+  <g color="#102942">
+    <use href="#grove" transform="translate(257 425) scale(1.2 .7)"/>
+    <use href="#grove" transform="translate(369 436) scale(.7 .86)"/>
+    <use href="#grove" transform="translate(813 437) scale(1.2 .8)"/>
+    <use href="#grove" transform="translate(955 418) scale(1.1 .92)"/>
+  </g>
+  <g color="#375879">
+    <use href="#town" transform="translate(45 441)"/>
+    <use href="#villas" transform="translate(207 442) scale(.84 .66)"/>
+    <use href="#town" transform="translate(287 444) scale(.75 .95)"/>
+    <use href="#villas" transform="translate(395 444) scale(.97 .72)"/>
+    <use href="#villas" transform="translate(706 447) scale(.66 .64)"/>
+    <use href="#villas" transform="translate(763 442) scale(.78 .65)"/>
+    <use href="#villas" transform="translate(838 444) scale(1.12 1.15)"/>
+    <use href="#villas" transform="translate(934 444) scale(1.3 1.75)"/>
+  </g>
+  <path fill="#0c223a" d="M0 439l49 2 42-2h59l12-2 28 4 19-2h44l10 2 37-1 20 2 12-3 39 2 41-2 35 2 33 3h21l7 6H0Zm658 9 53-4 24-4h103l56-3h106v11z"/>
+  <path fill="#346282" d="M495 445h188v5H495z"/>
+  <path stroke="#122f49" stroke-width="3" d="M490 444h195"/>
+  <path stroke="#ffd5a1" stroke-width="2" stroke-dasharray="4 6 2 4 2 9 1 2 2 3 6 16 3 7" d="M0 445h478m-421-6h241m434 6h268m-137-6h137"/>
+  <path stroke="#ffcd83" stroke-width="1.3" stroke-dasharray="2 6 1 8 4 7" d="M447 437h68m70 6h106"/>
   <path fill="url(#sea)" d="M0 450h1000v150H0z"/>
   <path fill="url(#tide)" opacity=".7" d="M0 450h1000v150H0z"/>
   <g color="#fec882" opacity=".6">
