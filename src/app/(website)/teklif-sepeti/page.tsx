@@ -177,6 +177,7 @@ export default function QuoteCartPage() {
 
                   return (
                     <article key={`${item.id}-${item.combinationKey || item.sku}-${index}`}
+                      aria-label={[itemTitle, item.sku || catalogLabel(item.variant, locale)].filter(Boolean).join(" · ")}
                       className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-3 p-3 min-[380px]:grid-cols-[6rem_minmax(0,1fr)] min-[380px]:p-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:gap-y-0 sm:p-6 xl:grid-cols-[8rem_minmax(0,1fr)_auto] xl:p-7">
                       <Link href={productHref}
                         className="product-media relative aspect-square w-full overflow-hidden rounded-2xl border border-border/50 transition hover:opacity-85 sm:row-span-2">
@@ -248,7 +249,7 @@ export default function QuoteCartPage() {
                 </div>
               </div>
               <div className="p-4 sm:p-7">
-                <form onSubmit={handleSubmit} className="relative space-y-4">
+                <form onSubmit={handleSubmit} className="relative grid grid-cols-1 gap-4">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
@@ -294,7 +295,7 @@ export default function QuoteCartPage() {
                       placeholder={dictionary.quote.optionalPlaceholder}
                     />
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))] gap-4">
                     <div>
                       <label htmlFor="quote-email" className="mb-2 block text-sm font-bold text-text-main">
                         {dictionary.quote.email}
@@ -346,7 +347,7 @@ export default function QuoteCartPage() {
                       ? dictionary.quote.submitting
                       : <>{dictionary.quote.submit}<Send aria-hidden className="size-[1.125rem]" /></>}
                   </Button>
-                  <p className="mt-4 text-center text-xs leading-relaxed text-text-muted">
+                  <p className="text-center text-xs leading-relaxed text-text-muted">
                     {dictionary.quote.privacy}{" "}
                     <Link href={`/${locale}/privacy-policy`} target="_blank" className="underline underline-offset-2">
                       {locale === "en" ? "Privacy policy" : "Gizlilik politikası"}

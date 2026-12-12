@@ -110,6 +110,10 @@ test("mobile quote line keeps the selected CMS colour and quantity through editi
   await page.getByRole("button", { name: "Seçimi güncelle" }).click();
   await expect(page.locator('main img[alt*="COMFORT"]').first()).toHaveAttribute("src", /image-delivery.*comfort-blue/);
   await expect(page.getByText("1 kalem · 2 adet")).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  for (const input of ["#quote-email", "#quote-phone"]) {
+    await expect.poll(() => page.locator(input).evaluate(field => field.clientWidth)).toBeGreaterThanOrEqual(198);
+  }
   await page.setViewportSize({ width: 320, height: 710 });
   const editButton = page.getByRole("link", { name: "Seçimi düzenle" });
   const removeButton = page.getByRole("button", { name: /teklif sepetinden kaldır/ });
