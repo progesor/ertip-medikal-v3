@@ -1,0 +1,92 @@
+{
+  "comfort-vip-hair-transplant-and-aesthetic-treatment-chair": {
+    "model": "comfort",
+    "photos": {
+      "Beyaz": "chairs/comfort-white.webp",
+      "Mavi": "chairs/comfort-blue.webp",
+      "Bordo": "chairs/comfort-burgundy.webp",
+      "Siyah": "chairs/comfort-black.webp",
+      "Koyu Gri": "chairs/comfort-dark-gray.webp",
+      "Turuncu": "chairs/comfort-orange.webp",
+      "Açık Yeşil": "chairs/comfort-light-green.webp",
+      "Açık Gri": "chairs/comfort-light-gray.webp",
+      "Mürdüm": "chairs/comfort-plum.webp",
+      "Vizon": "chairs/comfort-taupe.webp",
+      "Bej": "chairs/comfort-beige.webp"
+    },
+    "focus": [
+      [
+        81,
+        5
+      ],
+      [
+        58,
+        43
+      ],
+      [
+        67,
+        94
+      ]
+    ]
+  },
+  "elegance-hair-transplant-and-aesthetic-treatment-chair": {
+    "model": "elegance",
+    "photos": {
+      "Beyaz": "chairs/elegance-white.webp",
+      "Mavi": "chairs/elegance-blue.webp",
+      "Bordo": "chairs/elegance-burgundy.webp",
+      "Siyah": "chairs/elegance-black.webp",
+      "Koyu Gri": "chairs/elegance-dark-gray.webp",
+      "Turuncu": "chairs/elegance-orange.webp",
+      "Açık Yeşil": "chairs/elegance-light-green.webp",
+      "Açık Gri": "chairs/elegance-light-gray.webp",
+      "Mürdüm": "chairs/elegance-plum.webp",
+      "Vizon": "chairs/elegance-taupe.webp",
+      "Bej": "chairs/elegance-beige.webp"
+    },
+    "focus": [
+      [
+        83,
+        1
+      ],
+      [
+        62,
+        51
+      ],
+      [
+        75,
+        98
+      ]
+    ]
+  },
+  "luxury-hair-transplant-and-aesthetic-treatment-chair": {
+    "model": "luxury",
+    "photos": {
+      "Beyaz": "chairs/luxury-white.webp",
+      "Mavi": "chairs/luxury-blue.webp",
+      "Bordo": "chairs/luxury-burgundy.webp",
+      "Siyah": "chairs/luxury-black.webp",
+      "Koyu Gri": "chairs/luxury-dark-gray.webp",
+      "Turuncu": "chairs/luxury-orange.webp",
+      "Açık Yeşil": "chairs/luxury-light-green.webp",
+      "Açık Gri": "chairs/luxury-light-gray.webp",
+      "Mürdüm": "chairs/luxury-plum.webp",
+      "Vizon": "chairs/luxury-taupe.webp",
+      "Bej": "chairs/luxury-beige.webp"
+    },
+    "focus": [
+      [
+        85,
+        9
+      ],
+      [
+        59,
+        44
+      ],
+      [
+        67,
+        94
+      ]
+    ]
+  }
+}

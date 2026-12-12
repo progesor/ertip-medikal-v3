@@ -1,3 +1,4 @@
+import { VisualGuideBlock } from "@/blocks/VisualGuideBlock";
 import { SceneBlock, ProductStageBlock, GuideBlock } from "@/blocks/ShowcaseBlocks";
 import type { CollectionConfig } from "payload";
 import { HeroBlock } from "@/blocks/HeroBlock";
@@ -71,6 +72,7 @@ export const Pages: CollectionConfig = {
                 HeroBlock,
                 SceneBlock,
                 ProductStageBlock,
+                VisualGuideBlock,
                 GuideBlock,
                 ContentBlock,
                 MediaTextBlock,

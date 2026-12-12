@@ -3,7 +3,7 @@ import test from "node:test";
 import { contactCode, contactHref, certificateGroup, technicalDepartment } from "../../src/lib/catalog/inquiry";
 import { localizedCatalogHref, shareSelection, resolveVariant } from "../../src/lib/catalog/selection";
 import { presentAttribute, validatePalette } from "../../src/lib/catalog/finish-swatch";
-import stoolPhotos from "../../src/lib/catalog/stool-photos.json";
+import stoolPhotos from "../../scripts/catalog-assets/stool-photos.json";
 
 test("share only the chosen public variant, including its id when two bases share a code", () => {
   const rows = [{ id: "1", sku: "ST-1" }, { id: "2", sku: "ST-1" }, { id: "3", sku: "ST-2" }, { id: "4", sku: "" }];

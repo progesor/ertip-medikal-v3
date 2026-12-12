@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { chairPreview } from "../../src/lib/catalog/chair-photos";
-import { chairViews } from "../../src/lib/catalog/chair-gallery";
+import { optionGalleryIndex, validateGalleries } from "../../src/lib/catalog/option-galleries";
+import assets from "../../scripts/catalog-assets/chair-photos.json";
 
 const models = [
   ["comfort-vip-hair-transplant-and-aesthetic-treatment-chair", "comfort"],
@@ -22,36 +22,37 @@ const attributes = [
 test("the 33 chair photos follow model and upholstery across equipment changes", () => {
   const urls = new Set<string>();
   for (const [slug, model] of models) {
-    const chair = chairPreview(slug, attributes);
-    assert.ok(chair);
-    assert.equal(chair.model, model);
+    const chair = assets[slug as keyof typeof assets];
+    const config = {
+      attributes, galleryAttribute: "Döşeme", useOptionGalleries: true,
+      optionGalleries: Object.entries(chair.photos).map(([primaryValue, file], id) => ({
+        primaryValue, images: [{ id, url: "/showroom/" + file, mimeType: "image/webp", alt: primaryValue, createdAt: "", updatedAt: "" }],
+      })),
+      galleryViews: chair.focus.map(([focusX, focusY], i) => ({
+        label: ["Başlık", "Oturum", "Taban"][i], focusX, focusY, zoom: i ? 1.8 : 2.5,
+      })),
+    };
+    assert.equal(validateGalleries(config.optionGalleries, config), true);
+    const lookup = optionGalleryIndex(config, new Set());
+    assert.ok(lookup);
     assert.ok(existsSync(`public/showroom/chairs/${model}-macro.webp`));
     for (const [colour, tone] of Object.entries(colours)) {
       const combinationKey = JSON.stringify([["id:motor", "3 motorlu"], ["id:colour", colour]]);
-      const photos = chair.photos({ combinationKey, title: "Old title" });
-      assert.deepEqual(photos, chair.photos({ title: colour + " – 4 motorlu" }));
-      const url = photos[0].image.url;
+      const photos = lookup({ combinationKey, title: "Old title" });
+      assert.ok(photos);
+      assert.deepEqual(photos, lookup({ title: colour + " – 4 motorlu" }));
+      const url: string = photos.images[0].url;
       assert.equal(url, `/showroom/chairs/${model}-${tone}.webp`);
       assert.ok(existsSync("public" + url), url);
       urls.add(url);
-      for (const locale of ["tr", "en"] as const) {
-        const views = chairViews(chair.model, { url, alt: colour }, locale);
-        assert.equal(views[0].focus.label, locale === "tr" ? "Başlık" : "Headrest");
-        assert.equal(new Set(views.map(view => view.focus.origin)).size, 3);
-        assert.ok(views.every(view => view.url === url && view.alt.startsWith(colour)));
-      }
+      const views = photos.images.slice(1);
+      assert.equal(views[0].label, "Başlık");
+      assert.equal(new Set(views.map(view => view.focus?.origin)).size, 3);
+      assert.ok(views.every(view => view.url === url));
     }
+    assert.equal(lookup({ title: "Mavi – 3 motorlu", isActive: false }), undefined);
+    assert.equal(lookup({ title: "3 motorlu" }), undefined);
+    assert.equal(lookup({ title: "Bordo", combinationKey: '[["id:colour","Mor"]]' }), undefined);
   }
   assert.equal(urls.size, 33);
-});
-
-test("unavailable colours, inactive rows and unrelated products never inherit a chair photo", () => {
-  const slug = models[0][0];
-  assert.equal(chairPreview("medical-operator-stool-with-t-shaped-backrest", attributes), null);
-  assert.equal(chairPreview(slug, []), null);
-  const chair = chairPreview(slug, attributes);
-  assert.ok(chair);
-  assert.deepEqual(chair.photos({ title: "Mavi – 3 motorlu", isActive: false }), []);
-  assert.deepEqual(chair.photos({ title: "3 motorlu" }), []);
-  assert.deepEqual(chair.photos({ title: "Bordo", combinationKey: '[["id:colour","Mor"]]' }), []);
 });

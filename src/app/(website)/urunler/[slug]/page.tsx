@@ -1,7 +1,7 @@
 import { getThemeSettings } from "@/lib/catalog/theme-settings";
 import { presentAttribute } from "@/lib/catalog/finish-swatch";
-import { chairPreview } from "@/lib/catalog/chair-photos";
-import { stoolPreview } from "@/lib/catalog/stool-photos";
+import { optionGalleryIndex } from "@/lib/catalog/option-galleries";
+import { VisualGuide } from "@/components/blocks/VisualGuide";
 import { productMedia } from "@/lib/catalog/product-media";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import { studioImages } from "@/lib/catalog/showroom";
@@ -12,7 +12,6 @@ import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/button";
@@ -194,12 +193,10 @@ export default async function ProductDetailPage({ params }: Args) {
     studioImages(slug, product.title),
     getThemeSettings(payload),
   ]);
-  const protectedMedia = product.showProductFilm || product.showStudioDetails || product.showCloseUps
+  const protectedMedia = product.useOptionGalleries || product.showProductFilm || product.showStudioDetails || product.showCloseUps
     ? await getProtectedMediaSnapshot(payload) : undefined;
   const { film, closeUp, generalCloseUp, studioGallery } = productMedia(product, protectedMedia?.ids);
-  // studioImages is populated only on the test host. Keep live CMS media authoritative.
-  const chair = studio && chairPreview(slug, product.attributes);
-  const optionPhotos = chair?.photos ?? (studio && stoolPreview(slug, product.attributes));
+  const optionPhotos = protectedMedia && optionGalleryIndex(product, protectedMedia.ids);
   const productForClient = {
     id: product.id, slug: product.slug, title: product.title, description: product.description,
     shortDescription: product.shortDescription, specs: product.specs,
@@ -209,20 +206,20 @@ export default async function ProductDetailPage({ params }: Args) {
     mainImage: studio ?? product.mainImage,
     studioGallery,
     generalCloseUp,
-    chairModel: chair?.model,
     galleryLayout: product.galleryLayout ?? "auto",
-    gallery: optionPhotos ? [] : [...details.map(image => ({ image })), ...(product.gallery ?? [])],
+    gallery: [...details.map(image => ({ image })), ...(product.gallery ?? [])],
     film,
     videoUrl: product.videoUrl,
     isOriginalErtipProduct: product.isOriginalErtipProduct,
     inheritVariantImagesFromPrevious: optionPhotos ? false : product.inheritVariantImagesFromPrevious,
-    hideMainImageWhenVariantSelected: optionPhotos ? true : product.hideMainImageWhenVariantSelected,
+    hideMainImageWhenVariantSelected: product.hideMainImageWhenVariantSelected,
     sku: product.sku,
     variants: product.variants?.map(({ id, sku, title, combinationKey, isActive, variantImages, variantDetail }) =>
       ({
         id, sku, title, combinationKey, isActive,
         detailPhoto: closeUp({ isActive, variantDetail }),
-        variantImages: optionPhotos ? optionPhotos({ title, combinationKey, isActive }) : variantImages,
+        galleryMatch: optionPhotos?.({ title, combinationKey, isActive }),
+        variantImages,
       })),
     publicDocs: publicDocuments(product.publicDocs),
     cartLocalizedIdentity,
@@ -244,15 +241,9 @@ export default async function ProductDetailPage({ params }: Args) {
       }} />
       <ProductView key={product.slug} product={productForClient} />
 
-      {["smooth-edged-manual-fue-punch","star-tipped-manual-fue-punch","v-tipped-manual-beard-fue-punch"].includes(slug) &&
-        <section className="container mx-auto max-w-5xl px-4 pt-8">
-          <h2 className="mb-5 text-2xl font-bold tracking-tight text-text-main">{locale === "en" ? "Compare 0.9 mm manual punch tips" : "0,9 mm manuel Punch uçlarını karşılaştırın"}</h2>
-          <picture>
-            <source media="(max-width: 639px)" srcSet={`/showroom/punch-${locale}-mobile.webp`} />
-            <Image width={1280} height={720} className="h-auto w-full rounded-2xl" src={`/showroom/punch-${locale}.webp`}
-              alt={locale === "en" ? "Smooth 310-900-304, star 310-900 S-304, V-shaped 310-900 B-304" : "Düz 310-900-304, yıldız 310-900 S-304, V uçlu 310-900 B-304"} />
-          </picture>
-        </section>}
+      {product.visualGuides?.map((block, index) => (
+        <VisualGuide key={block.id || index} block={block} />
+      ))}
       {relatedProducts.length > 0 && (
         <section className="border-t border-border mt-12 py-10 md:mt-16 md:py-14 bg-surface-muted/30">
           <div className="container mx-auto px-4 max-w-7xl">

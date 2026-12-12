@@ -1,3 +1,4 @@
+import { VisualGuide } from "./VisualGuide";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import { previewContent } from "@/lib/catalog/showroom";
 import { ClinicHero } from "./ClinicHero";
@@ -67,6 +68,8 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
     switch (block.blockType) {
       case "productScene":
         return <ClinicHero key={key} block={props} first={index === 0} />;
+      case "visualGuide":
+        return <VisualGuide key={key} block={props} />;
       case "productStage":
         return <ProductStage key={key} block={props} />;
       case "actionGuide":

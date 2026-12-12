@@ -321,6 +321,48 @@ export interface Product {
       }[]
     | null;
   /**
+   * Varyantlar ve Stok sekmesindeki bir veya iki özelliğe fotoğraf bağlayın. Kapatınca eşleştirmeler saklanır ve standart galeri kullanılır.
+   */
+  useOptionGalleries?: boolean | null;
+  galleryAttribute?: string | null;
+  galleryAttribute2?: string | null;
+  /**
+   * Eşleşme varsa yalnızca bu satırdaki görseller gösterilir. Eşleşme yoksa önce ilgili varyantın kendi fotoğrafları, yoksa ürün galerisi kullanılır. Önceki satırın fotoğrafı alınmaz.
+   */
+  optionGalleries?:
+    | {
+        primaryValue?: string | null;
+        secondaryValue?: string | null;
+        /**
+         * İlk görsel seçeneğin ana fotoğrafıdır.
+         */
+        images?: (number | Media)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  galleryNote?: string | null;
+  /**
+   * Her eşleşmenin ilk fotoğrafına uygulanır. Aynı açıyla çekilmiş seçeneklerde başlık veya taban gibi ayrıntıları 1’in üzerinde büyüterek galeriye ekleyin.
+   */
+  galleryViews?:
+    | {
+        label?: string | null;
+        /**
+         * 1 tam görsel, 2 iki kat büyütme.
+         */
+        zoom?: number | null;
+        /**
+         * 0 sol, 50 orta, 100 sağ.
+         */
+        focusX?: number | null;
+        /**
+         * 0 üst, 50 orta, 100 alt.
+         */
+        focusY?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Kapatınca dosyalar korunur. Ana filmi kaldırırsanız oynatma düğmesi de kalkar.
    */
   showProductFilm?: boolean | null;
@@ -370,6 +412,22 @@ export interface Product {
          * 0 üst, 50 orta, 100 alt.
          */
         focusY?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Ürün bilgilerinin altına teknik çizim, karşılaştırma veya tanıtım görseli ekleyin. Her dil için ayrı düzenlenir.
+   */
+  visualGuides?:
+    | {
+        enabled?: boolean | null;
+        title: string;
+        description?: string | null;
+        image: number | Media;
+        /**
+         * Boş bırakılırsa telefonda da ana görsel kullanılır.
+         */
+        mobileImage?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -666,6 +724,19 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'productStage';
+          }
+        | {
+            enabled?: boolean | null;
+            title: string;
+            description?: string | null;
+            image: number | Media;
+            /**
+             * Boş bırakılırsa telefonda da ana görsel kullanılır.
+             */
+            mobileImage?: (number | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'visualGuide';
           }
         | {
             eyebrow?: string | null;
@@ -1864,6 +1935,27 @@ export interface ProductsSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
+  useOptionGalleries?: T;
+  galleryAttribute?: T;
+  galleryAttribute2?: T;
+  optionGalleries?:
+    | T
+    | {
+        primaryValue?: T;
+        secondaryValue?: T;
+        images?: T;
+        id?: T;
+      };
+  galleryNote?: T;
+  galleryViews?:
+    | T
+    | {
+        label?: T;
+        zoom?: T;
+        focusX?: T;
+        focusY?: T;
+        id?: T;
+      };
   showProductFilm?: T;
   promoFilm?: T;
   promoFilmMobile?: T;
@@ -1882,6 +1974,16 @@ export interface ProductsSelect<T extends boolean = true> {
         zoom?: T;
         focusX?: T;
         focusY?: T;
+        id?: T;
+      };
+  visualGuides?:
+    | T
+    | {
+        enabled?: T;
+        title?: T;
+        description?: T;
+        image?: T;
+        mobileImage?: T;
         id?: T;
       };
   videoUrl?: T;
@@ -2136,6 +2238,17 @@ export interface PagesSelect<T extends boolean = true> {
                     showFilm?: T;
                     id?: T;
                   };
+              id?: T;
+              blockName?: T;
+            };
+        visualGuide?:
+          | T
+          | {
+              enabled?: T;
+              title?: T;
+              description?: T;
+              image?: T;
+              mobileImage?: T;
               id?: T;
               blockName?: T;
             };

@@ -4,9 +4,9 @@ import { getProductsPath } from "@/lib/i18n/routing";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { catalogSelection, withParams } from "@/lib/catalog/selection";
 import { searchProducts } from "@/lib/catalog/quick-search";
-import { showroomPreview, studioImages } from "@/lib/catalog/showroom";
-import { chairPreview } from "@/lib/catalog/chair-photos";
-import { stoolPreview } from "@/lib/catalog/stool-photos";
+import { studioImages } from "@/lib/catalog/showroom";
+import { optionGalleryIndex } from "@/lib/catalog/option-galleries";
+import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 
 async function readProducts(locale: SiteLocale) {
   const payload = await getPayload({ config: configPromise });
@@ -17,7 +17,7 @@ async function readProducts(locale: SiteLocale) {
     pagination: false, draft: false,
     where: { _status: { equals: "published" }, slug: { exists: true } },
     select: {
-      title: true, slug: true, sku: true, attributes: true,
+      title: true, slug: true, sku: true, attributes: true, useOptionGalleries: true,
       variants: { sku: true, title: true, combinationKey: true, isActive: true },
     },
   });
@@ -44,16 +44,25 @@ export async function GET(request: Request) {
   if ((locale !== "tr" && locale !== "en") || q.length < 2 || q.length > 80) {
     return Response.json([], { status: 400 });
   }
-  const preview = await showroomPreview();
   const found = searchProducts(await products(locale), q).slice(0, 5);
   const suggestions = await Promise.all(found.map(async product => {
-    const { slug, title, attributes } = product;
+    const { slug, title } = product;
     const { matched, matches, params } = catalogSelection(product, q);
-    const option = matched && preview ? (
-      chairPreview(slug, attributes)?.photos(matched)[0] ??
-      stoolPreview(slug, attributes)?.(matched)[0]
-    ) : null;
-    const image = option?.image.url ?? (await studioImages(slug, title))[0]?.url ?? null;
+    let option: string | undefined;
+    if (matched && product.useOptionGalleries) {
+      const payload = await getPayload({ config: configPromise });
+      const [data, { ids }] = await Promise.all([
+        payload.findByID({
+          collection: "products", id: product.id, depth: 1, locale, draft: false, fallbackLocale: false,
+          disableErrors: true,
+          select: { _status: true, attributes: true, useOptionGalleries: true,
+            galleryAttribute: true, galleryAttribute2: true, optionGalleries: true },
+        }),
+        getProtectedMediaSnapshot(payload),
+      ]);
+      if (data?._status === "published") option = optionGalleryIndex(data, ids)?.(matched)?.images[0]?.url;
+    }
+    const image = option ?? (await studioImages(slug, title))[0]?.url ?? null;
     return { title, image, href: withParams(getProductsPath(locale, slug), params),
       sku: matches[0]?.sku ?? product.sku ?? null };
   }));

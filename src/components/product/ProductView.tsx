@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { chairViews } from "@/lib/catalog/chair-gallery";
+import type { GalleryMatch } from "@/lib/catalog/option-galleries";
 import type { presentAttribute } from "@/lib/catalog/finish-swatch";
 import { ProductFacts } from "./ProductFacts";
 import { CopySelection, ProductSupport } from "./SelectionActions";
@@ -497,10 +497,10 @@ export function ProductView({ product }: any) {
     });
   }, [product.gallery, product.title]);
 
-  const chairColour = product.chairModel && selectedAttrs["Döşeme"]
-    ? catalogLabel(selectedAttrs["Döşeme"], locale)
-    : null;
+  const galleryMatch: GalleryMatch | undefined = currentVariant?.galleryMatch;
+  const optionLabel = galleryMatch?.values.map(value => catalogLabel(value, locale)).join(" / ");
   const variantImages = useMemo(() => {
+    if (galleryMatch) return galleryMatch.images;
     if (!Array.isArray(mediaVariant?.variantImages)) return [];
 
     return mediaVariant.variantImages.flatMap((item: any) => {
@@ -512,19 +512,18 @@ export function ProductView({ product }: any) {
               url: image.url,
               alt:
                 image.alt ||
-                `${product.title} - ${chairColour || catalogLabel(currentVariant?.title || mediaVariant.title, locale)}`,
+                `${product.title} - ${catalogLabel(currentVariant?.title || mediaVariant.title, locale)}`,
             },
           ]
         : [];
     });
-  }, [chairColour, currentVariant?.title, mediaVariant, product.title, locale]);
+  }, [galleryMatch, currentVariant?.title, mediaVariant, product.title, locale]);
 
-  const selectedPhoto = hasColorOptions && mediaVariant === currentVariant ? variantImages[0] : null;
+  const selectedPhoto = galleryMatch || (hasColorOptions && mediaVariant === currentVariant)
+    ? variantImages[0] : null;
 
   const displayedProductImages = useMemo(() => {
-    if (product.chairModel && selectedPhoto) {
-      return [selectedPhoto, ...chairViews(product.chairModel, selectedPhoto, locale)];
-    }
+    if (galleryMatch) return galleryMatch.images;
     const seenUrls = new Set<string>();
     const hasVariantMedia = variantImages.length > 0;
     const includeMainImage =
@@ -542,9 +541,7 @@ export function ProductView({ product }: any) {
       return true;
     });
   }, [
-    locale,
-    selectedPhoto,
-    product.chairModel,
+    galleryMatch,
     mainProductImages,
     product.hideMainImageWhenVariantSelected,
     sharedProductImages,
@@ -652,8 +649,8 @@ export function ProductView({ product }: any) {
         <div id="product-gallery" className="scroll-mt-24 lg:sticky lg:top-24">
         <ProductGallery
           key={
-            product.chairModel && selectedPhoto
-              ? product.chairModel
+            galleryMatch?.images.some(image => image.focus)
+              ? "option-gallery"
               : hasCompleteVariantSelection && currentVariant
                 ? currentVariant.id || currentVariant.sku
                 : "default"
@@ -663,21 +660,17 @@ export function ProductView({ product }: any) {
           layout={product.galleryLayout}
           productTitle={
             variantImages.length > 0
-              ? `${product.title} - ${chairColour || catalogLabel(currentVariant?.title, locale)}`
+              ? `${product.title} - ${optionLabel || catalogLabel(currentVariant?.title, locale)}`
               : product.title
           }
         />
 
           <ProductMedia title={product.title} film={product.film} general={product.generalCloseUp} rows={rows} selected={currentVariant}
             select={row => updateSelection(row, undefined, true)} />
-          {chairColour && selectedPhoto && (
+          {galleryMatch?.note && (
             <p className="mt-2 text-sm text-text-muted">
-              <strong className="text-text-main">{chairColour}</strong>
-              {" · "}
-              {product.chairModel !== "elegance" && (locale === "en"
-                ? "The base is shown in the same colour as the upholstery. "
-                : "Taban kaplaması döşemeyle aynı renkte gösterilir. ")}
-              {locale === "en" ? "Equipment may vary with your selection." : "Donanım seçiminize göre değişebilir."}
+              <strong className="text-text-main">{optionLabel}</strong>
+              {" · "}{galleryMatch.note}
             </p>
           )}
           {currentVariant && hasColorOptions && !selectedPhoto && (

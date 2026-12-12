@@ -48,6 +48,7 @@ export function ProductWorkspaceStudio() {
         countDocs(publicDocs, protectedDocs) ||
         countRows(fields, undefined, "publicDocs") +
           countRows(fields, undefined, "protectedDocs"),
+      mappings: get("useOptionGalleries")?.value ? countRows(fields, get("optionGalleries")?.value, "optionGalleries") : 0,
       gallery: countRows(fields, get("gallery")?.value, "gallery"),
       packaging: countRows(fields, get("packaging")?.value, "packaging"),
       specs: countRows(fields, get("specs")?.value, "specs"),
@@ -81,7 +82,7 @@ export function ProductWorkspaceStudio() {
         </div>
         <strong>Medya ve doküman</strong>
         <p>
-          {data.gallery} galeri görseli, {data.docs} doküman
+          {data.gallery} galeri görseli, {data.mappings > 0 && `${data.mappings} eşleştirme, `}{data.docs} doküman
         </p>
       </article>
       <article>

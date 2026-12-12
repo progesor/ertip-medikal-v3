@@ -1,3 +1,5 @@
+import { productVisualGuides } from "@/blocks/VisualGuideBlock";
+import { optionGalleryFields } from "./optionGalleryFields";
 import type { CollectionConfig, TextFieldSingleValidation } from "payload";
 import { validatePalette } from "@/lib/catalog/finish-swatch";
 import { catalogImageField, presentationFields, variantDetailField } from "./productMediaFields";
@@ -292,10 +294,12 @@ export const Products: CollectionConfig = {
             },
           ],
         },
+        { label: "Görsel eşleştirme", fields: optionGalleryFields },
         {
           label: "Video ve detaylar",
           fields: [
             ...presentationFields,
+            productVisualGuides,
             {
               name: "videoUrl",
               type: "text",

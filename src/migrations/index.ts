@@ -30,6 +30,7 @@ import * as migration_20261212_140354_product_films_and_closeups from './2026121
 import * as migration_20261212_163527_product_presentation_controls from './20261212_163527_product_presentation_controls';
 import * as migration_20261212_170309_page_studios from './20261212_170309_page_studios';
 import * as migration_20261212_170801_category_strip_media from './20261212_170801_category_strip_media';
+import * as migration_20261212_173350_option_galleries from './20261212_173350_option_galleries';
 
 export const migrations = [
   {
@@ -190,6 +191,11 @@ export const migrations = [
   {
     up: migration_20261212_170801_category_strip_media.up,
     down: migration_20261212_170801_category_strip_media.down,
-    name: '20261212_170801_category_strip_media'
+    name: '20261212_170801_category_strip_media',
+  },
+  {
+    up: migration_20261212_173350_option_galleries.up,
+    down: migration_20261212_173350_option_galleries.down,
+    name: '20261212_173350_option_galleries'
   },
 ];

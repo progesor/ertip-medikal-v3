@@ -40,6 +40,48 @@ const filmVisible = (data: { showProductFilm?: boolean }) =>
   Boolean(data?.showProductFilm);
 const enlarged = (_: unknown, row: { zoom?: number }) => Number(row?.zoom) > 1;
 
+export const focusFields: Field = {
+  type: "row",
+  fields: [
+    {
+      name: "zoom",
+      type: "number",
+      min: 1,
+      max: 5,
+      defaultValue: 1,
+      label: "Yakınlaştırma",
+      admin: {
+        step: 0.1,
+        description: "1 tam görsel, 2 iki kat büyütme.",
+      },
+    },
+    {
+      name: "focusX",
+      type: "number",
+      min: 0,
+      max: 100,
+      defaultValue: 50,
+      label: "Yatay odak (%)",
+      admin: {
+        condition: enlarged,
+        description: "0 sol, 50 orta, 100 sağ.",
+      },
+    },
+    {
+      name: "focusY",
+      type: "number",
+      min: 0,
+      max: 100,
+      defaultValue: 50,
+      label: "Dikey odak (%)",
+      admin: {
+        condition: enlarged,
+        description: "0 üst, 50 orta, 100 alt.",
+      },
+    },
+  ],
+};
+
 export const presentationFields: Field[] = [
   {
     name: "showProductFilm",
@@ -145,47 +187,7 @@ export const presentationFields: Field[] = [
     fields: [
       { name: "label", type: "text", localized: true, label: "Detay başlığı" },
       upload("image", "Detay fotoğrafı (boşsa ana görsel)", {}),
-      {
-        type: "row",
-        fields: [
-          {
-            name: "zoom",
-            type: "number",
-            min: 1,
-            max: 5,
-            defaultValue: 1,
-            label: "Yakınlaştırma",
-            admin: {
-              step: 0.1,
-              description: "1 tam görsel, 2 iki kat büyütme.",
-            },
-          },
-          {
-            name: "focusX",
-            type: "number",
-            min: 0,
-            max: 100,
-            defaultValue: 50,
-            label: "Yatay odak (%)",
-            admin: {
-              condition: enlarged,
-              description: "0 sol, 50 orta, 100 sağ.",
-            },
-          },
-          {
-            name: "focusY",
-            type: "number",
-            min: 0,
-            max: 100,
-            defaultValue: 50,
-            label: "Dikey odak (%)",
-            admin: {
-              condition: enlarged,
-              description: "0 üst, 50 orta, 100 alt.",
-            },
-          },
-        ],
-      },
+      focusFields,
     ],
   },
 ];

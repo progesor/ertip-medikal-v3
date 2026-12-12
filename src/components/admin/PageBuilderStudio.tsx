@@ -30,6 +30,7 @@ type BlockRow = {
 const blockConfig = {
   certificateGrid: { icon: ShieldCheck, label: "Sertifika" },
   productScene: { icon: LayoutTemplate, label: "Etkileşimli ürün sahnesi" },
+  visualGuide: { icon: Image, label: "Teknik görsel ve karşılaştırma" },
   productStage: { icon: PackageSearch, label: "Ürün tanıtımı ve film" },
   actionGuide: { icon: MousePointerClick, label: "Adımlar ve bağlantılar" },
   contactForm: { icon: MousePointerClick, label: "Talep" },
