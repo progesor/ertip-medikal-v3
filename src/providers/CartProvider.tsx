@@ -1,8 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, ShoppingBag, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, CheckCircle2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,7 +11,7 @@ import type {
   CartItem,
   CartLocalizedIdentity,
 } from "@/types";
-import { upsertCart } from "@/lib/catalog/cart";
+import { cartIdentity, upsertCart } from "@/lib/catalog/cart";
 import { getQuoteCartPath } from "@/lib/i18n/routing";
 import {
   useSiteLocale,
@@ -110,10 +110,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const dictionary = useUiDictionary();
   const [cartReady, setCartReady] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [toast, setToast] = useState<{ show: boolean; item: CartItem | null }>({
-    show: false,
-    item: null,
-  });
+  const [toast, setToast] = useState<{ key: string; path: string } | null>(null);
+  const [paused, setPaused] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const added = toast?.path === pathname ? cartItems.find(row => cartIdentity(row) === toast.key) : undefined;
+
+  useEffect(() => {
+    if (!toast || (paused && toast.path === pathname)) return;
+    const timeout = window.setTimeout(() => setToast(null), toast.path === pathname ? 5000 : 0);
+    return () => window.clearTimeout(timeout);
+  }, [toast, pathname, paused]);
 
   useEffect(() => {
     const hydrateCart = () => {
@@ -138,8 +144,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
 
     if (replace) return;
-    setToast({ show: true, item: { ...item, quantity: 1 } });
-    window.setTimeout(() => setToast({ show: false, item: null }), 4000);
+    setPaused(false);
+    setToast({ key: cartIdentity(item), path: pathname });
   };
 
   const removeFromCart = (index: number) => {
@@ -167,7 +173,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(CART_STORAGE_KEY);
   };
 
-  const toastTitle = toast.item?.localizedIdentity?.[locale]?.title || toast.item?.title;
+  const toastTitle = added?.localizedIdentity?.[locale]?.title || added?.title;
 
   return (
     <CartContext.Provider
@@ -183,49 +189,43 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       {children}
 
       <AnimatePresence>
-        {toast.show && toast.item && pathname !== getQuoteCartPath(locale) && (
+        {added && pathname !== getQuoteCartPath(locale) && (
           <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            role="status"
-            className="fixed inset-x-4 bottom-6 z-50 ml-auto flex max-w-[400px] sm:inset-x-8 items-center gap-4 rounded-[var(--radius-2xl)] border border-border bg-card p-4 text-card-foreground shadow-2xl"
+            initial={{ opacity: 0, y: reducedMotion ? 0 : -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }}
+            transition={{ duration: 0.18 }}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={event => { if (!event.currentTarget.contains(document.activeElement)) setPaused(false); }}
+            onFocus={() => setPaused(true)}
+            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}
+            className="fixed inset-x-3 top-20 z-50 ml-auto max-w-[24rem] overflow-hidden rounded-2xl border border-border bg-surface text-text-main shadow-2xl shadow-surface-inverse/20 sm:inset-x-6 sm:top-24"
           >
-            <div className="relative hidden h-16 w-16 shrink-0 sm:block rounded-[var(--radius-xl)] border border-border bg-surface-muted p-1">
-              <Image
-                src={toast.item.image || "/placeholder.jpg"}
-                alt={dictionary.cart.productAlt}
-                fill
-                className="object-contain"
-                sizes="64px"
-              />
+            <div className="flex items-center gap-3 p-3 pr-10 sm:p-4 sm:pr-11">
+              {added.image && (
+                <div className="product-media relative size-16 shrink-0 overflow-hidden rounded-xl sm:size-[4.5rem]">
+                  <Image src={added.image} alt="" fill className="object-contain" sizes="72px" />
+                </div>
+              )}
+              <div className="min-w-0" role="status" aria-atomic="true">
+                <p className="flex items-center gap-1.5 text-xs font-bold text-success sm:text-sm">
+                  <CheckCircle2 className="size-4 shrink-0" aria-hidden /> {dictionary.cart.added}
+                </p>
+                <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug [overflow-wrap:anywhere]">{toastTitle}</p>
+                <p className="mt-1 text-xs tabular-nums text-text-muted [overflow-wrap:anywhere]">
+                  {added.sku && <span className="font-mono">{added.sku} · </span>}
+                  {locale === "en" ? `In cart (${added.quantity})` : `Sepette ${added.quantity} adet`}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="mb-1 flex items-center gap-1 text-xs font-bold text-success">
-                <CheckCircle2 className="h-4 w-4" /> {dictionary.cart.added}
-              </p>
-              <p className="line-clamp-1 text-sm font-bold text-card-foreground">
-                {toastTitle}
-              </p>
-              <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                {toast.item.sku}
-              </p>
-            </div>
-            <Link
-              href={getQuoteCartPath(locale)}
-              onClick={() => setToast({ show: false, item: null })}
-              className="rounded-[var(--radius)] bg-primary/10 p-3 text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-              aria-label={dictionary.cart.goToCart}
-            >
-              <ShoppingBag className="h-5 w-5" />
+            <Link href={getQuoteCartPath(locale)} onClick={() => setToast(null)}
+              className="flex min-h-11 items-center justify-center gap-2 border-t border-border bg-primary/5 text-sm font-bold text-primary transition hover:bg-primary/10">
+              {dictionary.cart.goToCart}<ArrowRight className="size-4" aria-hidden />
             </Link>
-            <button
-              type="button"
-              onClick={() => setToast({ show: false, item: null })}
-              className="absolute -right-2 -top-2 rounded-full border border-border bg-card p-1 text-muted-foreground shadow-sm transition-colors hover:text-foreground"
-              aria-label={dictionary.cart.closeNotification}
-            >
-              <X className="h-3 w-3" />
+            <button type="button" onClick={() => setToast(null)}
+              className="absolute right-0 top-0 grid size-11 place-items-center text-text-muted hover:text-text-main"
+              aria-label={dictionary.cart.closeNotification}>
+              <X className="size-5" />
             </button>
           </motion.div>
         )}

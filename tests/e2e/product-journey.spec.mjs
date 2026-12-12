@@ -88,9 +88,20 @@ test("an exact SKU uses the CMS option photo in quick search and the catalog", a
 test("mobile quote line keeps the selected CMS colour and quantity through editing", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tr/products/comfort-vip-hair-transplant-and-aesthetic-treatment-chair?sku=CV-15");
-  await page.getByRole("button", { name: "Teklif Sepetine Ekle", exact: true }).click();
+  const add = page.getByRole("button", { name: "Teklif Sepetine Ekle", exact: true });
+  await add.click();
+  await expect(page.getByText("Sepette 1 adet", { exact: false })).toBeVisible();
+  await expect(page).toHaveURL(/products\/comfort-vip-.*sku=CV-15/);
+  await page.getByRole("button", { name: "Bildirimi kapat" }).click();
+  await expect(page.getByRole("link", { name: "Teklif sepetine git" })).toHaveCount(0);
+  await add.click();
+  await expect(page.getByText("Sepette 2 adet", { exact: false })).toBeVisible();
+  await expect(page).toHaveURL(/products\/comfort-vip-.*sku=CV-15/);
+  await page.getByRole("link", { name: "Teklif sepetine git" }).click();
   await expect(page).toHaveURL(/\/tr\/quote-cart$/);
   await expect(page.locator('main img[alt*="COMFORT"]').first()).toHaveAttribute("src", /image-delivery.*comfort-burgundy/);
+  await expect(page.getByText("1 kalem · 2 adet")).toBeVisible();
+  await page.getByRole("button", { name: /miktarını azalt/ }).click();
   await expect(page.getByRole("button", { name: /miktarını azalt/ })).toBeDisabled();
   await page.getByRole("button", { name: /miktarını artır/ }).click();
   await expect(page.getByText("1 kalem · 2 adet")).toBeVisible();

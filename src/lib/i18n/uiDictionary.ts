@@ -15,7 +15,7 @@ export const uiDictionaries = {
     },
     cart: {
       productAlt: "Ürün",
-      added: "Teklif Listesine Eklendi",
+      added: "Teklif sepetine eklendi",
       goToCart: "Teklif sepetine git",
       closeNotification: "Bildirimi kapat",
     },
@@ -88,10 +88,10 @@ export const uiDictionaries = {
         "Teklif listeniz uzman ekibimize başarıyla ulaştı. En kısa sürede sizinle iletişime geçeceğiz.",
       backToCatalog: "Kataloğa Geri Dön",
       title: "Teklif Sepeti",
-      description: "Seçtiğiniz ürünler için fiyat teklifi isteyin.",
+      description: "Ürünleri ve adetleri kontrol edip talebinizi gönderin. Ekibimiz fiyat ve teslimat bilgileri için size ulaşacak.",
       emptyTitle: "Listeniz Şimdilik Boş",
       emptyDescription:
-        "Teklif almak için ürün detay sayfalarından sepetinize ürün ekleyebilirsiniz.",
+        "Katalogdan istediğiniz ürünleri seçip tek bir talepte fiyat teklifi alabilirsiniz.",
       browseProducts: "Ürünleri İncele",
       selectedProducts: "Seçilen Ürünler",
       decreaseQuantitySuffix: "miktarını azalt",
@@ -175,7 +175,7 @@ export const uiDictionaries = {
     },
     cart: {
       productAlt: "Product",
-      added: "Added to Quote List",
+      added: "Added to quote cart",
       goToCart: "Go to quote cart",
       closeNotification: "Close notification",
     },
@@ -248,7 +248,7 @@ export const uiDictionaries = {
         "Your quote list has been successfully sent to our specialist team. We will contact you as soon as possible.",
       backToCatalog: "Back to Catalog",
       title: "Quote Cart",
-      description: "Request a price quote for the products you selected.",
+      description: "Review your products and quantities, then send your request. Our team will contact you about pricing and delivery.",
       emptyTitle: "Your List Is Empty",
       emptyDescription:
         "Add products from their detail pages to request a quote.",

@@ -245,7 +245,7 @@ function focusSection(id: string) {
 }
 
 export function ProductView({ product }: any) {
-  const { addToCart, cartItems } = useCart();
+  const { addToCart, cartItems, cartReady } = useCart();
   const router = useRouter();
   const locale = useSiteLocale();
   const dictionary = useUiDictionary();
@@ -525,7 +525,7 @@ export function ProductView({ product }: any) {
   ]);
 
   const handleAddToCart = () => {
-    if (!canAddToCart || (editId && !editing)) return;
+    if (!cartReady || !canAddToCart || (editId && !editing)) return;
     addToCart({
       variantId: currentVariant?.id || undefined,
       id: String(product.id),
@@ -540,7 +540,6 @@ export function ProductView({ product }: any) {
       image: displayedProductImages[0]?.url || "",
     }, editing);
     if (editing) router.replace(getQuoteCartPath(locale));
-    else router.push(getQuoteCartPath(locale));
   };
 
   return (
@@ -807,9 +806,9 @@ export function ProductView({ product }: any) {
                 </p>
               </div>
             )}
-            {editId && !editing && <p className="mb-3 text-sm">{locale === "en" ? "This line is no longer in your quote list." : "Bu satır artık teklif listenizde değil."}</p>}
+            {cartReady && editId && !editing && <p className="mb-3 text-sm">{locale === "en" ? "This line is no longer in your quote list." : "Bu satır artık teklif listenizde değil."}</p>}
             <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl px-3 text-base font-bold"
-              disabled={!canAddToCart || Boolean(editId && !editing)} onClick={handleAddToCart}>
+              disabled={!cartReady || !canAddToCart || Boolean(editId && !editing)} onClick={handleAddToCart}>
               <ShoppingCart className="size-5 shrink-0" />
               {editing ? (locale === "en" ? "Update selection" : "Seçimi güncelle") : dictionary.product.addToQuoteCart}
             </Button>

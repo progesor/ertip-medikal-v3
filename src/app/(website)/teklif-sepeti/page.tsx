@@ -5,7 +5,14 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  ArrowDown,
+  ArrowLeft,
   ArrowRight,
+  CheckCircle2,
+  ClipboardList,
+  ContactRound,
+  Package,
+  PencilLine,
   Minus,
   Plus,
   Send,
@@ -27,6 +34,7 @@ export default function QuoteCartPage() {
   const { cartReady, cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
   const locale = useSiteLocale();
   const dictionary = useUiDictionary();
+  const en = locale === "en";
   const catalogPath = getProductsPath(locale);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -83,82 +91,80 @@ export default function QuoteCartPage() {
     }
   };
 
-  if (isSuccess) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background py-24">
-        <div className="max-w-lg rounded-[var(--radius-3xl)] border border-border/80 bg-surface p-12 text-center shadow-lg shadow-surface-inverse/5">
-          <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-success/10 text-success">
-            <Send className="h-10 w-10" />
-          </div>
-          <h2 className="mb-4 text-3xl font-black text-text-main">
-            {dictionary.quote.successTitle}
-          </h2>
-          <p className="mb-8 leading-relaxed text-text-muted">
-            {dictionary.quote.successDescription}
-          </p>
-          <Button asChild size="lg" className="h-14 rounded-xl px-8 font-bold">
-            <Link href={catalogPath}>{dictionary.quote.backToCatalog}</Link>
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const summary = en
+    ? `${cartItems.length} line${cartItems.length === 1 ? "" : "s"} · ${total} unit${total === 1 ? "" : "s"}`
+    : `${cartItems.length} kalem · ${total} adet`;
+  const card = "min-w-0 overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-lg shadow-surface-inverse/5";
+  const iconBox = "grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary sm:size-12";
+  const stepper = "grid size-11 place-items-center rounded-xl text-text-main transition hover:bg-surface hover:text-primary disabled:opacity-30";
+  const empty = cartReady && !cartItems.length;
 
   return (
-    <div className="min-h-screen bg-background pb-16 pt-6 md:pt-9">
-      <div className="mb-4 py-2 md:mb-8" data-quote-page>
-        <div className="container mx-auto max-w-7xl px-4 text-center">
-          <h1 className="mb-2 text-3xl font-bold text-text-main">
-            {dictionary.quote.title}
-          </h1>
-          <p className="text-text-muted">{dictionary.quote.description}</p>
-        </div>
-      </div>
-
+    <div className="min-h-[72dvh] bg-surface-muted/60 pb-16 pt-8 sm:pb-24 sm:pt-12" data-quote-page>
       <div className="container mx-auto max-w-7xl px-4">
+        <div className="mb-7 text-center md:mb-10">
+          <h1 className="text-balance text-3xl font-black tracking-tight text-text-main sm:text-4xl">
+            {isSuccess ? dictionary.quote.successTitle : dictionary.quote.title}
+          </h1>
+          <span aria-hidden className="mx-auto mt-4 block h-1.5 w-16 rounded-full bg-primary" />
+          {!empty && !isSuccess && <p className="mx-auto mt-4 max-w-2xl text-balance text-sm leading-relaxed text-text-muted sm:text-base">
+            {dictionary.quote.description}
+          </p>}
+        </div>
+
         {!cartReady ? (
           <div role="status" className="min-h-48 text-center text-text-muted">
-            {locale === "en" ? "Loading your selection…" : "Seçiminiz yükleniyor…"}
+            {en ? "Loading your selection…" : "Seçiminiz yükleniyor…"}
           </div>
-        ) : cartItems.length === 0 ? (
-          <div className="flex flex-col items-center rounded-[var(--radius-3xl)] border border-border/80 bg-surface px-5 py-12 md:p-12 text-center shadow-sm shadow-surface-inverse/5">
-            <ShoppingCart className="mb-6 h-20 w-20 text-text-muted/30" />
-            <h3 className="mb-2 text-2xl font-bold text-text-main">
-              {dictionary.quote.emptyTitle}
-            </h3>
-            <p className="mb-8 text-text-muted">
-              {dictionary.quote.emptyDescription}
+        ) : isSuccess || empty ? (
+          <div className={`${card} mx-auto flex max-w-2xl flex-col items-center px-5 py-12 text-center sm:p-14`}>
+            <div aria-hidden className="relative isolate mb-7 grid h-24 w-40 place-items-center">
+              {isSuccess ? (
+                <span className="grid size-24 place-items-center rounded-full bg-success/10 text-success">
+                  <CheckCircle2 className="size-12" />
+                </span>
+              ) : (
+                <>
+                  <span className="absolute left-2 top-3 grid h-20 w-16 -rotate-[18deg] place-items-center rounded-2xl border border-primary/10 bg-primary/5 text-primary/60">
+                    <Package className="mr-4 size-6" strokeWidth={1.5} />
+                  </span>
+                  <span className="absolute right-2 top-3 grid h-20 w-16 rotate-[18deg] place-items-center rounded-2xl border border-primary/10 bg-primary/5 text-primary/60">
+                    <ClipboardList className="ml-4 size-6" strokeWidth={1.5} />
+                  </span>
+                  <span className="relative grid size-20 place-items-center rounded-3xl border border-border bg-surface text-primary shadow-lg shadow-primary/15">
+                    <ShoppingCart className="size-9" strokeWidth={1.65} />
+                  </span>
+                </>
+              )}
+            </div>
+            {!isSuccess && <h2 className="mb-3 text-balance text-2xl font-bold text-text-main">{dictionary.quote.emptyTitle}</h2>}
+            <p className="mb-7 max-w-sm text-pretty leading-relaxed text-text-muted">
+              {isSuccess ? dictionary.quote.successDescription : dictionary.quote.emptyDescription}
             </p>
-            <Button
-              asChild
-              size="lg"
-              className="h-14 rounded-2xl px-8 font-bold"
-            >
+            <Button asChild size="lg" className="min-h-12 gap-3 rounded-xl px-6 font-bold">
               <Link href={catalogPath}>
-                {dictionary.quote.browseProducts}
-                <ArrowRight className="ml-2 h-5 w-5" />
+                {isSuccess ? dictionary.quote.backToCatalog : dictionary.quote.browseProducts}
+                <ArrowRight aria-hidden className="size-5" />
               </Link>
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-7 xl:gap-12 lg:grid-cols-5">
-            <div className="min-w-0 space-y-4 lg:col-span-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-bold text-text-main sm:text-2xl">{dictionary.quote.selectedProducts}</h2>
-                <p aria-live="polite" className="text-sm font-medium tabular-nums text-text-muted">
-                  {locale === "en"
-                    ? `${cartItems.length} line${cartItems.length === 1 ? "" : "s"} · ${total} unit${total === 1 ? "" : "s"}`
-                    : `${cartItems.length} kalem · ${total} adet`}
-                </p>
+          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,1.52fr)_minmax(23.75rem,1fr)] xl:gap-10">
+            <section aria-labelledby="quote-items" className={card}>
+              <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-5 sm:gap-4 sm:p-7">
+                <span aria-hidden className={iconBox}><ShoppingCart className="size-[1.375rem]" /></span>
+                <div className="min-w-0">
+                  <h2 id="quote-items" className="text-xl font-extrabold tracking-tight text-text-main sm:text-2xl">{dictionary.quote.selectedProducts}</h2>
+                  <p aria-live="polite" className="mt-0.5 text-sm font-medium tabular-nums text-text-muted">{summary}</p>
+                </div>
+                {cartItems.length > 1 && (
+                  <a href="#quote-contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary sm:ml-auto lg:hidden">
+                    {en ? "Skip to contact details" : "İletişim bilgilerine geç"}
+                    <ArrowDown className="size-4" aria-hidden />
+                  </a>
+                )}
               </div>
-              {cartItems.length > 1 && (
-                <a href="#quote-contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary lg:hidden">
-                  {locale === "en" ? "Skip to contact details" : "İletişim bilgilerine geç"}
-                  <ArrowRight className="size-4 rotate-90" aria-hidden />
-                </a>
-              )}
-
-              <div className="divide-y divide-border overflow-hidden rounded-[var(--radius-2xl)] border border-border/80 bg-surface shadow-sm shadow-surface-inverse/5">
+              <div className="divide-y divide-border">
                 {cartItems.map((item, index) => {
                   const localizedIdentity = item.localizedIdentity?.[locale];
                   const itemTitle = localizedIdentity?.title || item.title;
@@ -170,103 +176,79 @@ export default function QuoteCartPage() {
                   selection.set("edit", editId);
 
                   return (
-                    <div
-                      key={`${item.id}-${item.variant}-${index}`}
-                      className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-x-5 sm:p-5"
-                    >
-                      <Link
-                        href={productHref}
-                        className="product-media relative aspect-square w-full overflow-hidden rounded-[var(--radius-xl)] transition-opacity hover:opacity-80"
-                      >
-                        <Image
-                          src={item.image || "/placeholder.jpg"}
-                          alt={itemTitle}
-                          fill
-                          className="object-contain"
-                          sizes="(min-width: 640px) 96px, 72px"
-                        />
+                    <article key={`${item.id}-${item.combinationKey || item.sku}-${index}`}
+                      className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-3 p-3 min-[380px]:grid-cols-[6rem_minmax(0,1fr)] min-[380px]:p-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:gap-y-0 sm:p-6 xl:grid-cols-[8rem_minmax(0,1fr)_auto] xl:p-7">
+                      <Link href={productHref}
+                        className="product-media relative aspect-square w-full overflow-hidden rounded-2xl border border-border/50 transition hover:opacity-85 sm:row-span-2">
+                        {item.image ? <Image src={item.image} alt={itemTitle} fill className="object-contain"
+                          sizes="(min-width: 1280px) 128px, (min-width: 640px) 112px, 96px" />
+                          : <Package className="absolute inset-0 m-auto size-9 text-primary" aria-label={itemTitle} />}
                       </Link>
-
-                      <div className="min-w-0 [overflow-wrap:anywhere]">
-                        <Link href={productHref} className="group/title">
-                          <h3 className="text-base sm:text-lg font-bold text-text-main transition-colors group-hover/title:text-primary">
-                            {itemTitle}
-                          </h3>
-                        </Link>
-                        <p className="mt-1 text-sm text-text-muted">{catalogLabel(item.variant, locale)}</p>
+                      <div className="min-w-0 [overflow-wrap:anywhere] sm:self-end">
+                        <h3 className="text-base font-bold leading-snug text-text-main sm:text-lg">
+                          <Link href={productHref} className="transition-colors hover:text-primary">{itemTitle}</Link>
+                        </h3>
+                        {item.variant && <p className="mt-1.5 text-sm leading-relaxed text-text-muted">{catalogLabel(item.variant, locale)}</p>}
                         {item.sku && (
-                          <span className="mt-2 inline-block rounded-full border border-border bg-surface-muted px-3 py-1 font-mono text-xs font-bold text-text-muted">
-                            SKU: {item.sku}
+                          <span className="mt-2 inline-block max-w-full rounded-lg bg-primary/[0.075] px-2.5 py-1 font-mono text-xs font-semibold text-primary">
+                            <span className="mr-1.5 font-sans text-[0.6875rem]">SKU</span>{item.sku}
                           </span>
                         )}
                       </div>
-
-                      <div className="col-span-full flex flex-wrap items-center justify-end gap-1 min-[380px]:gap-2 border-t border-border/60 pt-2">
+                      <div className="col-span-full flex flex-wrap items-center justify-between gap-1 border-t border-border/60 pt-2 sm:contents">
                         {editId && (item.variantId || item.combinationKey) && (
-                          <Link href={withParams(productPath, selection)}
-                            aria-label={locale === "en" ? "Edit selection" : "Seçimi düzenle"}
-                            className="mr-auto inline-flex min-h-11 items-center text-xs font-semibold text-primary underline underline-offset-4 min-[380px]:text-sm">
-                            <span className="min-[380px]:hidden">{locale === "en" ? "Edit" : "Düzenle"}</span>
-                            <span className="hidden min-[380px]:inline">{locale === "en" ? "Edit selection" : "Seçimi düzenle"}</span>
+                          <Link href={withParams(productPath, selection)} aria-label={en ? "Edit selection" : "Seçimi düzenle"}
+                            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary underline-offset-4 hover:underline min-[380px]:text-sm sm:col-start-2 sm:row-start-2 sm:w-fit sm:self-start">
+                            <PencilLine className="hidden size-4 min-[360px]:block" aria-hidden />
+                            <span className="min-[415px]:hidden">{en ? "Edit" : "Düzenle"}</span>
+                            <span className="hidden min-[415px]:inline">{en ? "Edit selection" : "Seçimi düzenle"}</span>
                           </Link>
                         )}
-                        <div className="flex items-center gap-1 rounded-[var(--radius)] border border-border bg-surface-muted">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuantity(index, (item.quantity || 1) - 1)
-                            }
-                            className="flex size-11 items-center justify-center rounded-[var(--radius)] bg-surface text-text-main hover:text-primary disabled:opacity-35"
-                            disabled={item.quantity <= 1}
-                            aria-label={`${itemTitle} ${dictionary.quote.decreaseQuantitySuffix}`}
-                          >
-                            <Minus className="h-4 w-4" />
-                          </button>
-                          <span className="w-8 text-center font-bold text-text-main">
-                            {item.quantity || 1}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuantity(index, (item.quantity || 1) + 1)
-                            }
-                            className="flex size-11 items-center justify-center rounded-[var(--radius)] bg-surface text-text-main hover:text-primary disabled:opacity-35"
-                            disabled={item.quantity >= 999}
-                            aria-label={`${itemTitle} ${dictionary.quote.increaseQuantitySuffix}`}
-                          >
-                            <Plus className="h-4 w-4" />
+                        <div className="ml-auto flex items-center gap-1 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:gap-2">
+                          <div className="flex items-center rounded-2xl border border-border bg-surface-muted">
+                            <button type="button" className={stepper} disabled={item.quantity <= 1}
+                              onClick={() => updateQuantity(index, item.quantity - 1)}
+                              aria-label={`${itemTitle} ${dictionary.quote.decreaseQuantitySuffix}`}>
+                              <Minus className="size-4" />
+                            </button>
+                            <span className="min-w-8 text-center font-bold tabular-nums text-text-main">{item.quantity}</span>
+                            <button type="button" className={stepper} disabled={item.quantity >= 999}
+                              onClick={() => updateQuantity(index, item.quantity + 1)}
+                              aria-label={`${itemTitle} ${dictionary.quote.increaseQuantitySuffix}`}>
+                              <Plus className="size-4" />
+                            </button>
+                          </div>
+                          <button type="button" onClick={() => removeFromCart(index)}
+                            className="grid size-11 shrink-0 place-items-center rounded-xl text-error/80 transition hover:bg-error/10 hover:text-error"
+                            aria-label={`${itemTitle} ${dictionary.quote.removeProductSuffix}`}>
+                            <Trash2 className="size-[1.125rem]" />
                           </button>
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={() => removeFromCart(index)}
-                          className="flex size-11 shrink-0 items-center justify-center rounded-full text-error transition-all hover:bg-error hover:text-error-foreground"
-                          aria-label={`${itemTitle} ${dictionary.quote.removeProductSuffix}`}
-                        >
-                          <Trash2 className="h-5 w-5" />
-                        </button>
                       </div>
                       {item.quantity > 999 && <p className="col-span-full text-sm text-error">{limitMessage}</p>}
-                    </div>
+                    </article>
                   );
                 })}
               </div>
-              <Link className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4" href={catalogPath}>
-                {dictionary.quote.backToCatalog}
-              </Link>
-            </div>
+              <div className="border-t border-border bg-surface-muted/40 px-4 py-3 sm:px-7">
+                <Link className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary hover:underline hover:underline-offset-4" href={catalogPath}>
+                  <ArrowLeft className="size-4" aria-hidden />{en ? "Add more products" : "Başka ürün ekle"}
+                </Link>
+              </div>
+            </section>
 
-            <div id="quote-contact" className="scroll-mt-24 lg:col-span-2">
-              <div className="rounded-[var(--radius-2xl)] border border-border/80 bg-surface p-4 sm:p-6 shadow-xl shadow-surface-inverse/5">
-                <h2 className="mb-2 text-xl font-bold text-text-main sm:text-2xl">
-                  {dictionary.quote.contactDetails}
-                </h2>
-
-                <p className="mb-6 text-sm leading-relaxed text-text-muted">
-                  {locale === "en" ? "Our team will review your selection and contact you about pricing and delivery. Required fields are marked *." : "Ekibimiz seçiminizi inceleyerek fiyat ve teslimat bilgisi için size ulaşacak. * işaretli alanlar zorunludur."}
-                </p>
-                <form onSubmit={handleSubmit} className="relative space-y-5">
+            <section id="quote-contact" aria-labelledby="quote-heading" className={`${card} scroll-mt-24 [@media(min-width:1024px)_and_(min-height:850px)]:sticky lg:top-24`}>
+              <div className="flex items-center gap-3 border-b border-border px-4 py-5 sm:gap-4 sm:p-7">
+                <span aria-hidden className={iconBox}><ContactRound className="size-[1.375rem]" /></span>
+                <div>
+                  <h2 id="quote-heading" className="text-xl font-extrabold tracking-tight text-text-main sm:text-2xl">
+                    {dictionary.quote.contactDetails}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-text-muted sm:text-sm">{en ? "* Required fields" : "* Zorunlu alanlar"}</p>
+                </div>
+              </div>
+              <div className="p-4 sm:p-7">
+                <form onSubmit={handleSubmit} className="relative space-y-4">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
@@ -282,7 +264,7 @@ export default function QuoteCartPage() {
                   </div>
 
                   {error && (
-                    <div className="rounded-xl border border-error/25 bg-error/10 p-4 text-sm font-semibold text-error">
+                    <div role="alert" className="rounded-xl border border-error/25 bg-error/10 p-4 text-sm font-semibold text-error">
                       {error}
                     </div>
                   )}
@@ -358,13 +340,13 @@ export default function QuoteCartPage() {
                   <Button
                     type="submit"
                     disabled={isSubmitting || overLimit}
-                    className="mt-4 h-14 w-full rounded-xl text-lg font-bold"
+                    className="min-h-[3.25rem] w-full gap-2 rounded-xl py-3.5 text-base font-bold"
                   >
                     {isSubmitting
                       ? dictionary.quote.submitting
-                      : dictionary.quote.submit}
+                      : <>{dictionary.quote.submit}<Send aria-hidden className="size-[1.125rem]" /></>}
                   </Button>
-                  <p className="mt-4 text-center text-xs text-text-muted">
+                  <p className="mt-4 text-center text-xs leading-relaxed text-text-muted">
                     {dictionary.quote.privacy}{" "}
                     <Link href={`/${locale}/privacy-policy`} target="_blank" className="underline underline-offset-2">
                       {locale === "en" ? "Privacy policy" : "Gizlilik politikası"}
@@ -372,7 +354,7 @@ export default function QuoteCartPage() {
                   </p>
                 </form>
               </div>
-            </div>
+            </section>
           </div>
         )}
       </div>
