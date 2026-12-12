@@ -632,6 +632,10 @@ export interface Category {
   description?: string | null;
   image?: (number | null) | Media;
   /**
+   * Bu kategorinin başlığının yanında gösterir. İki dilde de geçerlidir. Menü ve vitrin görsellerini etkilemez.
+   */
+  showCatalogImage?: boolean | null;
+  /**
    * Görünmesi için 1 ve üzeri bir sıra girin. Gizlemek için boş bırakın. İki dil için ortaktır.
    */
   menuOrder?: number | null;
@@ -2130,6 +2134,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   catalogHeading?: T;
   description?: T;
   image?: T;
+  showCatalogImage?: T;
   menuOrder?: T;
   menuLabel?: T;
   menuCaption?: T;

@@ -173,7 +173,7 @@ function SingleLocationLayout({
   const mapHref = createMapHref(location);
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-border bg-surface shadow-sm shadow-surface-inverse/5">
+    <article className="overflow-hidden rounded-3xl border border-border bg-surface shadow-lg shadow-surface-inverse/5">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)]">
         <MapFrame
           location={location}
@@ -244,11 +244,12 @@ export async function LocationBlock({
   const resolvedLayout = resolveLayoutMode(layoutMode, locations.length);
 
   return (
-    <section id={anchor} className="scroll-mt-20 bg-surface-muted/50 py-7 md:py-12">
+    <section id={anchor} className="scroll-mt-20 bg-surface-muted/50 pb-12 pt-4 md:pb-20 md:pt-8">
       <div className="container mx-auto max-w-7xl px-4">
         {title && (
-          <h2 className="mb-5 text-balance text-2xl font-bold tracking-tight text-text-main md:mb-8 md:text-3xl">
+          <h2 className="mb-7 text-balance text-center text-2xl font-bold tracking-tight text-text-main md:mb-10 md:text-4xl">
             {title}
+            <span aria-hidden className="mx-auto mt-5 block h-1.5 w-20 rounded-full bg-primary" />
           </h2>
         )}
 

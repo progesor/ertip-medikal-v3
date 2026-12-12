@@ -46,7 +46,7 @@ Bu bölümü [ürün düzenleyicisindeki Teknik çizimler sekmesinden](urun-gors
 
 **Site Yapılandırması → Site Ayarları** içindeki iletişim alanlarını her dil için doldurun. **İletişim ve Talep Bloğu** içinde telefon ve e-posta boşsa bu bilgiler kullanılır. Bir sayfada farklı bir hat göstermek için modüldeki **Hızlı İletişim Bilgileri** alanlarını doldurun. Bu alanlar formun gönderim adresini değiştirmez.
 
-- **Sertifikalar bağlantısını göster** seçeneği belge sayfasına giden bağlantıyı açar. Açıklama isteğe bağlıdır.
+- **Sertifikalar bağlantısını göster** seçeneği renkli belge kartını açar. Kartın açıklaması isteğe bağlıdır. Telefon ve e-posta mobilde formun üstündedir.
 - **Lokasyon ve İletişim** bölümünü aynı sayfaya eklediğinizde adres kısayolu ilk dolu konum bölümüne gider. Her ofis için çalışma saatini ve harita adresini kontrol edin.
 - Ürün sayfasından gelen ziyaretçinin ürün kodu forma taşınır. Teknik destek seçeneği için konular arasına Türkçede **Teknik destek**, İngilizcede **Technical support** satırı ekleyin.
 
@@ -54,13 +54,14 @@ Bu bölümü [ürün düzenleyicisindeki Teknik çizimler sekmesinden](urun-gors
 
 Her belge için adı, kart görselini ve varsa düzenleyen kurumu belirleyin. Belge grubu filtreler için kullanılır. Grup seçilmezse belge genel listede kalır. **Belgenin yazıldığı dil** alanına taramanın üzerindeki dili girin. Sayfanın Türkçe veya İngilizce olması bu seçimi etkilemez. İki dilde düzenlenmiş tek belge için **Türkçe ve İngilizce** seçin. Dili doğrulayamadığınızda alanı boş bırakın.
 
-Kart açıldığında ziyaretçi varsa PDF dosyasını, yoksa görseli inceler. Yalnızca herkese açık belgeleri kullanın. Arama belge adı, açıklaması ve kurum adını kapsar.
+Kart açıldığında ziyaretçi kapak görselini büyütebilir. Bu nedenle belgenin okunaklı, tam sayfa bir taramasını kullanın. PDF eklerseniz **PDF’i aç** bağlantısı görünür. PDF yoksa **Tam boy aç** ile orijinal görsel açılır. Kurum ve açıklama yalnızca doldurulduğunda gösterilir. Yalnızca herkese açık belgeleri kullanın. Arama belge adı, açıklaması ve kurum adını kapsar.
 
 ## Katalog ve Ürünler menüsü
 
 **Ürün Yönetimi → Kategoriler** bölümünden bir kategori açın.
 
-- **Katalog sayfa başlığı** boşsa kategori adı kullanılır. Kısa açıklama ve kategori görseli ürünlerden önce görünür. Görsel için yatay 3:2 kadraj önerilir.
+- **Katalog sayfa başlığı** boşsa kategori adı kullanılır. Kısa açıklama ürünlerden önce görünür.
+- **Ürünler sayfasında kategori görselini göster** kutusu başlangıçta kapalıdır. İşaretleyip kaydettiğinizde o kategorinin görseli iki dilde de başlığın yanında görünür. Görsel için yatay 3:2 kadraj önerilir. Kutuyu kapatmak menüyü ve vitrinleri etkilemez.
 - **Ürünler menüsünde gösterim** bölümünde bir sıra numarası girin. Küçük sayılar önce görünür. 10, 20, 30 gibi aralıklar bırakabilirsiniz. Sayıyı silerseniz kategori menüden kalkar ve katalogda kalır.
 - Kısa menü adını ve menü açıklamasını iki dilde ayrı düzenleyin. Sıra numarası iki dil için ortaktır. Sayfa içerisindeki kategori vitrinlerinin seçimleri bağımsızdır.
 - Yeni bir kategori için o dilde başlığı ve bağlantısı bulunan en az bir ürün yayımlayın. Yayımlanmış ürün içeren alt kategoriler de hesaba katılır.

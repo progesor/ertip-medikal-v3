@@ -59,6 +59,15 @@ export const Categories: CollectionConfig = {
       label: "Kategori Görseli",
     },
     {
+      name: "showCatalogImage",
+      type: "checkbox",
+      defaultValue: false,
+      label: "Ürünler sayfasında kategori görselini göster",
+      admin: {
+        description: "Bu kategorinin başlığının yanında gösterir. İki dilde de geçerlidir. Menü ve vitrin görsellerini etkilemez.",
+      },
+    },
+    {
       type: "collapsible", label: "Ürünler menüsünde gösterim",
       fields: [
         {

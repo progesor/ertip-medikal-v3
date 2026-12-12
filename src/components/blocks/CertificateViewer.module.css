@@ -1,0 +1,108 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(94vw, 80rem);
+  height: min(92dvh, 60rem);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  background: hsl(var(--surface));
+  color: hsl(var(--text-main));
+  box-shadow: 0 1.75rem 5rem hsl(var(--surface-inverse) / .22);
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(20rem, 32vw, 26rem);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "preview nav" "preview info" "preview actions";
+}
+
+.viewer::backdrop {
+  background: hsl(var(--surface-inverse) / .64);
+  backdrop-filter: blur(9px);
+}
+
+:global(html):has(.viewer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.preview {
+  grid-area: preview;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: hsl(var(--primary) / .115);
+  padding: clamp(1rem, 2vw, 2rem);
+}
+
+.preview[data-zoomed="true"] {
+  padding: 0;
+}
+
+.nav {
+  grid-area: nav;
+  padding: 1.25rem clamp(1.25rem, 2.2vw, 2rem);
+}
+
+.info {
+  grid-area: info;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: 1.25rem clamp(1.25rem, 2.2vw, 2rem);
+}
+
+@media (max-width: 55.99rem) and (orientation: portrait), (max-width: 39.99rem) {
+  .viewer {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .viewer[open] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "nav" "preview" "info" "actions";
+  }
+
+  .nav {
+    padding: max(.5rem, env(safe-area-inset-top)) 1rem .5rem;
+  }
+
+  .info {
+    padding: 1rem 1.25rem .875rem;
+    max-height: 24dvh;
+  }
+
+  .info .kind { display: none; }
+  .info .title { font-size: 1.125rem; margin: 0; }
+  .info .meta { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: .5rem; }
+  .meta dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .meta dd { font-size: .8125rem; }
+  .actions { padding: .75rem 1rem max(.75rem, env(safe-area-inset-bottom)); }
+}
+
+@media (max-height: 32rem) and (min-width: 40rem) {
+  .viewer { width: 100%; height: 100dvh; border-radius: 0; }
+  .viewer[open] { grid-template-columns: minmax(0, 1fr) min(45vw, 21rem); }
+  .info, .nav, .actions { padding: .5rem .875rem; }
+  .info .title { font-size: 1.125rem; margin: .5rem 0; }
+  .info .meta { margin-top: .5rem; }
+  .preview { padding: .5rem; }
+}

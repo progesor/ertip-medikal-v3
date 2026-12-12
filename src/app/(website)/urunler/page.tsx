@@ -37,7 +37,7 @@ const readCatalog = cache(async (locale: SiteLocale, query: string) => {
     where: { slug: { exists: true } },
     pagination: false,
     depth: 0,
-    select: { title: true, slug: true, parent: true, catalogHeading: true, description: true },
+    select: { title: true, slug: true, parent: true, catalogHeading: true, description: true, showCatalogImage: true },
   }), payload.find({
     collection: "products", locale, fallbackLocale: false, depth: 0, pagination: false,
     where: { _status: { equals: "published" }, slug: { exists: true } },
@@ -156,7 +156,7 @@ export default async function ProductsPage({ searchParams }: Props) {
   );
   const intro = categoryIntro(query ? "" : activeCategory?.description);
   const categoryIds = categoryScope(categories, activeCategory);
-  const cover = activeCategory && !query ? await Promise.all([
+  const cover = activeCategory?.showCatalogImage === true && !query ? await Promise.all([
     payload.findByID({ collection: "categories", id: activeCategory.id, locale, fallbackLocale: false, depth: 1, select: { image: true } }),
     getProtectedMediaSnapshot(payload),
   ]).then(([record, restricted]) => publicPhoto(record.image, restricted.ids)) : undefined;
