@@ -43,7 +43,7 @@ export async function ClinicHero({ locale }: { locale: SiteLocale }) {
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold lg:mt-7">
             <Link href={getProductsPath(locale)} className="group inline-flex min-h-12 items-center gap-3 rounded-[var(--radius)] bg-primary px-5 text-primary-foreground transition-colors hover:bg-primary/90">
-              {en ? "Browse products" : "Ürünleri incele"}
+              {en ? "View products" : "Ürünleri incele"}
               <ArrowRight aria-hidden className="size-4 motion-safe:transition-transform group-hover:translate-x-1" />
             </Link>
             <CrownFilm locale={locale} />

@@ -213,7 +213,9 @@ export async function ProductCategoryShowcaseBlock({
                       className="object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
                       : <FolderOpen className="size-8 text-text-muted" aria-hidden />}
                   </div>
-                  <h3 className="mt-3 text-balance text-sm font-semibold leading-snug xl:text-base">{category.title}</h3>
+                  <h3 className="mt-3 text-balance text-sm font-semibold leading-snug xl:text-base">
+                    {legacy ? featuredGroups.find(group => group.slug === category.slug)?.[locale] ?? category.title : category.title}
+                  </h3>
                 </Link>
               );
             })}

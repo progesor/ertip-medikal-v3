@@ -117,7 +117,7 @@ export default async function ProductsPage({ searchParams }: Props) {
     select: {
       category: true,
       title: true,
-      ...(query ? { sku: true, variants: { sku: true, title: true, isActive: true } } : {}),
+      ...(query ? { slug: true, sku: true, variants: { sku: true, title: true, isActive: true } } : {}),
     },
   })]);
   const groups = new Set(index.flatMap(item => item.category?.map(id => typeof id === "number" ? id : id.id) ?? []));

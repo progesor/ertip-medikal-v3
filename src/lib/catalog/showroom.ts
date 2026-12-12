@@ -22,7 +22,7 @@ export const featuredGroups = [
   { slug: "forceps", tr: "Pensetler", en: "Forceps" },
   { slug: "sapphire-blades-and-holders", tr: "Safir bıçaklar", en: "Sapphire blades" },
   { slug: "dhi-choi-implanters", tr: "DHI kalemleri", en: "DHI implanters" },
-  { slug: "medical-chairs-and-tables", tr: "Koltuk ve sehpa", en: "Chairs and tables" },
+  { slug: "medical-chairs-and-tables", tr: "Koltuk ve sehpalar", en: "Chairs and tables" },
 ];
 
 export function categoryPhoto(slug: string, title: string) {
