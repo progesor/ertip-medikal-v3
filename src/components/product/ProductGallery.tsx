@@ -34,6 +34,7 @@ type ProductGalleryProps = {
 };
 
 export function ProductGallery({ images, productTitle, layout = "bottom" }: ProductGalleryProps) {
+  const opener = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const swiped = useRef(false);
@@ -131,6 +132,13 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
     };
   }, [isFullscreenOpen]);
 
+  // Restore focus after React has removed the dialog and its inert background.
+  useEffect(() => {
+    if (isFullscreenOpen || !opener.current) return;
+    opener.current.focus({ preventScroll: true });
+    opener.current = null;
+  }, [isFullscreenOpen]);
+
   if (!safeImages.length || !currentImage) {
     return (
       <div className="flex aspect-square items-center justify-center rounded-[var(--radius-2xl)] border border-border bg-surface-muted text-text-muted">
@@ -150,7 +158,10 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
         )}>
           <button
             type="button"
-            onClick={() => setIsFullscreenOpen(true)}
+            onClick={event => {
+              opener.current = event.currentTarget;
+              setIsFullscreenOpen(true);
+            }}
             className="absolute inset-0 z-10 cursor-zoom-in rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
             aria-label={dictionary.gallery.expand}
           >
@@ -281,7 +292,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
                 <button
                   type="button"
                   onClick={goToPrevious}
-                  className="absolute left-4 top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-surface-inverse-foreground/15 bg-surface-inverse-foreground/10 text-surface-inverse-foreground backdrop-blur transition hover:bg-surface-inverse-foreground hover:text-surface-inverse"
+                  className="absolute left-4 top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-surface-inverse-foreground/40 bg-surface-inverse/80 text-surface-inverse-foreground shadow-md backdrop-blur transition hover:bg-surface-inverse-foreground hover:text-surface-inverse focus-visible:outline-2 focus-visible:outline-primary"
                   aria-label={dictionary.gallery.previous}
                 >
                   <ChevronLeft className="h-6 w-6" />
@@ -290,7 +301,7 @@ export function ProductGallery({ images, productTitle, layout = "bottom" }: Prod
                 <button
                   type="button"
                   onClick={goToNext}
-                  className="absolute right-4 top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-surface-inverse-foreground/15 bg-surface-inverse-foreground/10 text-surface-inverse-foreground backdrop-blur transition hover:bg-surface-inverse-foreground hover:text-surface-inverse"
+                  className="absolute right-4 top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-surface-inverse-foreground/40 bg-surface-inverse/80 text-surface-inverse-foreground shadow-md backdrop-blur transition hover:bg-surface-inverse-foreground hover:text-surface-inverse focus-visible:outline-2 focus-visible:outline-primary"
                   aria-label={dictionary.gallery.next}
                 >
                   <ChevronRight className="h-6 w-6" />

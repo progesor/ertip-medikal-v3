@@ -7,17 +7,18 @@ import { getHomePath } from "@/lib/i18n/routing";
 
 export function Breadcrumbs({ items, locale }: { items: BreadcrumbItem[]; locale: SiteLocale }) {
   return (
-    <nav className="flex items-center space-x-2 text-sm text-text-muted mb-2 overflow-x-auto md:mb-5 whitespace-nowrap pb-2 md:pb-0">
+    <nav aria-label={locale === "en" ? "Breadcrumb" : "Sayfa yolu"}
+      className="mb-2 flex min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap pb-2 text-sm text-text-muted [scrollbar-width:none] md:mb-5 md:pb-0 [&::-webkit-scrollbar]:hidden">
       <Link
         href={getHomePath(locale)}
         className="hover:text-primary transition-colors flex items-center gap-1.5 font-medium"
       >
-        <Home className="w-4 h-4" />
-        <span>{locale === "en" ? "Home" : "Anasayfa"}</span>
+        <Home className="size-4" aria-hidden />
+        <span className="sr-only sm:not-sr-only">{locale === "en" ? "Home" : "Anasayfa"}</span>
       </Link>
 
       {items.map((item, index) => (
-        <div key={index} className="flex items-center space-x-2">
+        <div key={index} className={`flex items-center gap-2 ${item.href ? "shrink-0" : "min-w-0"}`}>
           <ChevronRight className="w-4 h-4 shrink-0" />
           {item.href ? (
             <Link
@@ -27,7 +28,7 @@ export function Breadcrumbs({ items, locale }: { items: BreadcrumbItem[]; locale
               {item.label}
             </Link>
           ) : (
-            <span className="text-text-main font-bold truncate max-w-[200px]">
+            <span aria-current="page" title={item.label} className="max-w-[200px] truncate font-bold text-text-main">
               {item.label}
             </span>
           )}
