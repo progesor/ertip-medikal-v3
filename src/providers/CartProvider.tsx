@@ -181,9 +181,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-8 right-8 z-50 flex min-w-[320px] max-w-[400px] items-center gap-4 rounded-[var(--radius-2xl)] border border-border bg-card p-4 text-card-foreground shadow-2xl"
+            role="status"
+            className="fixed inset-x-4 bottom-6 z-50 ml-auto flex max-w-[400px] sm:inset-x-8 items-center gap-4 rounded-[var(--radius-2xl)] border border-border bg-card p-4 text-card-foreground shadow-2xl"
           >
-            <div className="relative h-16 w-16 shrink-0 rounded-[var(--radius-xl)] border border-border bg-surface-muted p-1">
+            <div className="relative hidden h-16 w-16 shrink-0 sm:block rounded-[var(--radius-xl)] border border-border bg-surface-muted p-1">
               <Image
                 src={toast.item.image || "/placeholder.jpg"}
                 alt={dictionary.cart.productAlt}
@@ -192,7 +193,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 unoptimized
               />
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <p className="mb-1 flex items-center gap-1 text-xs font-bold text-success">
                 <CheckCircle2 className="h-4 w-4" /> {dictionary.cart.added}
               </p>

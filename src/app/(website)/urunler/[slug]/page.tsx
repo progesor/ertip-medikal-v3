@@ -209,7 +209,7 @@ export default async function ProductDetailPage({ params }: Args) {
   };
 
   return (
-    <main className="bg-background min-h-screen pb-12">
+    <div className="bg-background min-h-screen pb-12">
       <div className="container mx-auto px-4 max-w-7xl pt-5 md:pt-7">
         <Breadcrumbs items={breadcrumbItems} locale={locale} />
       </div>
@@ -259,6 +259,6 @@ export default async function ProductDetailPage({ params }: Args) {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

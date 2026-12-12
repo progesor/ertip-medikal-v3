@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { catalogText, codeMatches, dimensionLabel, localizedCatalogHref, resolveVariant, selectionParams } from "../../src/lib/catalog/selection";
+import { appendFilters, filterRows, catalogText, codeMatches, dimensionLabel, localizedCatalogHref, resolveVariant, selectionParams } from "../../src/lib/catalog/selection";
 import { upsertCart } from "../../src/lib/catalog/cart";
 import { productSchema, publicDocuments } from "../../src/lib/catalog/presentation";
 import type { Product } from "../../src/payload-types";
@@ -30,6 +30,22 @@ test("only catalog state survives language changes", () => {
   assert.equal(catalogText("MAVİ 0,9"), "mavi 0.9");
   assert.equal(dimensionLabel("Çap",["0.9","1.0"]), " (mm)");
   assert.equal(dimensionLabel("Uzunluk",["2 mm"]), "");
+});
+test("category filters must all match one row and keep their pairing between locales", () => {
+  const rows = [
+    {productId:94,id:"first",selection:{Döşeme:"Mavi",Motor:"4 motorlu"}},
+    {productId:94,id:"next",selection:{Döşeme:"Mavi",Motor:"3 motorlu"}},
+    {productId:95,id:"other",selection:{Döşeme:"Beyaz",Motor:"3 motorlu"}},
+    {productId:95,id:"four",selection:{Döşeme:"Mavi",Motor:"4 motorlu"}},
+  ];
+  const filters = new Map([["Döşeme","Mavi"],["Motor","3 motorlu"]]);
+  const result = filterRows(rows, filters);
+  assert.deepEqual([...result.match],[[94,"next"]]);
+  assert.deepEqual([...result.choices.get("Döşeme")!], ["Mavi","Beyaz"]);
+  const params = appendFilters(new URLSearchParams("category=chairs"),filters);
+  const changed = new URL(localizedCatalogHref("/en/products",params),"https://example.org").searchParams;
+  assert.deepEqual(changed.getAll("feature"),["Döşeme","Motor"]);
+  assert.deepEqual(changed.getAll("value"),["Mavi","3 motorlu"]);
 });
 test("edit preserves quantities, merges duplicates, never replaces unrelated selections", () => {
   const a = { id: "94", slug:"chair", title:"chair", variant:"Blue", sku:"ST", combinationKey:"Blue", quantity:3, image:"" };

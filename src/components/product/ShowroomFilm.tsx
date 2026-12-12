@@ -1,4 +1,14 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
+
+const mobile = "(max-width: 639px)";
+function subscribe(listener: () => void) {
+  const query = window.matchMedia(mobile);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
 
 const films = {
   crown: {
@@ -23,12 +33,13 @@ export function filmForSlug(slug: string) {
 
 export function ShowroomFilm({ film, locale }: { film: keyof typeof films; locale: SiteLocale }) {
   const path = `/showroom/films/${film}-${locale}`;
+  const portrait = useSyncExternalStore(subscribe, () => window.matchMedia(mobile).matches, () => false);
+  const source = path + (portrait ? "-mobile" : "");
   const description = films[film][locale];
   return <figure className="mx-auto max-w-4xl">
-    <video controls playsInline preload="none" poster={path + ".webp"} aria-label={description}
+    <video key={source} controls playsInline preload="none" poster={source + ".webp"} aria-label={description}
       className="aspect-[3/4] max-h-[70vh] w-full rounded-2xl bg-surface-inverse object-contain sm:aspect-video">
-      <source media="(max-width: 639px)" src={path + "-mobile.mp4"} type="video/mp4" />
-      <source src={path + ".mp4"} type="video/mp4" />
+      <source src={source + ".mp4"} type="video/mp4" />
       <track kind="captions" srcLang={locale} label={locale === "tr" ? "Türkçe" : "English"} src={path + ".vtt"} />
     </video>
     <figcaption className="mt-3 text-sm leading-relaxed text-text-muted">{description}</figcaption>

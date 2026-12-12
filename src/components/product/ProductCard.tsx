@@ -64,9 +64,9 @@ export async function ProductCard({
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-5">
-        {matches.length > 0 && (
+        {(matches.length > 0 || matched) && (
           <span className="break-words text-xs font-semibold text-primary">
-            {matches[0].sku} · {matched ? catalogLabel(matched.title || "", locale)
+            {matched?.sku || matches[0]?.sku || (locale === "en" ? "Selected model" : "Seçilen model")} · {matched ? catalogLabel(matched.title || "", locale)
               : locale === "en" ? "Select an option" : "Seçenekleri karşılaştır"}
           </span>
         )}
@@ -89,7 +89,7 @@ export async function ProductCard({
           <div className="hidden text-sm leading-relaxed text-text-muted sm:block">
             {features.map(s => <div key={s} className="line-clamp-1">{s}</div>)}
           </div>
-        ) : product.shortDescription && !matches.length && (
+        ) : product.shortDescription && !matched && !matches.length && (
           <p className="hidden text-sm leading-relaxed text-text-muted sm:line-clamp-2">
             {product.shortDescription}
           </p>

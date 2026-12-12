@@ -74,7 +74,8 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "heroSlider":
         return <HeroSliderBlock key={key} {...props} />;
       case "content":
-        return <ContentBlock key={key} {...props} />;
+        return <ContentBlock key={key} {...props}
+          legal={["privacy-policy", "delivery-and-returns", "distance-sales-agreement"].includes(context?.pageSlug ?? "")} />;
       case "mediaText":
         if (context?.isHome && ["Medikal koltuk seçerken", "Choosing a medical chair"].includes(props.title)) {
           return <ChairGuide key={key} />;

@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
-import { codeKey, codeMatches, dimensionLabel } from "@/lib/catalog/selection";
+import { appendFilters, filterRows, codeKey, codeMatches, dimensionLabel } from "@/lib/catalog/selection";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
 import { getVariantSelection } from "@/lib/sku-engine/storefrontSelection";
 import { parseLegacyAttributes } from "@/lib/sku-engine/legacyPunch";
@@ -189,10 +189,10 @@ export default async function ProductsPage({ searchParams }: Props) {
   }
 
   // Facets come from active combinations in this category, before pagination.
-  const facets = new Map<string, Set<string>>();
-  const matchingRows = new Map<number, string | undefined>();
-  const feature = typeof params.feature === "string" ? params.feature : "";
-  const value = typeof params.value === "string" ? params.value : "";
+  const features = [params.feature ?? []].flat();
+  const values = [params.value ?? []].flat();
+  const requested = new Map(features.map((name,i) => [name, values[i]] as const));
+  const rows: Parameters<typeof filterRows>[0] = [];
   if (activeCategory && !query) {
     const { docs } = await payload.find({
       collection: "products", locale, fallbackLocale: false, depth: 0, pagination: false,
@@ -204,20 +204,12 @@ export default async function ProductsPage({ searchParams }: Props) {
       const attrs = parseLegacyAttributes(item.attributes);
       for (const row of item.variants ?? []) {
         if (row.isActive === false) continue;
-        const choice = getVariantSelection(attrs, row);
-        for (const [name, option] of Object.entries(choice)) {
-          if (!facets.has(name)) facets.set(name, new Set());
-          facets.get(name)?.add(option);
-        }
-        if (feature && value && choice[feature] === value && !matchingRows.has(item.id)) {
-          matchingRows.set(item.id, row.id ?? undefined);
-        }
+        rows.push({ productId: item.id, id: row.id, selection: getVariantSelection(attrs, row) });
       }
     }
-    if (feature && value && facets.get(feature)?.has(value)) {
-      whereClause.id = { in: [...matchingRows.keys()] };
-    }
   }
+  const {filters, options:facets, match:matchingRows, choices} = filterRows(rows,requested);
+  if (filters.size) whereClause.id = matchingRows.size ? { in: [...matchingRows.keys()] } : { equals: -1 };
 
   const {
     docs: products,
@@ -256,10 +248,7 @@ export default async function ProductsPage({ searchParams }: Props) {
     const urlParams = new URLSearchParams();
     if (query) urlParams.set("q", query);
     if (categorySlug) urlParams.set("category", categorySlug);
-    if (feature && value && facets.get(feature)?.has(value)) {
-      urlParams.set("feature", feature);
-      urlParams.set("value", value);
-    }
+    appendFilters(urlParams, filters);
     urlParams.set("page", pageNumber.toString());
     return buildCatalogUrl(urlParams);
   };
@@ -396,7 +385,7 @@ export default async function ProductsPage({ searchParams }: Props) {
             </CatalogFilters>
           </aside>
 
-          <main className="min-w-0">
+          <div className="min-w-0">
             <div className="mb-4 flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
               <p className="text-sm font-medium text-text-muted">
                 {labels.foundPrefix}{" "}
@@ -442,25 +431,36 @@ export default async function ProductsPage({ searchParams }: Props) {
                 {locale === "en" ? "Exact product code" : "Tam kod eşleşmesi"} · {query}
               </p>
             )}
-            {Array.from(facets).filter(([, options]) => options.size > 1).map(([name, options]) => (
-              <details key={name} open={feature === name} className="mb-3 rounded-xl border border-border bg-surface px-4">
-                <summary className="cursor-pointer py-3 text-sm font-semibold text-text-main">
-                  {catalogLabel(name, locale)}{dimensionLabel(name, [...options])}
-                  {feature === name && options.has(value) && <span className="ml-3 text-primary">{catalogLabel(value, locale)}</span>}
-                </summary>
-                <div className="flex flex-wrap gap-2 pb-4">
-                  {[...options].map(option => {
-                    const active = feature === name && value === option;
-                    const next = new URLSearchParams({ category: categorySlug });
-                    if (!active) { next.set("feature", name); next.set("value", option); }
-                    return <Link key={option} prefetch={false} href={buildCatalogUrl(next)} aria-current={active ? "true" : undefined}
-                      className="flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm hover:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground">
-                      {catalogLabel(option, locale)}{active && <X className="size-4" />}
-                    </Link>;
-                  })}
-                </div>
-              </details>
-            ))}
+            {!!facets.size && (
+              <div className="mb-4 flex flex-wrap items-start gap-2">
+                {Array.from(facets).filter(([, options]) => options.size > 1).map(([name, options]) => (
+                  <details name="catalog-features" key={name} className="group rounded-xl border border-border bg-surface px-3 open:order-last open:w-full">
+                    <summary className="cursor-pointer py-3 text-sm font-semibold text-text-main">
+                      {catalogLabel(name, locale)}{dimensionLabel(name, [...options])}
+                      {filters.has(name) && <span className="ml-2 text-primary">{catalogLabel(filters.get(name)!, locale)}</span>}
+                    </summary>
+                    <div className="flex flex-wrap gap-2 pb-3">
+                      {[...options].map(option => {
+                        const active = filters.get(name) === option;
+                        if (!active && !choices.get(name)?.has(option)) return null;
+                        const next = new Map(filters);
+                        if (active) next.delete(name);
+                        else next.set(name, option);
+                        const params = appendFilters(new URLSearchParams({ category: categorySlug }), next);
+                        return <Link key={option} scroll={false} prefetch={false} href={buildCatalogUrl(params)} aria-current={active ? "true" : undefined}
+                          className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm hover:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground">
+                          {catalogLabel(option, locale)}{active && <X className="size-4" />}
+                        </Link>;
+                      })}
+                    </div>
+                  </details>
+                ))}
+                {!!filters.size && <Link scroll={false} href={buildCatalogUrl(new URLSearchParams({category: categorySlug}))}
+                  className="px-2 py-3 text-sm font-semibold text-primary underline">
+                  {locale === "en" ? "Clear options" : "Seçenekleri temizle"}
+                </Link>}
+              </div>
+            )}
             {products.length === 0 ? (
               <div className="flex min-h-[400px] flex-col items-center justify-center rounded-[var(--radius-2xl)] border border-border bg-surface px-5 py-12 text-center shadow-sm">
                 <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-surface-muted text-text-muted">
@@ -481,13 +481,13 @@ export default async function ProductsPage({ searchParams }: Props) {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
+                <div className={products.length === 1 ? "grid max-w-md" : "grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3"}>
                   {products.map((product: any) => (
                     <ProductCard
                       key={product.id}
                       product={product}
                       query={query}
-                      variantId={matchingRows.get(product.id)}
+                      variantId={filters.size ? matchingRows.get(product.id) : undefined}
                       locale={locale}
                     />
                   ))}
@@ -570,7 +570,7 @@ export default async function ProductsPage({ searchParams }: Props) {
                 )}
               </>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </div>

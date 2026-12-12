@@ -27,14 +27,14 @@ export function HeaderActions({
   const labels =
     locale === "en"
       ? {
-          searchPlaceholder: "Search product or SKU...",
+          searchPlaceholder: "Name or SKU",
           searchAria: "Search products",
           cart: "Quote cart",
           product: "product",
           products: "products",
         }
       : {
-          searchPlaceholder: "Ürün veya SKU Ara...",
+          searchPlaceholder: "Ürün / SKU",
           searchAria: "Ürün ara",
           cart: "Teklif sepeti",
           product: "ürün",
@@ -59,6 +59,7 @@ export function HeaderActions({
       >
         <input
           type="text"
+          aria-label={labels.searchAria}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={labels.searchPlaceholder}

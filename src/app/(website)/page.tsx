@@ -93,10 +93,10 @@ export default async function HomePage() {
   const end = blocks.findIndex(block => ["features", "newsFeed", "newsletter"].includes(block.blockType));
   const context = {pageTitle: homePage.title, pageSlug: homePage.slug || "home", isHome: true};
   return (
-    <main className="flex flex-col bg-background">
+    <div className="flex flex-col bg-background">
       <RenderBlocks blocks={end < 0 ? blocks : blocks.slice(0,end)} context={context} />
       <QuoteGuide locale={locale} />
       {end >= 0 && <RenderBlocks blocks={blocks.slice(end)} context={context} />}
-    </main>
+    </div>
   );
 }

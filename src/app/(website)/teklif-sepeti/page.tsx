@@ -182,7 +182,7 @@ export default function QuoteCartPage() {
                             SKU: {item.sku}
                           </span>
                         )}
-                        {editId && item.combinationKey && (
+                        {editId && (item.variantId || item.combinationKey) && (
                           <Link href={withParams(productPath, selection)} className="mt-2 block py-1 text-sm font-semibold text-primary underline underline-offset-4">
                             {locale === "en" ? "Edit selection" : "Seçimi düzenle"}
                           </Link>

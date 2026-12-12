@@ -50,7 +50,7 @@ export default async function NewsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       <NewsFeedBlock
         title={locale === "en" ? "News & Updates" : "Haberler ve Gelişmeler"}
         description={
@@ -61,6 +61,6 @@ export default async function NewsPage() {
         limit={50}
         showFilters
       />
-    </main>
+    </div>
   );
 }

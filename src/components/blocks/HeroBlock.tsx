@@ -310,7 +310,7 @@ export async function HeroBlock({
             {subheading && (
               <p
                 className={cn(
-                  "mt-5 max-w-lg text-base leading-relaxed md:text-lg",
+                  "mt-5 max-w-lg text-pretty text-base leading-relaxed md:text-lg",
                   classes.muted,
                 )}
               >
@@ -322,6 +322,7 @@ export async function HeroBlock({
               <div
                 className={cn(
                   "mt-7 flex flex-wrap gap-3",
+                  original && en && "max-sm:flex-col max-sm:items-stretch",
                   resolvedAlignment === "center" && "justify-center",
                   resolvedAlignment === "right" && "justify-end",
                 )}

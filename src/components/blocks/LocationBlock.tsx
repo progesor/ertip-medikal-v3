@@ -113,7 +113,9 @@ function ContactRows({
       {location.workingHours && (
         <div className={`flex ${rowClass}`}>
           <Clock className={`${iconClass} shrink-0 text-primary`} />
-          <p className="font-medium text-text-muted">{location.workingHours}</p>
+          <p className="font-medium text-text-muted">{location.workingHours}
+            {/istanbul|İstanbul|İSTANBUL/.test(location.address || "") && !/UTC|GMT/.test(location.workingHours) && " (UTC+3)"}
+          </p>
         </div>
       )}
     </div>

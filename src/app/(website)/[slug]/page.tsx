@@ -87,7 +87,7 @@ export default async function DynamicPage({ params }: Args) {
     blocks.unshift(...blocks.splice(1,1));
   }
   return (
-    <main className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <RenderBlocks
         blocks={blocks}
         context={{
@@ -96,6 +96,6 @@ export default async function DynamicPage({ params }: Args) {
           isHome: false,
         }}
       />
-    </main>
+    </div>
   );
 }

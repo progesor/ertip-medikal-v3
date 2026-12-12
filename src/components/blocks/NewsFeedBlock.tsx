@@ -71,7 +71,7 @@ export async function NewsFeedBlock({
             {isHome ? title : en ? "News and events" : "Haberler ve etkinlikler"}
           </Heading>
           {!isHome && archive && <p className="text-text-muted">{en ? "Congress and event archive" : "Kongre ve etkinlik arşivi"}</p>}
-          {description && (
+          {description && !archive && (
             <p className="text-lg text-text-muted">{description}</p>
           )}
         </div>

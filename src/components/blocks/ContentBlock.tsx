@@ -3,6 +3,7 @@ import { SectionShell, type SectionOptions } from "@/components/blocks/SectionSh
 import { cn } from "@/lib/utils";
 
 type ContentBlockProps = {
+  legal?: boolean;
   eyebrow?: string | null;
   title?: string | null;
   content: Parameters<typeof RichText>[0]["data"];
@@ -20,6 +21,7 @@ const bodySizeClasses = {
 
 export function ContentBlock({
   eyebrow,
+  legal = false,
   title,
   content,
   layoutMode = "single",
@@ -32,6 +34,24 @@ export function ContentBlock({
   const background = section?.background || "light";
   const inverse = background === "dark" || background === "primary";
   const centered = headingAlignment === "center";
+  // Legacy legal pages store titles, numbered headings and blank lines as
+  // paragraphs. Change their semantics at render time while retaining inline data.
+  type Node = (typeof content.root.children)[number] & { children?: { type: string; text?: string }[] };
+  const nodes: Node[] = content.root.children;
+  const formatted = legal ? {
+    ...content, root: { ...content.root, children: nodes.filter(node =>
+      node.type !== "paragraph" || !Array.isArray(node.children) || node.children.some(child =>
+        child.type !== "linebreak" && (child.type !== "text" || child.text?.trim()))
+    ).map((node, i) => {
+      if (node.type !== "paragraph" || !Array.isArray(node.children) ||
+          !node.children.every(child => child.type === "text")) return node;
+      const line = node.children.map(child => child.text).join("").trim();
+      if (line.length > 105) return node;
+      const tag = !i && !title ? "h1" : /^\d+\.\d+\.?\s+/.test(line) ? "h3" :
+        /^\d+\.\s+/.test(line) ? "h2" : null;
+      return tag ? { ...node, type:"heading", tag } : node;
+    }) },
+  } : content;
 
   return (
     <SectionShell
@@ -72,6 +92,7 @@ export function ContentBlock({
           "space-y-6 leading-relaxed",
           inverse ? "text-current/80" : "text-text-muted",
           bodySizeClasses[bodySize || "standard"],
+          legal && "mx-auto max-w-3xl [overflow-wrap:anywhere] [&_h1]:mb-8 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:leading-tight [&_h1]:tracking-tight [&_h1]:text-text-main md:[&_h1]:text-4xl [&_h2]:text-text-main [&_h3]:text-text-main [&_p]:my-3 [&_p]:leading-relaxed",
           layoutMode === "columns" &&
             "lg:columns-2 lg:gap-14 [&>*]:break-inside-avoid-column [&_h2]:break-after-avoid-column [&_h3]:break-after-avoid-column",
           "[&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4",
@@ -84,7 +105,7 @@ export function ContentBlock({
           "[&_strong]:font-bold [&_strong]:text-current",
         )}
       >
-        <RichText data={content} />
+        <RichText data={formatted} />
       </div>
     </SectionShell>
   );

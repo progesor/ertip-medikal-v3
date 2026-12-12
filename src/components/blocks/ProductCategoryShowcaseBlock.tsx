@@ -106,7 +106,7 @@ export async function ProductCategoryShowcaseBlock({
       pagination: false,
       depth: 1,
     }),
-    showProductCount ? payload.find({
+    payload.find({
       collection: "products",
       locale,
       fallbackLocale: false,
@@ -116,8 +116,8 @@ export async function ProductCategoryShowcaseBlock({
       },
       pagination: false,
       depth: 0,
-      select: { category: true, variants: { isActive: true } },
-    }) : { docs: [] },
+      select: { category: true, ...(showProductCount ? { variants: { isActive: true } } : {}) },
+    }),
   ]);
 
   const byId = new Map(allCategories.map((category) => [String(category.id), category]));
@@ -143,7 +143,7 @@ export async function ProductCategoryShowcaseBlock({
   for (const product of productResult.docs) {
     const productId = String(product.id);
     const categoryIds = [...new Set(relationIds(product.category))];
-    const activeVariantCount = Array.isArray(product.variants)
+    const activeVariantCount = "variants" in product && Array.isArray(product.variants)
       ? product.variants.filter((variant) => variant?.isActive !== false).length
       : 0;
 
@@ -181,7 +181,7 @@ export async function ProductCategoryShowcaseBlock({
   };
 
   const preview = await showroomPreview();
-  const legacy = isHome && preview && selected.length === 4 &&
+  const legacy = isHome && preview && selectedIds.length === 4 &&
     (title === "Ürün grupları" || title === "Product categories");
   const categories = (legacy ? ["punches", "fue-micromotors", "forceps", "sapphire-blades-and-holders",
     "dhi-choi-implanters", "medical-chairs-and-tables"].map(slug => allCategories.find(c => c.slug === slug)) : selected)

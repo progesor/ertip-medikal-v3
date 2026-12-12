@@ -1,3 +1,5 @@
+import { showroomPreview } from "@/lib/catalog/showroom";
+import { PreviewVitals } from "@/components/layout/PreviewVitals";
 import "@/styles/globals.css";
 import { Inter } from "next/font/google";
 import Script from "next/script";
@@ -114,6 +116,7 @@ export default async function RootLayout({
             <main className="flex-1 flex flex-col">{children}</main>
             <FloatingActionButton />
             <Footer />
+            {await showroomPreview() && <PreviewVitals />}
           </CartProvider>
         </SiteLocaleProvider>
 
