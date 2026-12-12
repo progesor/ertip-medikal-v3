@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         where: { _status: { equals: "published" }, slug: { exists: true } },
       });
       for (const doc of docs) {
-        if (!doc.slug) continue;
+        if (!doc.slug || (collection === "pages" && doc.slug.toLowerCase() === "test")) continue;
         const url = new URL(pathFor(locale, doc.slug), serverEnv.publicSiteUrl).href;
         entries.set(url, { url, lastModified: doc.updatedAt });
       }

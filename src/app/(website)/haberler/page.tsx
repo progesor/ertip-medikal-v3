@@ -1,3 +1,5 @@
+import { alternates } from "@/lib/i18n/metadata";
+import { getNewsPath } from "@/lib/i18n/routing";
 import { cache } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
@@ -22,16 +24,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
 
   const page = await loadNewsPage(locale);
-  if (page) return { title: page.meta?.title || page.title, description: page.meta?.description || undefined };
+  if (page) return { alternates: alternates(locale, getNewsPath), title: page.meta?.title || page.title, description: page.meta?.description || undefined };
 
   return locale === "en"
     ? {
         title: "News",
+        alternates: alternates(locale, getNewsPath),
         description:
           "Latest Ertip Medical news, announcements, exhibitions and industry updates.",
       }
     : {
         title: "Haberler",
+        alternates: alternates(locale, getNewsPath),
         description:
           "Ertip Medikal'den güncel haberler, duyurular, fuarlar ve sektörel gelişmeler.",
       };

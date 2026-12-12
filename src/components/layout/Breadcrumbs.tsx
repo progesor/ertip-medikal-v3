@@ -2,15 +2,18 @@ import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
 import type { BreadcrumbItem } from "@/types";
 
-export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+import type { SiteLocale } from "@/lib/i18n/config";
+import { getHomePath } from "@/lib/i18n/routing";
+
+export function Breadcrumbs({ items, locale }: { items: BreadcrumbItem[]; locale: SiteLocale }) {
   return (
-    <nav className="flex items-center space-x-2 text-sm text-text-muted mb-8 overflow-x-auto whitespace-nowrap pb-2 md:pb-0">
+    <nav className="flex items-center space-x-2 text-sm text-text-muted mb-2 overflow-x-auto md:mb-5 whitespace-nowrap pb-2 md:pb-0">
       <Link
-        href="/"
+        href={getHomePath(locale)}
         className="hover:text-primary transition-colors flex items-center gap-1.5 font-medium"
       >
         <Home className="w-4 h-4" />
-        <span>Anasayfa</span>
+        <span>{locale === "en" ? "Home" : "Anasayfa"}</span>
       </Link>
 
       {items.map((item, index) => (

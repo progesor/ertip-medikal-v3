@@ -15,6 +15,7 @@ export type CartItem = {
   slug: string;
   localizedIdentity?: CartLocalizedIdentity;
   variant: string;
+  variantId?: string;
   sku: string;
   combinationKey?: string;
   image: string;
@@ -23,7 +24,7 @@ export type CartItem = {
 
 export type CartContextType = {
   cartItems: CartItem[];
-  addToCart: (item: Omit<CartItem, "quantity">) => void;
+  addToCart: (item: Omit<CartItem, "quantity">, replace?: CartItem) => void;
   updateQuantity: (index: number, newQuantity: number) => void;
   removeFromCart: (index: number) => void;
   clearCart: () => void;

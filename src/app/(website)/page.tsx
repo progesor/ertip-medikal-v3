@@ -1,3 +1,4 @@
+import { alternates } from "@/lib/i18n/metadata";
 import { cache } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { getPayload } from "payload";
@@ -46,6 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: { absolute: title },
+    alternates: alternates(locale, getHomePath),
     keywords: page?.meta?.keywords || undefined,
     description,
     openGraph: {

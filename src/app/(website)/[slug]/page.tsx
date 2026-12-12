@@ -1,3 +1,4 @@
+import { recordAlternates } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
@@ -15,6 +16,7 @@ type Args = {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  if (slug.toLowerCase() === "test") notFound();
   const payload = await getPayload({ config: configPromise });
 
   const { docs } = await payload.find({
@@ -43,6 +45,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       : "/og-image.jpg";
 
   return {
+    alternates: await recordAlternates(payload, "pages", locale, page.id, slug),
     title: finalTitle,
     description: finalDesc,
     keywords: manualMeta.keywords || "",
@@ -57,6 +60,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 
 export default async function DynamicPage({ params }: Args) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  if (slug.toLowerCase() === "test") notFound();
   const payload = await getPayload({ config: configPromise });
 
   const { docs } = await payload.find({

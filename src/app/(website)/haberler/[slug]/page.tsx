@@ -1,3 +1,4 @@
+import { recordAlternates } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
@@ -54,6 +55,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
         : "/og-image.jpg";
 
   return {
+    alternates: await recordAlternates(payload, "news", locale, newsItem.id, newsItem.slug || slug),
     title: finalTitle,
     description: finalDesc,
     keywords: manualMeta.keywords || "",

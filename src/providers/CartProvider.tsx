@@ -10,6 +10,7 @@ import type {
   CartItem,
   CartLocalizedIdentity,
 } from "@/types";
+import { upsertCart } from "@/lib/catalog/cart";
 import { getQuoteCartPath } from "@/lib/i18n/routing";
 import {
   useSiteLocale,
@@ -19,11 +20,6 @@ import {
 const CART_STORAGE_KEY = "quote_cart";
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-function getCartIdentity(
-  item: Pick<CartItem, "id" | "sku" | "combinationKey">,
-) {
-  return `${item.id}::${item.combinationKey || item.sku || "standard"}`;
-}
 
 function readLocalizedIdentity(value: unknown): CartLocalizedIdentity | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
@@ -89,6 +85,7 @@ function readStoredCart(): CartItem[] {
           slug: item.slug,
           ...(localizedIdentity ? { localizedIdentity } : {}),
           variant: item.variant,
+          ...(typeof item.variantId === "string" ? { variantId: item.variantId } : {}),
           sku: item.sku,
           ...(combinationKey ? { combinationKey } : {}),
           image: item.image,
@@ -127,34 +124,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const addToCart = (item: Omit<CartItem, "quantity">) => {
+  const addToCart: CartContextType["addToCart"] = (item, replace) => {
     setCartItems((previousCart) => {
-      const itemIdentity = getCartIdentity(item);
-      const existingItemIndex = previousCart.findIndex(
-        (cartItem) => getCartIdentity(cartItem) === itemIdentity,
-      );
-      const nextCart =
-        existingItemIndex >= 0
-          ? previousCart.map((cartItem, index) =>
-              index === existingItemIndex
-                ? {
-                    ...cartItem,
-                    title: item.title,
-                    slug: item.slug,
-                    localizedIdentity: {
-                      ...cartItem.localizedIdentity,
-                      ...item.localizedIdentity,
-                    },
-                    quantity: cartItem.quantity + 1,
-                  }
-                : cartItem,
-            )
-          : [...previousCart, { ...item, quantity: 1 }];
-
+      const nextCart = upsertCart(previousCart, item, replace);
       persistCart(nextCart);
       return nextCart;
     });
 
+    if (replace) return;
     setToast({ show: true, item: { ...item, quantity: 1 } });
     window.setTimeout(() => setToast({ show: false, item: null }), 4000);
   };

@@ -75,6 +75,15 @@ function redirectToLocalizedPath(
 }
 
 export function proxy(request: NextRequest) {
+  const response = routeRequest(request);
+  if (request.nextUrl.hostname === "ertip.progesor.net" ||
+      request.headers.get("host")?.split(":")[0] === "ertip.progesor.net") {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
+}
+
+function routeRequest(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   if (existsSync(maintenanceFile()) && !(
     pathname.startsWith("/_next/") ||

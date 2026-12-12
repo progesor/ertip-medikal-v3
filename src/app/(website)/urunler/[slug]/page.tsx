@@ -1,3 +1,6 @@
+import { publicDocuments, productSchema } from "@/lib/catalog/presentation";
+import { serverEnv } from "@/lib/config/env";
+import { recordAlternates } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { notFound } from "next/navigation";
@@ -50,6 +53,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
         : "/og-image.jpg";
 
   return {
+    alternates: await recordAlternates(payload, "products", locale, product.id, slug),
     title: finalTitle,
     description: finalDesc,
     keywords: manualMeta.keywords || "",
@@ -89,7 +93,7 @@ export default async function ProductDetailPage({ params }: Args) {
       ? {
           catalog: "Product Catalog",
           category: "Category",
-          relatedTitle: "You May Also Like",
+          relatedTitle: "Related products",
           relatedDescription:
             "Explore other medical solutions with similar features.",
           allCatalog: "View Full Catalog",
@@ -98,7 +102,7 @@ export default async function ProductDetailPage({ params }: Args) {
       : {
           catalog: "Ürün Kataloğu",
           category: "Kategori",
-          relatedTitle: "İlginizi Çekebilir",
+          relatedTitle: "İlgili ürünler",
           relatedDescription:
             "Bu ürünle benzer özelliklere sahip diğer medikal çözümlerimiz.",
           allCatalog: "Tüm Kataloğu Gör",
@@ -179,7 +183,18 @@ export default async function ProductDetailPage({ params }: Args) {
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
   const productForClient = {
-    ...product,
+    id: product.id, slug: product.slug, title: product.title, description: product.description,
+    shortDescription: product.shortDescription, specs: product.specs, attributes: product.attributes,
+    width: product.width, height: product.height, depth: product.depth, weight: product.weight,
+    packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
+    mainImage: product.mainImage, gallery: product.gallery, videoUrl: product.videoUrl,
+    isOriginalErtipProduct: product.isOriginalErtipProduct,
+    inheritVariantImagesFromPrevious: product.inheritVariantImagesFromPrevious,
+    hideMainImageWhenVariantSelected: product.hideMainImageWhenVariantSelected,
+    sku: product.sku,
+    variants: product.variants?.map(({ id, sku, title, combinationKey, isActive, variantImages }) =>
+      ({ id, sku, title, combinationKey, isActive, variantImages })),
+    publicDocs: publicDocuments(product.publicDocs),
     cartLocalizedIdentity,
     protectedDocs:
       product.protectedDocs?.map((document) => ({
@@ -191,9 +206,12 @@ export default async function ProductDetailPage({ params }: Args) {
   return (
     <main className="bg-background min-h-screen pb-12">
       <div className="container mx-auto px-4 max-w-7xl pt-5 md:pt-7">
-        <Breadcrumbs items={breadcrumbItems} />
+        <Breadcrumbs items={breadcrumbItems} locale={locale} />
       </div>
 
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: productSchema(product, new URL(getProductsPath(locale, slug), serverEnv.publicSiteUrl).href),
+      }} />
       <ProductView key={product.slug} product={productForClient} />
 
       {relatedProducts.length > 0 && (

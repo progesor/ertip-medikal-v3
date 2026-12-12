@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { VariantBrowser } from "./VariantBrowser";
+import { codeKey, codeMatches, dimensionLabel, resolveVariant, selectionParams } from "@/lib/catalog/selection";
+import { getQuoteCartPath } from "@/lib/i18n/routing";
+import type { CatalogVariant } from "@/types/product-presentation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   Award,
-  Check,
   Download,
   FileText,
   Info,
@@ -230,10 +233,21 @@ function PackagingTable({ mode, product }: LogisticsProps) {
 }
 
 export function ProductView({ product }: any) {
-  const { addToCart } = useCart();
+  const { addToCart, cartItems } = useCart();
+  const router = useRouter();
   const locale = useSiteLocale();
   const dictionary = useUiDictionary();
   const searchParams = useSearchParams();
+  const rows: CatalogVariant[] = product.variants ?? [];
+  const sku = searchParams.get("sku") || "";
+  const variantId = searchParams.get("variant") || "";
+  const selectedRow = resolveVariant(rows, sku, variantId);
+  const editId = searchParams.get("edit");
+  const editing = editId ? cartItems.find(item =>
+    item.id === String(product.id) && (item.variantId || item.sku) === editId
+  ) : undefined;
+  const unresolved = Boolean((sku || variantId) && rows.length && !selectedRow);
+  const ambiguous = unresolved && codeMatches(rows, sku).length > 1;
   const attributes = useMemo(() => parseLegacyAttributes(product.attributes), [product.attributes]);
   const options = useMemo(() => (product.variants ?? []).map((variant: any) => ({
     variant,
@@ -246,9 +260,32 @@ export function ProductView({ product }: any) {
       .filter(({ variant }: { variant: { isActive?: boolean } }) => variant.isActive !== false)
       .map(({ selection }: { selection: Record<string, string> }) => selection) as Record<string, string>[];
   }, [options]);
-  const [selectedAttrs, setSelectedAttrs] = useState<Record<string, string>>(
-    () => keyedSelections?.[0] ?? options[0]?.selection ?? {},
-  );
+  const [partial, setPartial] = useState<Record<string, string> | null>(null);
+  const selectedAttrs = useMemo(() =>
+    selectedRow ? getVariantSelection(attributes, selectedRow) :
+    (unresolved ? {} : partial ?? keyedSelections?.[0] ?? options.find(({variant}: {variant: CatalogVariant}) => variant.isActive !== false)?.selection ?? {}),
+    [attributes, selectedRow, unresolved, partial, keyedSelections, options]);
+
+  function updateSelection(row?: CatalogVariant, selection?: Record<string, string>, fromList = false) {
+    const url = new URL(window.location.href);
+    for (const key of ["sku", "variant"]) url.searchParams.delete(key);
+    if (row) selectionParams(row, rows).forEach((val, key) => url.searchParams.set(key, val));
+    if (fromList) url.searchParams.delete("tab");
+    setPartial(selection ?? null);
+    window.history.replaceState(null, "", url.pathname + url.search);
+    if (fromList) document.getElementById("product-options")?.focus();
+  }
+
+  function chooseAttrs(next: Record<string, string>) {
+    const candidates = options.filter(({variant, selection}: {variant: CatalogVariant; selection: Record<string, string>}) =>
+      variant.isActive !== false && attributes.every(({name}) => next[name] && selection[name] === next[name]));
+    const row = candidates.length === 1 ? candidates[0].variant :
+      candidates.find(({variant}: {variant: CatalogVariant}) => variant.sku && candidates.every(
+        ({variant: other}: {variant: CatalogVariant}) => variant === other || other.sku?.startsWith(variant.sku + "-")
+      ))?.variant;
+    updateSelection(row, next);
+  }
+
   const [manualCode, setManualCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
@@ -259,7 +296,7 @@ export function ProductView({ product }: any) {
 
   const activeTab = searchParams.get("tab") || "description";
 
-  const [chosenSku, setChosenSku] = useState("");
+  const chosenSku = selectedRow?.sku || "";
   const matches = useMemo(() => {
     if (!attributes.length) return options.slice(0, 1);
     return options.filter(({ selection }: { selection: Record<string, string> }) =>
@@ -275,8 +312,9 @@ export function ProductView({ product }: any) {
   const selectable = references.length > 0 && references.every(Boolean) && new Set(references).size === references.length;
   const baseSku = selectable && references.find(code => references.every(other => other === code || other.startsWith(code + "-")));
   const reference = references.includes(chosenSku) ? chosenSku : baseSku;
-  const currentVariant = matches.length === 1 ? matches[0].variant :
-    selectable && reference ? matches.find(({ variant }: any) => variant.sku === reference)?.variant : undefined;
+  const currentVariant = unresolved ? undefined : selectedRow ??
+    (matches.length === 1 ? matches[0].variant :
+    selectable && reference ? matches.find(({ variant }: any) => variant.sku === reference)?.variant : undefined);
   const hasCompleteVariantSelection = Boolean(currentVariant);
   const selectedSku = (options.length ? currentVariant?.sku : product.sku) || "";
   const canAddToCart = options.length === 0 || (hasCompleteVariantSelection && currentVariant.isActive !== false);
@@ -356,7 +394,9 @@ export function ProductView({ product }: any) {
   );
 
   const handleAddToCart = () => {
+    if (!canAddToCart || (editId && !editing)) return;
     addToCart({
+      variantId: currentVariant?.id || undefined,
       id: String(product.id),
       title: product.title,
       slug: product.slug,
@@ -372,7 +412,8 @@ export function ProductView({ product }: any) {
           : typeof product.mainImage === "object"
             ? product.mainImage?.url
             : "",
-    });
+    }, editing);
+    if (editing) router.replace(getQuoteCartPath(locale));
   };
 
   const videoId = getYouTubeId(product.videoUrl || "");
@@ -523,11 +564,13 @@ export function ProductView({ product }: any) {
         )}
       </AnimatePresence>
 
-      <div className="mb-20 grid grid-cols-1 gap-16 lg:grid-cols-2">
+      <div className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-14">
+        <div className="min-w-0">
+        <div className="lg:sticky lg:top-24">
         <ProductGallery
           key={
             hasCompleteVariantSelection && currentVariant
-              ? currentVariant.sku
+              ? currentVariant.id || currentVariant.sku
               : "default"
           }
           images={displayedProductImages}
@@ -538,14 +581,24 @@ export function ProductView({ product }: any) {
           }
         />
 
-        <div className="flex flex-col space-y-8">
+          {currentVariant && !variantImages.length && attributes.some(({name}) => /renk|döşeme|colou?r|upholstery/i.test(name)) && (
+            <p className="mt-3 flex gap-2 text-sm text-text-muted"><Info className="size-4 shrink-0" />
+              {locale === "en" ? "General product photo. Your selected colour and options are listed in the summary." : "Genel ürün fotoğrafı. Seçtiğiniz renk ve donanımı seçim özetinde görebilirsiniz."}
+            </p>
+          )}
+        </div>
+        </div>
+        <div id="product-options" tabIndex={-1} className="flex min-w-0 scroll-mt-24 flex-col space-y-5 focus:outline-none">
           <div>
             <h1 className="mb-4 text-3xl font-black text-text-main md:text-4xl">
               {product.title}
             </h1>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {(!rows.length || rows.some(row => row.isActive !== false)) && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
+                <span className="size-2 rounded-full bg-success" />{dictionary.product.inStock}
+              </span>}
               <span className="rounded-full border border-border/70 bg-surface-muted px-3 py-1 font-mono text-xs font-bold text-text-muted">
-                SKU: {selectedSku || dictionary.common.notSpecified}
+                {selectedSku ? "SKU: " + selectedSku : locale === "en" ? "Choose by option" : "Seçenekle belirtin"}
               </span>
               {product.isOriginalErtipProduct !== false && (
                 <span className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary">
@@ -563,7 +616,11 @@ export function ProductView({ product }: any) {
           )}
 
           {Array.isArray(product.attributes) && product.attributes.length > 0 && (
-            <div className="space-y-6 pt-4">
+            <div className="space-y-4">
+              {unresolved && <p role="status" className="rounded-lg bg-surface-muted p-3 text-sm font-semibold">
+                {ambiguous ? (locale === "en" ? "This code has multiple options. Select the exact model below." : "Bu kod birden çok seçeneğe ait. Aşağıdaki listeden modeli seçin.") :
+                  locale === "en" ? "This selection is unavailable. Choose another option." : "Bu seçim bulunamadı. Lütfen yeni bir seçim yapın."}
+              </p>}
               {product.attributes.map((attribute: any, index: number) => {
                 const earlier = attributes.slice(0, index);
                 const available = keyedSelections?.filter(selection =>
@@ -573,9 +630,9 @@ export function ProductView({ product }: any) {
                   .filter(value => value && (!available || available.some(selection => selection[attribute.name] === value)));
 
                 function choose(value: string) {
-                  if (selectedAttrs[attribute.name] !== value) setChosenSku("");
+                  if (selectedAttrs[attribute.name] === value) return;
                   const next = { ...selectedAttrs, [attribute.name]: value };
-                  if (!available) { setSelectedAttrs(next); return; }
+                  if (!available) { chooseAttrs(next); return; }
                   const candidates = available.filter(selection => selection[attribute.name] === value);
                   // Keep subsequent choices where the new catalogue row permits them.
                   let compatible = candidates;
@@ -583,13 +640,13 @@ export function ProductView({ product }: any) {
                     const same = compatible.filter(selection => selection[name] === selectedAttrs[name]);
                     if (same.length) compatible = same;
                   }
-                  if (compatible[0]) setSelectedAttrs(compatible[0]);
+                  if (compatible[0]) chooseAttrs(compatible[0]);
                 }
 
                 return (
                   <div key={attribute.id || index} className="space-y-3">
                     <p className="text-sm font-bold uppercase tracking-wider text-text-main">
-                      {catalogLabel(attribute.name, locale)} {dictionary.product.selectionSuffix}
+                      {catalogLabel(attribute.name, locale)} {dictionary.product.selectionSuffix}{dimensionLabel(attribute.name, values)}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {values.map((value) => (
@@ -621,7 +678,7 @@ export function ProductView({ product }: any) {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {references.map(code => (
-                      <button key={code} type="button" aria-pressed={code === reference} onClick={() => setChosenSku(code)}
+                      <button key={code} type="button" aria-pressed={code === reference} onClick={() => updateSelection(rows.find(row => codeKey(row.sku) === codeKey(code)))}
                         className="rounded-[var(--radius)] border border-border px-4 py-2 font-mono text-sm aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground">
                         {code}
                       </button>
@@ -632,15 +689,16 @@ export function ProductView({ product }: any) {
             </div>
           )}
 
-          <div className="flex flex-col gap-4 pt-8 sm:flex-row">
-            <Button
-              size="lg"
-              className="h-16 flex-1 rounded-[var(--radius-xl)] px-10 text-lg font-bold"
-              disabled={!canAddToCart}
-              onClick={handleAddToCart}
-            >
-              <ShoppingCart className="mr-2 h-6 w-6" />
-              {dictionary.product.addToQuoteCart}
+          <div className="rounded-[var(--radius-xl)] border border-border bg-surface-muted p-4">
+            {currentVariant && <p aria-live="polite" className="mb-3 text-sm leading-relaxed text-text-main">
+              <strong className="block font-mono text-primary">{selectedSku || (locale === "en" ? "Your selection" : "Seçiminiz")}</strong>
+              {catalogLabel(currentVariant.title, locale)}
+            </p>}
+            {editId && !editing && <p className="mb-3 text-sm">{locale === "en" ? "This line is no longer in your quote list." : "Bu satır artık teklif listenizde değil."}</p>}
+            <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl px-3 text-base font-bold"
+              disabled={!canAddToCart || Boolean(editId && !editing)} onClick={handleAddToCart}>
+              <ShoppingCart className="size-5 shrink-0" />
+              {editing ? (locale === "en" ? "Update selection" : "Seçimi güncelle") : dictionary.product.addToQuoteCart}
             </Button>
           </div>
         </div>
@@ -756,52 +814,8 @@ export function ProductView({ product }: any) {
 
         {Array.isArray(product.variants) && product.variants.length > 0 && (
           <TabsContent value="variants">
-            <div className="overflow-x-auto rounded-2xl border border-border shadow-sm">
-              <table className="w-full min-w-[600px] border-collapse text-left">
-                <thead className="border-b border-border bg-surface-muted">
-                  <tr>
-                    <th className="px-6 py-4 font-bold text-text-main">
-                      {dictionary.product.variantModel}
-                    </th>
-                    <th className="px-6 py-4 font-bold text-text-main">
-                      {dictionary.product.skuCode}
-                    </th>
-                    <th className="px-6 py-4 font-bold text-text-main">
-                      {dictionary.product.status}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {product.variants.map((variant: any, index: number) => (
-                    <tr
-                      key={variant.id || index}
-                      className={`transition-colors hover:bg-surface-muted/50 ${
-                        currentVariant === variant ? "bg-primary/5" : ""
-                      }`}
-                    >
-                      <td className="px-6 py-4 text-sm font-medium text-text-muted">
-                        {catalogLabel(variant.title, locale)}
-                      </td>
-                      <td className="px-6 py-4 font-mono text-sm font-bold text-primary">
-                        {variant.sku}
-                      </td>
-                      <td className="px-6 py-4 text-sm">
-                        {variant.isActive === false ? (
-                          <span className="font-bold text-text-muted">
-                            {dictionary.product.inactive}
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 font-bold text-success">
-                            <Check className="h-4 w-4" />
-                            {dictionary.product.inStock}
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <VariantBrowser rows={rows} selected={currentVariant} initialQuery={ambiguous ? sku : ""}
+              select={row => updateSelection(row, undefined, true)} />
           </TabsContent>
         )}
 
@@ -825,7 +839,7 @@ export function ProductView({ product }: any) {
 
         <TabsContent value="docs" className="pt-6">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            <div className="space-y-4">
+            {!!product.publicDocs?.length && <div className="space-y-4">
               <h3 className="flex items-center gap-2 font-bold italic text-text-main">
                 <Info className="h-5 w-5 text-primary" />
                 {dictionary.product.promotionalMaterials}
@@ -847,19 +861,13 @@ export function ProductView({ product }: any) {
                     <span className="font-medium text-text-muted">
                       {catalogLabel(document.label, locale)}
                     </span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="group-hover:text-primary"
-                    >
-                      {dictionary.common.download}
-                    </Button>
+                    <span className="text-sm font-bold text-primary">{dictionary.common.download}</span>
                   </a>
                 );
               })}
-            </div>
+            </div>}
 
-            <div className="space-y-4">
+            {!!product.protectedDocs?.length && <div className="space-y-4">
               <h3 className="flex items-center gap-2 font-bold italic text-text-main">
                 <Award className="h-5 w-5 text-primary" />
                 {dictionary.product.technicalDocumentation}
@@ -895,7 +903,7 @@ export function ProductView({ product }: any) {
                   </p>
                 </div>
               ))}
-            </div>
+            </div>}
           </div>
         </TabsContent>
       </Tabs>

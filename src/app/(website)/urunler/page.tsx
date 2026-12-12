@@ -1,3 +1,4 @@
+import { alternates } from "@/lib/i18n/metadata";
 import React from "react";
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -17,6 +18,10 @@ import {
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
+import { codeKey, codeMatches, dimensionLabel } from "@/lib/catalog/selection";
+import { catalogLabel } from "@/lib/i18n/catalogLabels";
+import { getVariantSelection } from "@/lib/sku-engine/storefrontSelection";
+import { parseLegacyAttributes } from "@/lib/sku-engine/legacyPunch";
 import { getProductsPath } from "@/lib/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -27,11 +32,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return locale === "en"
     ? {
         title: "Products",
+        alternates: alternates(locale, getProductsPath),
         description:
           "Explore Ertip Medical's medical device catalog, professional instruments and innovative clinical solutions.",
       }
     : {
         title: "Ürünlerimiz",
+        alternates: alternates(locale, getProductsPath),
         description:
           "Ertip Medikal yenilikçi cihaz kataloğu. Saç ekim motorları, iğnesiz anestezi cihazları ve tüm medikal çözümlerimiz.",
       };
@@ -54,7 +61,7 @@ export default async function ProductsPage({ searchParams }: Props) {
           heading: "Product Catalog",
           intro: "Find the medical device you need quickly.",
           searchHeading: "Search Product / SKU",
-          searchPlaceholder: "e.g. 110-0625 or FUE...",
+          searchPlaceholder: "e.g. CV-14 or FUE...",
           searchAria: "Search products",
           categories: "Categories",
           allProducts: "All Products",
@@ -77,7 +84,7 @@ export default async function ProductsPage({ searchParams }: Props) {
           heading: "Ürün Kataloğu",
           intro: "İhtiyacınız olan medikal cihazı hızlıca bulun.",
           searchHeading: "Ürün / SKU Ara",
-          searchPlaceholder: "Örn: 110-0625 veya FUE...",
+          searchPlaceholder: "Örn: CV-14 veya FUE...",
           searchAria: "Ürün ara",
           categories: "Kategoriler",
           allProducts: "Tüm Ürünler",
@@ -107,7 +114,7 @@ export default async function ProductsPage({ searchParams }: Props) {
     Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage;
   const pageSize = 12;
 
-  const { docs: categories } = await payload.find({
+  const [{ docs: categoryList }, { docs: index }] = await Promise.all([payload.find({
     collection: "categories",
     locale,
     fallbackLocale: false,
@@ -115,6 +122,19 @@ export default async function ProductsPage({ searchParams }: Props) {
     pagination: false,
     depth: 0,
     select: { title: true, slug: true, parent: true },
+  }), payload.find({
+    collection: "products", locale, fallbackLocale: false, depth: 0, pagination: false,
+    where: { _status: { equals: "published" }, slug: { exists: true } },
+    select: {
+      category: true,
+      ...(query ? { sku: true, variants: { sku: true, isActive: true } } : {}),
+    },
+  })]);
+  const groups = new Set(index.flatMap(item => item.category?.map(id => typeof id === "number" ? id : id.id) ?? []));
+  const categories = categoryList.filter(group => {
+    if (groups.has(group.id)) return true;
+    return categoryList.some(child => groups.has(child.id) &&
+      (typeof child.parent === "number" ? child.parent : child.parent?.id) === group.id);
   });
 
   const parentCategories = categories.filter(
@@ -147,7 +167,14 @@ export default async function ProductsPage({ searchParams }: Props) {
     slug: { exists: true },
   };
 
-  if (query) {
+  const exact = query ? index.filter((product: Pick<import("@/payload-types").Product, "category" | "sku" | "variants">) =>
+    (!categoryIds.length || product.category?.some(id => categoryIds.includes(typeof id === "number" ? id : id.id))) &&
+    (codeKey(product.sku) === codeKey(query) || codeMatches(product.variants ?? [], query).length)
+  ) : [];
+
+  if (exact.length) {
+    whereClause.id = { in: exact.map(item => item.id) };
+  } else if (query) {
     whereClause.or = [
       { title: { like: query } },
       { sku: { like: query } },
@@ -156,8 +183,40 @@ export default async function ProductsPage({ searchParams }: Props) {
     ];
   }
 
+  if (categorySlug && !activeCategory) whereClause.id = { equals: -1 };
   if (categoryIds.length > 0) {
     whereClause.category = { in: categoryIds };
+  }
+
+  // Facets come from active combinations in this category, before pagination.
+  const facets = new Map<string, Set<string>>();
+  const matchingRows = new Map<number, string | undefined>();
+  const feature = typeof params.feature === "string" ? params.feature : "";
+  const value = typeof params.value === "string" ? params.value : "";
+  if (activeCategory && !query) {
+    const { docs } = await payload.find({
+      collection: "products", locale, fallbackLocale: false, depth: 0, pagination: false,
+      where: whereClause, select: {
+        attributes: true, variants: { title: true, isActive: true, combinationKey: true },
+      },
+    });
+    for (const item of docs) {
+      const attrs = parseLegacyAttributes(item.attributes);
+      for (const row of item.variants ?? []) {
+        if (row.isActive === false) continue;
+        const choice = getVariantSelection(attrs, row);
+        for (const [name, option] of Object.entries(choice)) {
+          if (!facets.has(name)) facets.set(name, new Set());
+          facets.get(name)?.add(option);
+        }
+        if (feature && value && choice[feature] === value && !matchingRows.has(item.id)) {
+          matchingRows.set(item.id, row.id ?? undefined);
+        }
+      }
+    }
+    if (feature && value && facets.get(feature)?.has(value)) {
+      whereClause.id = { in: [...matchingRows.keys()] };
+    }
   }
 
   const {
@@ -182,7 +241,8 @@ export default async function ProductsPage({ searchParams }: Props) {
       slug: true,
       mainImage: true,
       sku: true,
-      variants: true,
+      variants: { isActive: true, title: true, sku: true },
+      attributes: true,
       shortDescription: true,
     },
   });
@@ -196,6 +256,10 @@ export default async function ProductsPage({ searchParams }: Props) {
     const urlParams = new URLSearchParams();
     if (query) urlParams.set("q", query);
     if (categorySlug) urlParams.set("category", categorySlug);
+    if (feature && value && facets.get(feature)?.has(value)) {
+      urlParams.set("feature", feature);
+      urlParams.set("value", value);
+    }
     urlParams.set("page", pageNumber.toString());
     return buildCatalogUrl(urlParams);
   };
@@ -373,6 +437,30 @@ export default async function ProductsPage({ searchParams }: Props) {
               )}
             </div>
 
+            {exact.length > 0 && (
+              <p className="mb-4 text-sm font-semibold text-primary">
+                {locale === "en" ? "Exact product code" : "Tam kod eşleşmesi"} · {query}
+              </p>
+            )}
+            {Array.from(facets).filter(([, options]) => options.size > 1).map(([name, options]) => (
+              <details key={name} open={feature === name} className="mb-3 rounded-xl border border-border bg-surface px-4">
+                <summary className="cursor-pointer py-3 text-sm font-semibold text-text-main">
+                  {catalogLabel(name, locale)}{dimensionLabel(name, [...options])}
+                  {feature === name && options.has(value) && <span className="ml-3 text-primary">{catalogLabel(value, locale)}</span>}
+                </summary>
+                <div className="flex flex-wrap gap-2 pb-4">
+                  {[...options].map(option => {
+                    const active = feature === name && value === option;
+                    const next = new URLSearchParams({ category: categorySlug });
+                    if (!active) { next.set("feature", name); next.set("value", option); }
+                    return <Link key={option} prefetch={false} href={buildCatalogUrl(next)} aria-current={active ? "true" : undefined}
+                      className="flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm hover:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground">
+                      {catalogLabel(option, locale)}{active && <X className="size-4" />}
+                    </Link>;
+                  })}
+                </div>
+              </details>
+            ))}
             {products.length === 0 ? (
               <div className="flex min-h-[400px] flex-col items-center justify-center rounded-[var(--radius-2xl)] border border-border bg-surface px-5 py-12 text-center shadow-sm">
                 <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-surface-muted text-text-muted">
@@ -387,6 +475,9 @@ export default async function ProductsPage({ searchParams }: Props) {
                 <Button asChild size="lg" className="rounded-xl font-bold">
                   <Link href={catalogPath}>{labels.showCatalog}</Link>
                 </Button>
+                <Link href={`/${locale}/contact`} className="mt-5 font-semibold text-primary underline">
+                  {locale === "en" ? "Ask for product support" : "Ürün desteği al"}
+                </Link>
               </div>
             ) : (
               <>
@@ -395,6 +486,8 @@ export default async function ProductsPage({ searchParams }: Props) {
                     <ProductCard
                       key={product.id}
                       product={product}
+                      query={query}
+                      variantId={matchingRows.get(product.id)}
                       locale={locale}
                     />
                   ))}
