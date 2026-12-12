@@ -67,3 +67,14 @@ test("both localized phone and desktop guides pass through image delivery", asyn
     }
   }
 });
+
+test("an exact SKU uses the CMS option photo in quick search and the catalog", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 850 });
+  await page.goto("/tr");
+  await page.getByRole("combobox", { name: "Ürün ara" }).fill("CV-15");
+  const option = page.getByRole("option", { name: /COMFORT.*CV-15/ });
+  await expect(option.locator("img")).toHaveAttribute("src", /image-delivery.*comfort-burgundy/);
+  await page.getByRole("link", { name: "Tüm katalogda ara" }).click();
+  const card = page.getByRole("link", { name: /COMFORT.*Ürünü incele/ });
+  await expect(card.locator("img")).toHaveAttribute("src", /image-delivery.*comfort-burgundy/);
+});

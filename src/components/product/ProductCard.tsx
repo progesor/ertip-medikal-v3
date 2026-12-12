@@ -1,6 +1,7 @@
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
+import { optionPreview } from "@/lib/catalog/option-preview";
 import { publicPhoto } from "@/lib/catalog/product-media";
 import { studioImages } from "@/lib/catalog/showroom";
 import Image from "next/image";
@@ -21,16 +22,18 @@ export async function ProductCard({
   product: ProductCardData;
   locale: SiteLocale;
 }) {
-  const [studio] = await studioImages(product.slug, product.title);
+  const { matches, matched, params } = catalogSelection(product, query);
+  const [option, [studio]] = await Promise.all([
+    optionPreview(product, matched, locale), studioImages(product.slug, product.title),
+  ]);
   const cover = product.catalogImage
     ? publicPhoto(product.catalogImage, (await getProtectedMediaSnapshot(await getPayload({ config: configPromise }))).ids)
     : undefined;
-  const media = cover ?? studio ?? (typeof product.mainImage === "object" ? product.mainImage : null);
+  const media = option ?? cover ?? studio ?? (typeof product.mainImage === "object" ? product.mainImage : null);
   const variantCount =
     product.variants?.filter((variant) => variant.isActive !== false).length ||
     0;
 
-  const { matches, matched, params } = catalogSelection(product, query);
   const isPunch = product.slug.includes("-fue-punch");
   const features = isPunch ? undefined : product.attributes?.slice(0, 2).map(attr => {
     const values = attr.values.split("-").map(v => v.trim()).filter(Boolean);
