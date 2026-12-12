@@ -597,6 +597,7 @@ export function ProductView({ product }: any) {
                 : "default"
           }
           images={displayedProductImages}
+          layout={product.galleryLayout}
           productTitle={
             variantImages.length > 0
               ? `${product.title} - ${chairColour || catalogLabel(currentVariant?.title, locale)}`

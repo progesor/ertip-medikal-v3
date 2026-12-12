@@ -251,6 +251,22 @@ export const Products: CollectionConfig = {
               label: "Ana Görsel",
             },
             {
+              name: "galleryLayout",
+              type: "select",
+              label: "Küçük görsellerin konumu",
+              defaultValue: "auto",
+              options: [
+                { label: "Otomatik", value: "auto" },
+                { label: "Sağda", value: "right" },
+                { label: "Altta", value: "bottom" },
+              ],
+              admin: {
+                isClearable: false,
+                description:
+                  "Otomatik düzende ana görsel dahil en az üç görsel varsa küçük görseller sağda, iki görsel varsa altta yer alır. Telefonda her zaman altta gösterilir.",
+              },
+            },
+            {
               name: "gallery",
               type: "array",
               labels: { singular: "Görsel", plural: "Görseller" },

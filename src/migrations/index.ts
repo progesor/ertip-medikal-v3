@@ -24,6 +24,7 @@ import * as migration_20261117_115358_news_homepage_visibility from './20261117_
 import * as migration_20261119_141442_catalog_studio from './20261119_141442_catalog_studio';
 import * as migration_20261210_100948_localized_contact_phones from './20261210_100948_localized_contact_phones';
 import * as migration_20261211_172000_category_photo_ratio from './20261211_172000_category_photo_ratio';
+import * as migration_20261212_113824_product_gallery_layout from './20261212_113824_product_gallery_layout';
 
 export const migrations = [
   {
@@ -149,11 +150,16 @@ export const migrations = [
   {
     up: migration_20261210_100948_localized_contact_phones.up,
     down: migration_20261210_100948_localized_contact_phones.down,
-    name: '20261210_100948_localized_contact_phones'
+    name: '20261210_100948_localized_contact_phones',
   },
   {
     up: migration_20261211_172000_category_photo_ratio.up,
     down: migration_20261211_172000_category_photo_ratio.down,
-    name: '20261211_172000_category_photo_ratio'
+    name: '20261211_172000_category_photo_ratio',
+  },
+  {
+    up: migration_20261212_113824_product_gallery_layout.up,
+    down: migration_20261212_113824_product_gallery_layout.down,
+    name: '20261212_113824_product_gallery_layout'
   },
 ];

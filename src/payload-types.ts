@@ -306,6 +306,10 @@ export interface Product {
       }[]
     | null;
   mainImage: number | Media;
+  /**
+   * Otomatik düzende ana görsel dahil en az üç görsel varsa küçük görseller sağda, iki görsel varsa altta yer alır. Telefonda her zaman altta gösterilir.
+   */
+  galleryLayout?: ('auto' | 'right' | 'bottom') | null;
   gallery?:
     | {
         image: number | Media;
@@ -1681,6 +1685,7 @@ export interface ProductsSelect<T extends boolean = true> {
         id?: T;
       };
   mainImage?: T;
+  galleryLayout?: T;
   gallery?:
     | T
     | {

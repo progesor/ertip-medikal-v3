@@ -198,6 +198,7 @@ export default async function ProductDetailPage({ params }: Args) {
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
     mainImage: studio ?? product.mainImage,
     chairModel: chair?.model,
+    galleryLayout: product.galleryLayout ?? "auto",
     gallery: optionPhotos ? [] : [...details.map(image => ({ image })), ...(product.gallery ?? [])],
     videoUrl: product.videoUrl,
     isOriginalErtipProduct: product.isOriginalErtipProduct,

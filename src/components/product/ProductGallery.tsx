@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
   ChevronLeft,
@@ -11,6 +11,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useUiDictionary } from "@/providers/SiteLocaleProvider";
 
+import { showGalleryOnRight } from "@/lib/catalog/gallery-layout";
+import type { Product } from "@/payload-types";
 import type { ProductGalleryImage } from "@/types/product-gallery";
 
 function focusStyle(image: ProductGalleryImage) {
@@ -27,9 +29,12 @@ function focusStyle(image: ProductGalleryImage) {
 type ProductGalleryProps = {
   images: ProductGalleryImage[];
   productTitle?: string;
+  layout?: Product["galleryLayout"];
 };
 
-export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
+export function ProductGallery({ images, productTitle, layout = "bottom" }: ProductGalleryProps) {
+  const thumbnails = useRef<HTMLDivElement>(null);
+  const fullscreenThumbnails = useRef<HTMLDivElement>(null);
   const dictionary = useUiDictionary();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
@@ -44,6 +49,21 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
   const currentImage = safeImages[normalizedIndex];
   const hasMultipleImages = safeImages.length > 1;
   const hasDetailViews = safeImages.some(image => image.focus);
+  const right = showGalleryOnRight(layout, safeImages.length);
+  const shortColumn = right && safeImages.length < 4;
+
+  // Move just the thumbnail strip. Keyboard and arrow navigation must not scroll the page.
+  useEffect(() => {
+    const strip = isFullscreenOpen ? fullscreenThumbnails.current : thumbnails.current;
+    const item = strip?.children[normalizedIndex];
+    if (!strip || !item) return;
+    const frame = strip.getBoundingClientRect();
+    const rect = item.getBoundingClientRect();
+    if (rect.top < frame.top) strip.scrollTop += rect.top - frame.top;
+    else if (rect.bottom > frame.bottom) strip.scrollTop += rect.bottom - frame.bottom;
+    if (rect.left < frame.left) strip.scrollLeft += rect.left - frame.left;
+    else if (rect.right > frame.right) strip.scrollLeft += rect.right - frame.right;
+  }, [normalizedIndex, isFullscreenOpen, right, safeImages.length]);
 
   const goToPrevious = useCallback(() => {
     if (!safeImages.length) return;
@@ -99,12 +119,12 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
 
   return (
     <>
-      <div className={hasDetailViews
+      <div className={right
         ? "grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,4fr)_minmax(0,1fr)]"
         : "flex flex-col gap-4"}>
         <div className={cn(
           "product-media group relative overflow-hidden rounded-[var(--radius-xl)] border border-border/80",
-          hasDetailViews ? "aspect-square" : "aspect-[4/3]",
+          right && !shortColumn ? "aspect-square" : "aspect-[4/3]",
         )}>
           <button
             type="button"
@@ -148,7 +168,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
             preload={normalizedIndex === 0}
           />
 
-          {hasMultipleImages && !hasDetailViews && (
+          {hasMultipleImages && !right && !hasDetailViews && (
             <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border/70 bg-surface/90 px-3 py-1 text-xs font-bold text-text-muted shadow-sm backdrop-blur">
               {normalizedIndex + 1} / {safeImages.length}
             </div>
@@ -156,40 +176,46 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
         </div>
 
         {hasMultipleImages && (
-          <div className={hasDetailViews
-            ? "grid grid-cols-4 gap-2 sm:grid-cols-1 sm:grid-rows-4 sm:gap-3"
-            : "flex gap-2 overflow-x-auto pb-2"}>
-            {safeImages.map((image, index) => (
-              <button
-                key={`${image.url}-${index}`}
-                type="button"
-                onClick={() => setCurrentIndex(index)}
-                className={cn(
-                  "product-media relative overflow-hidden rounded-lg transition-colors",
-                  hasDetailViews ? "aspect-square sm:aspect-auto" : "h-16 w-20 shrink-0 sm:h-20 sm:w-24",
-                  normalizedIndex === index
-                    ? "border-2 border-primary ring-2 ring-primary/20"
-                    : "border border-border hover:border-primary/60",
-                )}
-                aria-label={image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
-                title={image.focus?.label}
-                aria-pressed={normalizedIndex === index}
-              >
-                <Image
-                  src={image.thumbnailUrl || image.url}
-                  alt={
-                    image.alt ||
-                    productTitle ||
-                    dictionary.gallery.productThumbnail
-                  }
-                  fill
-                  className="object-contain"
-                  style={focusStyle(image)}
-                  sizes={hasDetailViews ? "240px" : "96px"}
-                  quality={70}
-                />
-              </button>
-            ))}
+          <div className="relative min-w-0">
+            <div ref={thumbnails} className={right
+              ? "flex gap-2 overflow-x-auto sm:absolute sm:inset-0 sm:flex-col sm:gap-3 sm:overflow-x-hidden sm:overflow-y-auto"
+              : "flex gap-2 overflow-x-auto pb-2"}>
+              {safeImages.map((image, index) => (
+                <button
+                  key={`${image.url}-${index}`}
+                  type="button"
+                  onClick={() => setCurrentIndex(index)}
+                  className={cn(
+                    "product-media relative overflow-hidden rounded-lg transition-colors",
+                    right
+                      ? "aspect-square w-[calc(25%-0.375rem)] sm:aspect-auto sm:w-full"
+                      : "h-16 w-20 sm:h-20 sm:w-24",
+                    right && (shortColumn ? "sm:h-[calc(33.3333%-0.5rem)]" : "sm:h-[calc(25%-0.5625rem)]"),
+                    right || safeImages.length > 4 ? "shrink-0" : "min-w-0",
+                    normalizedIndex === index
+                      ? "border-2 border-primary ring-2 ring-primary/20"
+                      : "border border-border hover:border-primary/60",
+                  )}
+                  aria-label={image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
+                  title={image.focus?.label}
+                  aria-pressed={normalizedIndex === index}
+                >
+                  <Image
+                    src={image.thumbnailUrl || image.url}
+                    alt={
+                      image.alt ||
+                      productTitle ||
+                      dictionary.gallery.productThumbnail
+                    }
+                    fill
+                    className="object-contain"
+                    style={focusStyle(image)}
+                    sizes={image.focus || right ? "240px" : "96px"}
+                    quality={70}
+                  />
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -258,7 +284,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
           </div>
 
           {hasMultipleImages && (
-            <div className={cn("mx-auto mt-4 flex w-full max-w-7xl gap-2 overflow-x-auto pb-1",
+            <div ref={fullscreenThumbnails} className={cn("mx-auto mt-4 flex w-full max-w-7xl gap-2 overflow-x-auto pb-1",
               hasDetailViews && "justify-center"
             )}>
               {safeImages.map((image, index) => (
@@ -266,6 +292,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
                   key={`fullscreen-${image.url}-${index}`}
                   type="button"
                   onClick={() => setCurrentIndex(index)}
+                  aria-pressed={normalizedIndex === index}
                   className={cn(
                     "relative overflow-hidden rounded-[var(--radius)] bg-surface-inverse-foreground/10 transition",
                     hasDetailViews ? "aspect-square w-16" : "size-16 shrink-0",
