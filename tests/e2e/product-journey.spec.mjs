@@ -23,6 +23,7 @@ test("switch from models back to specifications and ask about the selected finis
 
 test("detail selection follows the studio photo into and out of the enlarged gallery", async ({ page }) => {
   await page.goto("/tr/products/rechargeable-fue-micromotor-with-digital-speed-display");
+  await page.getByRole("button", { name: "Stüdyo detayları" }).click();
   await page.getByRole("button", { name: "Kumanda paneli" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Kumanda paneli" })).toBeVisible();
   await page.getByRole("button", { name: "Görseli büyüt" }).click();
@@ -33,4 +34,7 @@ test("detail selection follows the studio photo into and out of the enlarged gal
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: "El parçası" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByText("Siyah", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Seçili model" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Kumanda paneli" })).toHaveCount(0);
 });

@@ -528,20 +528,13 @@ export function ProductView({ product }: any) {
       ...sharedProductImages,
     ];
 
-    const unique = images.filter((image) => {
+    return images.filter((image) => {
       if (seenUrls.has(image.url)) return false;
 
       seenUrls.add(image.url);
       return true;
     });
-    const [main, ...rest] = unique;
-    // Close-ups share the original URL. Only append them if that photo is still the lead.
-    if (product.studioDetails?.length && main?.url === product.studioDetails[0].url) {
-      return [main, ...product.studioDetails, ...rest];
-    }
-    return unique;
   }, [
-    product.studioDetails,
     locale,
     selectedPhoto,
     product.chairModel,
@@ -659,7 +652,7 @@ export function ProductView({ product }: any) {
                 : "default"
           }
           images={displayedProductImages}
-          landscapeDetails={Boolean(product.studioDetails?.length && displayedProductImages[1]?.focus)}
+          studioGallery={product.studioGallery}
           layout={product.galleryLayout}
           productTitle={
             variantImages.length > 0

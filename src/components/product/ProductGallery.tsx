@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Expand,
+  ScanSearch,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,10 +32,50 @@ type ProductGalleryProps = {
   images: ProductGalleryImage[];
   productTitle?: string;
   layout?: Product["galleryLayout"];
-  landscapeDetails?: boolean;
 };
 
-export function ProductGallery({ images, productTitle, layout = "bottom", landscapeDetails = false }: ProductGalleryProps) {
+export function ProductGallery({ studioGallery, ...props }: ProductGalleryProps & {
+  studioGallery?: ProductGalleryImage[];
+}) {
+  const en = useSiteLocale() === "en";
+  const [showStudio, setShowStudio] = useState(false);
+  if (!studioGallery?.length) return <GalleryFrame {...props} />;
+
+  // A different lead photo belongs to a particular variant. Keep its gallery intact.
+  if (props.images[0]?.url === studioGallery[0].url) {
+    return <GalleryFrame {...props} landscapeDetails images={[...studioGallery, ...props.images.slice(1)]} />;
+  }
+
+  const switchStyle = "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-text-muted transition-colors hover:text-primary aria-pressed:bg-surface aria-pressed:text-primary aria-pressed:shadow-sm";
+  return (
+    <>
+      <div role="group" aria-label={en ? "Product photos" : "Ürün fotoğrafları"}
+        className="mb-3 flex rounded-xl border border-border bg-surface-muted p-1">
+        <button type="button" className={switchStyle} aria-pressed={!showStudio} onClick={() => setShowStudio(false)}>
+          {en ? "Selected model" : "Seçili model"}
+        </button>
+        <button type="button" className={switchStyle} aria-pressed={showStudio} onClick={() => setShowStudio(true)}>
+          <ScanSearch aria-hidden className="size-4 shrink-0 max-[360px]:hidden" />
+          {en ? "Studio details" : "Stüdyo detayları"}
+        </button>
+      </div>
+      {showStudio ? (
+        <>
+          <GalleryFrame key="studio" layout={props.layout} productTitle={studioGallery[0].alt}
+            images={studioGallery} landscapeDetails />
+          <p className="mt-2 text-sm text-text-muted">
+            {en ? "Reference model. Your selected colour and equipment may differ."
+              : "Referans model gösteriliyor. Seçtiğiniz renk ve donanım farklı olabilir."}
+          </p>
+        </>
+      ) : <GalleryFrame key="selection" {...props} />}
+    </>
+  );
+}
+
+function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetails = false }: ProductGalleryProps & {
+  landscapeDetails?: boolean;
+}) {
   const opener = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);

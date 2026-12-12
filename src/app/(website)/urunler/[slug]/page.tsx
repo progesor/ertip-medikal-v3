@@ -192,13 +192,14 @@ export default async function ProductDetailPage({ params }: Args) {
   // studioImages is populated only on the test host. Keep live CMS media authoritative.
   const chair = studio && chairPreview(slug, product.attributes);
   const optionPhotos = chair?.photos ?? (studio && stoolPreview(slug, product.attributes));
+  const closeUps = studio && !optionPhotos ? studioDetails(studio, locale) : [];
   const productForClient = {
     id: product.id, slug: product.slug, title: product.title, description: product.description,
     shortDescription: product.shortDescription, specs: product.specs, attributes: product.attributes,
     width: product.width, height: product.height, depth: product.depth, weight: product.weight,
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
     mainImage: studio ?? product.mainImage,
-    studioDetails: studio && !optionPhotos ? studioDetails(studio, locale) : [],
+    studioGallery: studio && closeUps.length ? [studio, ...closeUps] : undefined,
     chairModel: chair?.model,
     galleryLayout: product.galleryLayout ?? "auto",
     gallery: optionPhotos ? [] : [...details.map(image => ({ image })), ...(product.gallery ?? [])],
