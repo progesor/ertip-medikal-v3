@@ -4,7 +4,9 @@ import { chairPreview } from "@/lib/catalog/chair-photos";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { stoolPreview } from "@/lib/catalog/stool-photos";
 import { studioDetails } from "@/lib/catalog/studio-details";
-import { studioImages } from "@/lib/catalog/showroom";
+import { productMedia } from "@/lib/catalog/product-media";
+import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
+import { showroomPreview, studioImages } from "@/lib/catalog/showroom";
 import { publicDocuments, productSchema } from "@/lib/catalog/presentation";
 import { serverEnv } from "@/lib/config/env";
 import { recordAlternates } from "@/lib/i18n/metadata";
@@ -190,10 +192,14 @@ export default async function ProductDetailPage({ params }: Args) {
 
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
-  const [[studio, ...details], theme] = await Promise.all([
+  const [[studio, ...details], theme, preview] = await Promise.all([
     studioImages(slug, product.title),
     getThemeSettings(payload),
+    showroomPreview(),
   ]);
+  const protectedMedia = product.promoFilm || product.variants?.some(row => row.variantDetail)
+    ? await getProtectedMediaSnapshot(payload) : undefined;
+  const { film, closeUp } = productMedia(product, preview, protectedMedia?.ids);
   // studioImages is populated only on the test host. Keep live CMS media authoritative.
   const chair = studio && chairPreview(slug, product.attributes);
   const optionPhotos = chair?.photos ?? (studio && stoolPreview(slug, product.attributes));
@@ -209,14 +215,16 @@ export default async function ProductDetailPage({ params }: Args) {
     chairModel: chair?.model,
     galleryLayout: product.galleryLayout ?? "auto",
     gallery: optionPhotos ? [] : [...details.map(image => ({ image })), ...(product.gallery ?? [])],
+    film,
     videoUrl: product.videoUrl,
     isOriginalErtipProduct: product.isOriginalErtipProduct,
     inheritVariantImagesFromPrevious: optionPhotos ? false : product.inheritVariantImagesFromPrevious,
     hideMainImageWhenVariantSelected: optionPhotos ? true : product.hideMainImageWhenVariantSelected,
     sku: product.sku,
-    variants: product.variants?.map(({ id, sku, title, combinationKey, isActive, variantImages }) =>
+    variants: product.variants?.map(({ id, sku, title, combinationKey, isActive, variantImages, variantDetail }) =>
       ({
         id, sku, title, combinationKey, isActive,
+        detailPhoto: closeUp({ sku, isActive, variantDetail }),
         variantImages: optionPhotos ? optionPhotos({ title, combinationKey, isActive }) : variantImages,
       })),
     publicDocs: publicDocuments(product.publicDocs),

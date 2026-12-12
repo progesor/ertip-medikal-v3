@@ -316,6 +316,15 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Galerinin altında bir oynatma düğmesi gösterir. Film açıklaması için medya dosyasının altyazı alanını kullanın.
+   */
+  promoFilm?: (number | null) | Media;
+  /**
+   * Boş bırakılırsa tüm ekranlarda ana film oynatılır.
+   */
+  promoFilmMobile?: (number | null) | Media;
+  promoFilmPoster?: (number | null) | Media;
   videoUrl?: string | null;
   /**
    * Punch ürünlerinde doğrulanmış profili, diğer ürün ailelerinde Şablon profilini kullanın.
@@ -387,6 +396,10 @@ export interface Product {
         title: string;
         sku?: string | null;
         price?: string | null;
+        /**
+         * Yakın çekim penceresinde yalnızca bu seçeneğe ait fotoğraf olarak gösterilir. Diğer varyantlara aktarılmaz.
+         */
+        variantDetail?: (number | null) | Media;
         /**
          * Bu varyant seçildiğinde ürün galerisinde gösterilecek görseller. Boş bırakılırsa ürünün ana görselleri kullanılır.
          */
@@ -1705,6 +1718,9 @@ export interface ProductsSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
+  promoFilm?: T;
+  promoFilmMobile?: T;
+  promoFilmPoster?: T;
   videoUrl?: T;
   skuRuleProfile?: T;
   maxVariantCombinations?: T;
@@ -1733,6 +1749,7 @@ export interface ProductsSelect<T extends boolean = true> {
         title?: T;
         sku?: T;
         price?: T;
+        variantDetail?: T;
         variantImages?:
           | T
           | {

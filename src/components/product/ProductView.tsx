@@ -5,6 +5,7 @@ import { chairViews } from "@/lib/catalog/chair-gallery";
 import type { presentAttribute } from "@/lib/catalog/finish-swatch";
 import { ProductFacts } from "./ProductFacts";
 import { CopySelection, ProductSupport } from "./SelectionActions";
+import { ProductMedia } from "./ProductMedia";
 import { VariantBrowser } from "./VariantBrowser";
 import { codeKey, codeMatches, dimensionLabel, resolveVariant, selectionParams, shareSelection } from "@/lib/catalog/selection";
 import { getProductsPath, getQuoteCartPath } from "@/lib/i18n/routing";
@@ -662,6 +663,8 @@ export function ProductView({ product }: any) {
           }
         />
 
+          <ProductMedia title={product.title} film={product.film} rows={rows} selected={currentVariant}
+            select={row => updateSelection(row, undefined, true)} />
           {chairColour && selectedPhoto && (
             <p className="mt-2 text-sm text-text-muted">
               <strong className="text-text-main">{chairColour}</strong>

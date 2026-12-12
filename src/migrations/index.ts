@@ -26,6 +26,7 @@ import * as migration_20261210_100948_localized_contact_phones from './20261210_
 import * as migration_20261211_172000_category_photo_ratio from './20261211_172000_category_photo_ratio';
 import * as migration_20261212_113824_product_gallery_layout from './20261212_113824_product_gallery_layout';
 import * as migration_20261212_133631_variant_color_options from './20261212_133631_variant_color_options';
+import * as migration_20261212_140354_product_films_and_closeups from './20261212_140354_product_films_and_closeups';
 
 export const migrations = [
   {
@@ -166,6 +167,11 @@ export const migrations = [
   {
     up: migration_20261212_133631_variant_color_options.up,
     down: migration_20261212_133631_variant_color_options.down,
-    name: '20261212_133631_variant_color_options'
+    name: '20261212_133631_variant_color_options',
+  },
+  {
+    up: migration_20261212_140354_product_films_and_closeups.up,
+    down: migration_20261212_140354_product_films_and_closeups.down,
+    name: '20261212_140354_product_films_and_closeups'
   },
 ];

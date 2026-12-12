@@ -1,0 +1,40 @@
+{
+  "ertip-soft-tension-implantation-forceps-with-fenestrated-handle": {
+    "film": {
+      "landscape": "/showroom/films/e21.mp4",
+      "portrait": "/showroom/films/e21-vertical.mp4",
+      "poster": "/showroom/films/e21.jpg",
+      "animation": true,
+      "durationSeconds": 13
+    }
+  },
+  "ertip-implantation-forceps-with-solid-handle": {
+    "details": {
+      "E20.00-45": "/showroom/closeups/E20.00-45.jpg",
+      "E20.01-45": "/showroom/closeups/E20.01-45.jpg",
+      "E20.01-55": "/showroom/closeups/E20.01-55.jpg"
+    }
+  },
+  "ertip-adson-grooved-graft-extraction-forceps": {
+    "details": {
+      "E30.21-45": "/showroom/closeups/E30.21-45.jpg"
+    }
+  },
+  "ertip-adson-smooth-tip-graft-extraction-forceps": {
+    "details": {
+      "E30.30-45": "/showroom/closeups/E30.30-45.jpg"
+    }
+  },
+  "ertip-adson-serrated-graft-extraction-forceps": {
+    "details": {
+      "E30.39-45": "/showroom/closeups/E30.39-45.jpg",
+      "E30.40-45": "/showroom/closeups/E30.40-45.jpg",
+      "E30.41-45": "/showroom/closeups/E30.41-45.jpg"
+    }
+  },
+  "ertip-serrated-extraction-forceps-with-fenestrated-handle": {
+    "details": {
+      "E32.09-45": "/showroom/closeups/E32.09-45.jpg"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from "payload";
 import { validatePalette } from "@/lib/catalog/finish-swatch";
+import { filmTypes, photoTypes } from "@/lib/catalog/product-media";
 import { metaFields } from "@/fields/meta";
 import { slugField } from "@/fields/slug";
 
@@ -289,6 +290,35 @@ export const Products: CollectionConfig = {
               ],
             },
             {
+              name: "promoFilm",
+              type: "upload",
+              relationTo: "media",
+              label: "Ürün filmi",
+              filterOptions: { mimeType: { in: filmTypes } },
+              admin: {
+                description: "Galerinin altında bir oynatma düğmesi gösterir. Film açıklaması için medya dosyasının altyazı alanını kullanın.",
+              },
+            },
+            {
+              name: "promoFilmMobile",
+              type: "upload",
+              relationTo: "media",
+              label: "Telefonlar için dikey film (isteğe bağlı)",
+              filterOptions: { mimeType: { in: filmTypes } },
+              admin: {
+                condition: (_, data) => Boolean(data?.promoFilm),
+                description: "Boş bırakılırsa tüm ekranlarda ana film oynatılır.",
+              },
+            },
+            {
+              name: "promoFilmPoster",
+              type: "upload",
+              relationTo: "media",
+              label: "Film kapağı (isteğe bağlı)",
+              filterOptions: { mimeType: { in: photoTypes } },
+              admin: { condition: (_, data) => Boolean(data?.promoFilm) },
+            },
+            {
               name: "videoUrl",
               type: "text",
               label: "Tanıtım Videosu (YouTube Linki)",
@@ -434,6 +464,16 @@ export const Products: CollectionConfig = {
                   name: "price",
                   type: "text",
                   label: "Liste Fiyatı (Opsiyonel)",
+                },
+                {
+                  name: "variantDetail",
+                  type: "upload",
+                  relationTo: "media",
+                  label: "Varyant yakın çekimi (isteğe bağlı)",
+                  filterOptions: { mimeType: { in: photoTypes } },
+                  admin: {
+                    description: "Yakın çekim penceresinde yalnızca bu seçeneğe ait fotoğraf olarak gösterilir. Diğer varyantlara aktarılmaz.",
+                  },
                 },
                 {
                   name: "variantImages",

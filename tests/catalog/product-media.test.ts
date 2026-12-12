@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import sharp from "sharp";
+import { productMedia } from "../../src/lib/catalog/product-media";
+import samples from "../../src/lib/catalog/showroom-media.json";
+
+const filmSlug = "ertip-soft-tension-implantation-forceps-with-fenestrated-handle";
+const slug = "ertip-implantation-forceps-with-solid-handle";
+const row = { sku: "E20.01-45" };
+const asset = {
+  id: 9, alt: "Detail", mimeType: "image/jpeg", url: "/api/media/file/detail.jpg",
+  createdAt: "", updatedAt: "",
+};
+const promoFilm = { ...asset, id: 12, url: "/api/media/file/film.mp4", mimeType: "video/mp4", caption: "Description" };
+
+test("showroom photos need a unique, active, exact model on the right test page", () => {
+  const product = { slug, variants: [row] };
+  assert.equal(productMedia(product, false).closeUp(row), undefined);
+  assert.equal(productMedia({ ...product, slug: filmSlug }, true).closeUp(row), undefined);
+  const { closeUp } = productMedia(product, true);
+  assert.equal(closeUp(row)?.src, "/showroom/closeups/E20.01-45.jpg");
+  assert.equal(closeUp({ sku: "E20.01" }), undefined);
+  assert.equal(closeUp({ ...row, isActive: false }), undefined);
+  assert.equal(productMedia({ slug, variants: [row, row] }, true).closeUp(row), undefined);
+  assert.equal(productMedia({ slug: filmSlug }, false).film, undefined);
+});
+
+test("any CMS product can use its own uploads independently of preview defaults", () => {
+  for (const preview of [true, false]) {
+    const { film } = productMedia({ slug: filmSlug, promoFilm, promoFilmPoster: asset }, preview);
+    assert.deepEqual(film, { landscape: promoFilm.url, portrait: undefined, poster: asset.url, caption: "Description" });
+    const { closeUp } = productMedia({ slug, variants: [row] }, preview);
+    assert.deepEqual(closeUp({ ...row, variantDetail: asset }), { src: asset.url, alt: asset.alt });
+    assert.equal(closeUp({ isActive: false, variantDetail: asset }), undefined);
+    const mobile = { ...promoFilm, url: "https://example.org/film.webm", mimeType: "video/webm" };
+    assert.equal(productMedia({ slug: "motor", promoFilmMobile: mobile }, preview).film, undefined);
+    assert.equal(productMedia({ slug: "motor", promoFilm, promoFilmMobile: mobile }, preview).film?.portrait, mobile.url);
+  }
+});
+
+test("unresolved, protected, wrong-type and unsafe uploads stay out of the presentation", () => {
+  for (const invalid of [3, asset, { ...promoFilm, mimeType: "application/pdf" },
+    ...["javascript:void(0)", "//example.org/file", "/\\host", ""].map(url => ({ ...promoFilm, url }))]) {
+    assert.equal(productMedia({ slug: filmSlug, promoFilm: invalid }, true).film, undefined);
+  }
+  const hidden = productMedia({ slug: filmSlug, promoFilm }, true, new Set(["9", "12"]));
+  assert.equal(hidden.film, undefined);
+  assert.equal(hidden.closeUp({ variantDetail: asset }), undefined);
+  assert.equal(productMedia({ slug }, true).closeUp({ variantDetail: promoFilm }), undefined);
+});
+
+test("showroom references two playable MP4 containers and nine full-resolution close-ups", async () => {
+  const film = productMedia({ slug: filmSlug }, true).film;
+  assert.ok(film?.portrait && film.poster && film.animation);
+  for (const url of [film.landscape, film.portrait]) {
+    const bytes = readFileSync("public" + url);
+    assert.equal(bytes.toString("ascii", 4, 8), "ftyp");
+    assert.ok(bytes.indexOf("moov") > 0 && bytes.indexOf("moov") < bytes.indexOf("mdat"));
+  }
+  assert.equal((await sharp("public" + film.poster).metadata()).width, 800);
+  const paths = new Set<string>();
+  for (const sample of Object.values(samples)) {
+    if (!("details" in sample)) continue;
+    for (const [sku, url] of Object.entries(sample.details)) {
+      assert.ok(url.endsWith("/" + sku + ".jpg"));
+      const info = await sharp("public" + url).metadata();
+      assert.deepEqual([info.width, info.height, info.exif], [1500, 1500, undefined]);
+      paths.add(url);
+    }
+  }
+  assert.equal(paths.size, 9);
+});
