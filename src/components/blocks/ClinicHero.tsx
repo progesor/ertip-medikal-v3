@@ -4,14 +4,31 @@ import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { getProductsPath } from "@/lib/i18n/routing";
+import { studioImages } from "@/lib/catalog/showroom";
 import { ClinicPoints, CrownFilm } from "./ClinicInteraction";
 import styles from "./ClinicHero.module.css";
 
 const placements = [
-  { slug: "ertip-crown-fue-micromotor-for-long-hair", x: 16, y: 36, tr: "Crown mikromotor", en: "Crown micromotor" },
-  { slug: "ertip-implantation-forceps-with-solid-handle", x: 38, y: 49, tr: "Ekim penseti", en: "Implantation forceps" },
-  { slug: "three-shelf-stainless-steel-z-frame-stand", x: 20, y: 70, tr: "Üç raflı Z sehpa", en: "Three-shelf Z stand" },
-  { slug: "comfort-vip-hair-transplant-and-aesthetic-treatment-chair", x: 78, y: 32, tr: "Comfort VIP koltuk", en: "Comfort VIP chair" },
+  {
+    slug: "ertip-crown-fue-micromotor-for-long-hair", x: 16, y: 36,
+    tr: { title: "Crown FUE mikromotor", description: "Uzun saç FUE uygulamaları için sürekli dönüş ve osilasyon modlarını bir arada sunar.", feature: "El ve ayak kontrolü" },
+    en: { title: "Crown FUE micromotor", description: "Switch between continuous rotation and oscillation for long-hair FUE.", feature: "Hand and foot controls" },
+  },
+  {
+    slug: "ertip-implantation-forceps-with-solid-handle", x: 38, y: 49,
+    tr: { title: "Deliksiz ekim penseti", description: "Düz yüzeyli gövde, farklı uç uzunlukları ve üç açı seçeneğiyle sunulur.", feature: "4, 5, 6 ve 7 mm uçlar" },
+    en: { title: "Implantation forceps", description: "A solid handle with a choice of four tip lengths and three tip angles.", feature: "4, 5, 6 and 7 mm tips" },
+  },
+  {
+    slug: "three-shelf-stainless-steel-z-frame-stand", x: 20, y: 70,
+    tr: { title: "Üç raflı Z sehpa", description: "Paslanmaz çelik raflar cihaz ve aksesuarları ayrı tutar. Dört tekerleğin ikisi frenlidir.", feature: "40 × 65 × 70 cm" },
+    en: { title: "Three-shelf Z stand", description: "Three stainless steel shelves separate devices from accessories. Two of the four wheels have brakes.", feature: "40 × 65 × 70 cm" },
+  },
+  {
+    slug: "comfort-vip-hair-transplant-and-aesthetic-treatment-chair", x: 78, y: 32,
+    tr: { title: "Comfort VIP koltuk", description: "Saç ekimi ve medikal estetik için üç veya dört motorlu koltuğun döşeme rengini seçin.", feature: "11 döşeme rengi" },
+    en: { title: "Comfort VIP chair", description: "Choose a three- or four-motor chair for hair transplantation and aesthetic treatments.", feature: "11 upholstery colours" },
+  },
 ];
 
 export async function ClinicHero({ locale }: { locale: SiteLocale }) {
@@ -22,8 +39,11 @@ export async function ClinicHero({ locale }: { locale: SiteLocale }) {
     select: { slug: true },
     where: { _status: { equals: "published" }, slug: { in: placements.map(p => p.slug) } },
   });
-  const points = placements.filter(p => docs.some(d => d.slug === p.slug)).map(p => ({
-    x: p.x, y: p.y, title: p[locale], href: getProductsPath(locale, p.slug)
+  const available = placements.filter(p => docs.some(d => d.slug === p.slug));
+  const points = await Promise.all(available.map(async p => {
+    const copy = p[locale];
+    const [image] = await studioImages(p.slug, copy.title);
+    return { ...copy, x: p.x, y: p.y, image: image?.url, href: getProductsPath(locale, p.slug) };
   }));
 
   return (

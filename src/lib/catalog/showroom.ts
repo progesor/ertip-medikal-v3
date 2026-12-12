@@ -17,12 +17,18 @@ export async function studioImages(slug: string, title: string) {
 }
 
 export const featuredGroups = [
-  { slug: "punches", tr: "Punchlar", en: "Punches" },
-  { slug: "fue-micromotors", tr: "Mikromotorlar", en: "Micromotors" },
-  { slug: "forceps", tr: "Pensetler", en: "Forceps" },
-  { slug: "sapphire-blades-and-holders", tr: "Safir bıçaklar", en: "Sapphire blades" },
-  { slug: "dhi-choi-implanters", tr: "DHI kalemleri", en: "DHI implanters" },
-  { slug: "medical-chairs-and-tables", tr: "Koltuk ve sehpalar", en: "Chairs and tables" },
+  { slug: "punches", tr: "Punchlar", en: "Punches",
+    detail: { tr: "Düz, yıldız ve oluklu uçlar", en: "Smooth, serrated and slotted tips" } },
+  { slug: "fue-micromotors", tr: "Mikromotorlar", en: "Micromotors",
+    detail: { tr: "FUE cihazları ve aksesuarları", en: "FUE systems and accessories" } },
+  { slug: "forceps", tr: "Pensetler", en: "Forceps",
+    detail: { tr: "Greft alımı, ayırma ve ekim", en: "Extraction, sorting and implantation" } },
+  { slug: "sapphire-blades-and-holders", tr: "Safir bıçaklar", en: "Sapphire blades",
+    detail: { tr: "Kanal bıçakları ve tutucular", en: "Blades and holders" } },
+  { slug: "dhi-choi-implanters", tr: "DHI kalemleri", en: "DHI implanters",
+    detail: { tr: "İmplanter ve yedek iğneler", en: "Implanters and replacement needles" } },
+  { slug: "medical-chairs-and-tables", tr: "Koltuk ve sehpalar", en: "Chairs and tables",
+    detail: { tr: "Medikal koltuk, tabure ve sehpa", en: "Treatment chairs, stools and stands" } },
 ];
 
 export function categoryPhoto(slug: string, title: string) {

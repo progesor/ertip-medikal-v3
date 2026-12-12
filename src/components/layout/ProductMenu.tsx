@@ -3,21 +3,27 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
 import type { SiteLocale } from "@/lib/i18n/config";
 
-export type MenuGroup = { label: string; href: string; image: string };
+export type MenuGroup = { label: string; href: string; image: string; detail: string };
 
-export function ProductGroups({ groups, close }: { groups: MenuGroup[]; close: () => void }) {
+export function ProductGroups({ groups, close, expanded = false }: { groups: MenuGroup[]; close: () => void; expanded?: boolean }) {
   return (
     <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3">
-      {groups.map(({ href, label, image }) =>
+      {groups.map(({ href, label, image, detail }) =>
         <li key={href} className="min-w-0">
-          <Link href={href} prefetch={false} onClick={close}
-            className="group flex h-full items-center gap-2 rounded-xl bg-surface-muted p-1.5 text-xs font-semibold leading-snug text-text-main hover:bg-primary/10 hover:text-primary sm:gap-3 sm:p-2 sm:text-sm lg:text-base">
-            <Image src={image} alt="" width={84} height={60} sizes="(max-width: 640px) 44px, 84px"
-              className="h-11 w-[32%] max-w-20 rounded-lg object-contain motion-safe:transition-transform group-hover:scale-105 sm:h-16" />
-            <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+          <Link href={href} prefetch={false} onNavigate={close}
+            className="group flex h-full min-h-14 items-center gap-2 rounded-xl border border-border/65 bg-surface-muted/50 p-1.5 text-xs font-semibold leading-snug text-text-main transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary sm:gap-3 sm:p-2 sm:text-sm lg:pr-3 lg:text-base">
+            <span className="relative aspect-[3/2] w-[32%] max-w-24 shrink-0 overflow-hidden rounded-lg">
+              <Image src={image} alt="" fill sizes="(max-width: 640px) 60px, 96px"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105" />
+            </span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {label}
+              {expanded && <span aria-hidden className="mt-1 block text-pretty text-xs font-normal leading-snug text-text-muted">{detail}</span>}
+            </span>
+            {expanded && <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-primary motion-safe:transition-transform group-hover:translate-x-0.5" />}
           </Link>
         </li>
       )}
@@ -48,24 +54,24 @@ export function ProductMenu({ href, label, groups, locale }: {
     };
   }, [open]);
   return (
-    <div data-products-menu className="flex items-center rounded-lg text-text-main hover:bg-primary/10"
+    <div ref={root} data-products-menu className={`flex items-center rounded-lg text-text-main hover:bg-primary/10 ${open ? "bg-primary/10 text-primary" : ""}`}
       onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); }}
       onKeyDown={e => { if (e.key === "Escape" && open) { close(); toggle.current?.focus(); } }}>
-      <Link href={href} onClick={close} className="hover:text-primary">{label}</Link>
+      <Link href={href} onNavigate={close} className="hover:text-primary">{label}</Link>
       <button ref={toggle} aria-label={en ? "Product groups" : "Ürün grupları"} aria-expanded={open}
         aria-controls={open ? id : undefined} type="button" onClick={() => setOpen(!open)}
-        className="grid h-10 w-8 place-items-center rounded-lg hover:text-primary">
+        className="grid h-10 w-9 place-items-center rounded-lg hover:bg-primary/10 hover:text-primary focus-visible:outline-primary">
         <ChevronDown aria-hidden className={`size-4 motion-safe:transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div id={id} className="absolute left-1/2 top-full z-10 max-h-[78dvh] w-[min(60rem,94vw)] -translate-x-1/2 overflow-y-auto rounded-b-2xl border border-border bg-background px-5 pb-5 shadow-xl">
-          <div className="flex min-h-14 items-center justify-between gap-4">
-            <span className="text-lg font-bold">{en ? "Product groups" : "Ürün grupları"}</span>
-            <Link href={href} onClick={close} className="flex items-center gap-2 text-sm font-bold text-primary hover:underline">
+        <div id={id} className="absolute left-1/2 top-full z-10 max-h-[calc(100dvh-6rem)] w-[min(67rem,95vw)] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-b-2xl border border-border bg-background px-6 pb-6 text-text-main shadow-xl">
+          <div className="flex items-center justify-between gap-4 py-4">
+            <span className="text-xl font-bold tracking-tight">{en ? "Product groups" : "Ürün grupları"}</span>
+            <Link href={href} onNavigate={close} className="inline-flex min-h-10 items-center gap-3 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
               {en ? "All products" : "Tüm ürünler"} <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
-          <ProductGroups groups={groups} close={close} />
+          <ProductGroups groups={groups} close={close} expanded />
         </div>
       )}
     </div>

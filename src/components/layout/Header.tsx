@@ -120,7 +120,7 @@ export async function Header() {
   const groups = await showroomPreview() ? featuredGroups.flatMap(group => {
     const label = group[locale];
     const photo = categoryPhoto(group.slug, label);
-    return photo ? [{ label, href: catalog + "?category=" + group.slug, image: photo.url }] : [];
+    return photo ? [{ label, detail: group.detail[locale], href: catalog + "?category=" + group.slug, image: photo.url }] : [];
   }) : [];
   const headerSettings = (siteSettings as any)?.header || {};
   const generalSettings = (siteSettings as any)?.general || {};
