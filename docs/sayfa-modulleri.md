@@ -36,8 +36,8 @@ Yerleşimden **Kategori şeridi** seçin. Manuel seçimde kategorileri görmek i
 
 Bir süreci kısa adımlarla açıklayın. Ana düğmeyi ve diğer bağlantıları ihtiyaca göre ekleyin. Örneğin `/products`, `/quote-cart`, `/certificates` ve `/contact` kullanabilirsiniz. Site dil önekini kendisi ekler.
 
-## Teknik görsel ve karşılaştırma
+## Teknik çizim
 
-Teknik çizim, ürün ailesi karşılaştırması veya bilgilendirme görseli eklemek için bu bölümü kullanın. Başlık ve ana görsel gereklidir. Açıklama ve telefon görseli isteğe bağlıdır. Telefon görseli 640 pikselin altındaki ekranlarda gösterilir. Boş bırakırsanız ana görsel kullanılır.
+Bir cihazın ön görünüşünü, ölçü şemasını veya parça detayını eklemek için bu bölümü kullanın. Başlık ve ana görsel gereklidir. Açıklama ve telefon görseli isteğe bağlıdır. Telefon görseli 640 pikselin altındaki ekranlarda gösterilir. Boş bırakırsanız ana görsel kullanılır.
 
-Bu bölümü [ürün düzenleyicisinden](urun-gorsel-eslestirme.md) de ekleyebilirsiniz. Her bölümün görünürlüğü, sırası ve içeriği kendi sayfasında ve dilinde yönetilir.
+Bu bölümü [ürün düzenleyicisindeki Teknik çizimler sekmesinden](urun-gorsel-eslestirme.md) de ekleyebilirsiniz. Her bölümün görünürlüğü, sırası ve içeriği kendi sayfasında ve dilinde yönetilir.

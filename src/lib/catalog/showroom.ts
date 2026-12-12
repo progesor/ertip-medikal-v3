@@ -35,7 +35,7 @@ export function categoryPhoto(slug: string, title: string) {
   const file = Object.hasOwn(catalog.categories, slug) && catalog.categories[slug as keyof typeof catalog.categories];
   return file ? { url: "/showroom/" + file, alt: title } : null;
 }
-// Published contact details and category headings for the older staging CMS.
+// Published contact details for the older staging CMS.
 const publicContent = {
   tr: {
     contact: {
@@ -47,11 +47,6 @@ const publicContent = {
       phone: "0 (507) 331 15 75",
       workingHours: "08:30 - 19:30",
       additionalPhones: []
-    },
-    categories: {
-      eyebrow: "ÜRÜN VE ÇÖZÜMLERİMİZ",
-      title: "Kliniğiniz için ürün ve ekipmanlar",
-      subtitle: "El aletlerinden cihazlara ve klinik ekipmanlarına, ihtiyacınız olan ürün grubunu keşfedin."
     }
   },
   en: {
@@ -68,11 +63,6 @@ const publicContent = {
           phone: "+90 552 520 86 10"
         }
       ]
-    },
-    categories: {
-      eyebrow: "OUR PRODUCTS AND SOLUTIONS",
-      title: "Products and equipment for your clinic",
-      subtitle: "Explore instruments, devices and clinical equipment by category."
     }
   }
 };

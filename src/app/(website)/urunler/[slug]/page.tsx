@@ -249,12 +249,12 @@ export default async function ProductDetailPage({ params }: Args) {
       <ProductView key={product.slug} product={productForClient} />
 
       {drawings.length > 0 && (
-        <div id="technical-drawing" tabIndex={-1} className="scroll-mt-24">
+        <div id="technical-drawing" className="scroll-mt-24">
           {drawings.map((block, index) => <VisualGuide key={block.id || index} block={block} />)}
         </div>
       )}
       {accessories.length > 0 && (
-        <div id="accessories" tabIndex={-1} className="scroll-mt-24">
+        <div id="accessories" className="scroll-mt-24">
           <ProductStage block={{
             blockType: "productStage", display: "compact",
             title: product.accessoryTitle?.trim() || (locale === "en" ? "Compatible accessories" : "Uyumlu aksesuarlar"),

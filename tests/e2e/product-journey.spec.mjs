@@ -95,8 +95,15 @@ test("mobile quote line keeps the selected CMS colour and quantity through editi
   await page.getByRole("button", { name: /miktarını artır/ }).click();
   await expect(page.getByText("1 kalem · 2 adet")).toBeVisible();
   await page.getByRole("link", { name: "Seçimi düzenle" }).click();
+  await page.getByRole("radio", { name: "Mavi", exact: true }).click();
   await page.getByRole("button", { name: "Seçimi güncelle" }).click();
+  await expect(page.locator('main img[alt*="COMFORT"]').first()).toHaveAttribute("src", /image-delivery.*comfort-blue/);
   await expect(page.getByText("1 kalem · 2 adet")).toBeVisible();
-  await page.getByRole("button", { name: /teklif sepetinden kaldır/ }).click();
+  await page.setViewportSize({ width: 320, height: 710 });
+  const editButton = page.getByRole("link", { name: "Seçimi düzenle" });
+  const removeButton = page.getByRole("button", { name: /teklif sepetinden kaldır/ });
+  await expect(editButton).toBeVisible();
+  expect(Math.abs((await editButton.boundingBox()).y - (await removeButton.boundingBox()).y)).toBeLessThan(5);
+  await removeButton.click();
   await expect(page.getByText("1 kalem · 2 adet")).toHaveCount(0);
 });

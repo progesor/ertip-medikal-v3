@@ -42,12 +42,13 @@ export function GalleryChoice({ path: initialPath, readOnly }: { path: string; r
 
 export function GalleryRow() {
   const { data, rowNumber } = useRowLabel<{
-    primaryValue?: string; secondaryValue?: string; images?: unknown[]; label?: string; title?: string;
+    primaryValue?: string; secondaryValue?: string; images?: unknown[]; label?: string; title?: string; enabled?: boolean;
   }>();
   const paired = useFormFields(([fields]) => Boolean(fields.galleryAttribute2?.value));
   const group = [data?.primaryValue, paired && data?.secondaryValue].filter(Boolean).join(" / ");
   return <span className="ertip-row-label">
     {group || data?.label || data?.title || `Satır ${(rowNumber ?? 0) + 1}`}
+    {data?.enabled === false && <small>Gizli</small>}
     {group && <small>{data?.images?.length || 0} fotoğraf</small>}
   </span>;
 }

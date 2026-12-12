@@ -25,11 +25,21 @@
 
 Her kadraj, eşleşen ilk fotoğrafın belirlediğiniz bölümünü büyütür. Fotoğrafların çekim açısı ve ürünün konumu tutarlıysa kullanın. Yakınlaştırmayı 1’in üzerinde seçin. Yatay odak soldan sağa, dikey odak yukarıdan aşağıya 0 ile 100 arasında ölçülür. Her iki eksende 50 merkezdir. Ek fotoğraf yüklemeniz gerekmez.
 
-## Teknik çizim ve karşılaştırma
+## Teknik çizimler
 
-Üründe **Video ve detaylar → Teknik görseller ve karşılaştırmalar** alanından bir bölüm ekleyin. Başlık ve ana görseli seçin. Açıklama ve telefon görseli isteğe bağlıdır. **Bu bölümü göster** kutusuyla içeriği silmeden gizleyebilirsiniz. Satırları sürükleyerek sıralayabilirsiniz.
+1. **Ürün Yönetimi → Ürünler** altında ürünü açın. **Teknik çizimler** sekmesine geçin.
+2. Bir satır ekleyin. Başlığı yazın ve ana görseli seçin. Ölçüleri gösteren bir şema, cihazın ön görünüşü veya bir parçanın detay çizimi olabilir. CAD dosyasından yalnızca müşterinin görebileceği görünüşü JPG, PNG ya da WebP olarak dışa aktarın.
+3. Gerekirse kısa bir açıklama ve telefona uygun ayrı bir görsel ekleyin. 640 pikselin altında telefon görseli kullanılır. Boşsa ana görsel gösterilir. Büyük görsel bağlantısı ana çizimi açar.
+4. **Bu bölümü göster** seçeneğini işaretleyip yayımlayın. Ürünün üstündeki **Teknik çizim** bağlantısı, ürün bilgilerinin altındaki ilk görünür çizime gider. Birden çok çizimi sürükleyerek sıralayabilirsiniz.
+5. Diğer dile geçip başlığı, metni ve görseli kontrol edin. Bir satırı silmeden gizlemek için ilgili dilde **Bu bölümü göster** kutusunu boşaltın. Tüm çizimler kapalıysa bağlantı da gizlenir.
 
-Aynı bölüm [sayfa düzenleyicisinde](sayfa-modulleri.md) **Teknik görsel ve karşılaştırma** adıyla da bulunur. Ürün ve sayfa bölümlerinde Türkçe ile İngilizce kayıtları ayrı düzenlenir. Bir görselde yazı varsa ilgili dildeki dosyayı ve alternatif metni kontrol edin.
+Aynı bölüm [sayfa düzenleyicisinde](sayfa-modulleri.md) **Teknik çizim** adıyla bulunur. Bir sayfada eklediğiniz bölüm, ürün kayıtlarını değiştirmez.
+
+## Uyumlu aksesuarlar
+
+**Aksesuarlar** sekmesinde **Uyumlu ürünler** alanına yalnızca modelle uyumunu doğruladığınız ürünleri ekleyin. Sırasını belirleyin, **Ürün sayfasında aksesuarları göster** kutusunu işaretleyin ve yayımlayın. Kapatırsanız ürün seçimleri korunur.
+
+Ürün listesi her iki dilde ortaktır. Bölüm başlığını dil bazında değiştirebilirsiniz. Müşterinin dilinde adı ve bağlantısı olan, yayındaki aksesuarlar görünür. Kartlarda aksesuarın kendi katalog kartı görseli, o yoksa ana fotoğrafı kullanılır. Aynı ürünü **İlgili ürünler** bölümüne tekrar eklemeniz gerekmez.
 
 ## Görsel optimizasyonu
 

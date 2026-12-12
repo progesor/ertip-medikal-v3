@@ -201,10 +201,13 @@ export default function QuoteCartPage() {
                         )}
                       </div>
 
-                      <div className="col-span-full flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-2">
+                      <div className="col-span-full flex flex-wrap items-center justify-end gap-1 min-[380px]:gap-2 border-t border-border/60 pt-2">
                         {editId && (item.variantId || item.combinationKey) && (
-                          <Link href={withParams(productPath, selection)} className="mr-auto inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">
-                            {locale === "en" ? "Edit selection" : "Seçimi düzenle"}
+                          <Link href={withParams(productPath, selection)}
+                            aria-label={locale === "en" ? "Edit selection" : "Seçimi düzenle"}
+                            className="mr-auto inline-flex min-h-11 items-center text-xs font-semibold text-primary underline underline-offset-4 min-[380px]:text-sm">
+                            <span className="min-[380px]:hidden">{locale === "en" ? "Edit" : "Düzenle"}</span>
+                            <span className="hidden min-[380px]:inline">{locale === "en" ? "Edit selection" : "Seçimi düzenle"}</span>
                           </Link>
                         )}
                         <div className="flex items-center gap-1 rounded-[var(--radius)] border border-border bg-surface-muted">
@@ -238,7 +241,7 @@ export default function QuoteCartPage() {
                         <button
                           type="button"
                           onClick={() => removeFromCart(index)}
-                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-error transition-all hover:bg-error hover:text-error-foreground"
+                          className="flex size-11 shrink-0 items-center justify-center rounded-full text-error transition-all hover:bg-error hover:text-error-foreground"
                           aria-label={`${itemTitle} ${dictionary.quote.removeProductSuffix}`}
                         >
                           <Trash2 className="h-5 w-5" />
@@ -254,7 +257,7 @@ export default function QuoteCartPage() {
               </Link>
             </div>
 
-            <div id="quote-contact" tabIndex={-1} className="scroll-mt-24 lg:col-span-2">
+            <div id="quote-contact" className="scroll-mt-24 lg:col-span-2">
               <div className="rounded-[var(--radius-2xl)] border border-border/80 bg-surface p-4 sm:p-6 shadow-xl shadow-surface-inverse/5">
                 <h2 className="mb-2 text-xl font-bold text-text-main sm:text-2xl">
                   {dictionary.quote.contactDetails}

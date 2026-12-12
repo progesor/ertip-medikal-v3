@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, ShoppingBag, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type {
   CartContextType,
   CartItem,
@@ -105,6 +106,7 @@ function persistCart(cartItems: CartItem[]) {
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const locale = useSiteLocale();
+  const pathname = usePathname();
   const dictionary = useUiDictionary();
   const [cartReady, setCartReady] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -181,7 +183,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       {children}
 
       <AnimatePresence>
-        {toast.show && toast.item && (
+        {toast.show && toast.item && pathname !== getQuoteCartPath(locale) && (
           <motion.div
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
