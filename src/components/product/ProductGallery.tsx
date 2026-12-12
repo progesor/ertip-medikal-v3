@@ -43,6 +43,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
     : 0;
   const currentImage = safeImages[normalizedIndex];
   const hasMultipleImages = safeImages.length > 1;
+  const hasDetailViews = safeImages.some(image => image.focus);
 
   const goToPrevious = useCallback(() => {
     if (!safeImages.length) return;
@@ -98,8 +99,13 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
 
   return (
     <>
-      <div className="flex flex-col gap-4">
-        <div className="product-media group relative aspect-[4/3] overflow-hidden rounded-[var(--radius-xl)] border border-border/80">
+      <div className={hasDetailViews
+        ? "grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,4fr)_minmax(0,1fr)]"
+        : "flex flex-col gap-4"}>
+        <div className={cn(
+          "product-media group relative overflow-hidden rounded-[var(--radius-xl)] border border-border/80",
+          hasDetailViews ? "aspect-square" : "aspect-[4/3]",
+        )}>
           <button
             type="button"
             onClick={() => setIsFullscreenOpen(true)}
@@ -142,28 +148,31 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
             preload={normalizedIndex === 0}
           />
 
-          {hasMultipleImages && (
+          {hasMultipleImages && !hasDetailViews && (
             <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border/70 bg-surface/90 px-3 py-1 text-xs font-bold text-text-muted shadow-sm backdrop-blur">
-              {currentImage.focus && <span className="mr-2">{currentImage.focus.label}</span>}
               {normalizedIndex + 1} / {safeImages.length}
             </div>
           )}
         </div>
 
         {hasMultipleImages && (
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          <div className={hasDetailViews
+            ? "grid grid-cols-4 gap-2 sm:grid-cols-1 sm:grid-rows-4 sm:gap-3"
+            : "flex gap-2 overflow-x-auto pb-2"}>
             {safeImages.map((image, index) => (
               <button
                 key={`${image.url}-${index}`}
                 type="button"
                 onClick={() => setCurrentIndex(index)}
                 className={cn(
-                  "product-media relative h-16 w-20 shrink-0 overflow-hidden rounded-lg transition-colors sm:h-20 sm:w-24",
+                  "product-media relative overflow-hidden rounded-lg transition-colors",
+                  hasDetailViews ? "aspect-square sm:aspect-auto" : "h-16 w-20 shrink-0 sm:h-20 sm:w-24",
                   normalizedIndex === index
                     ? "border-2 border-primary ring-2 ring-primary/20"
                     : "border border-border hover:border-primary/60",
                 )}
                 aria-label={image.focus?.label || `${index + 1}. ${dictionary.gallery.switchImageSuffix}`}
+                title={image.focus?.label}
                 aria-pressed={normalizedIndex === index}
               >
                 <Image
@@ -176,7 +185,7 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
                   fill
                   className="object-contain"
                   style={focusStyle(image)}
-                  sizes={image.focus ? "240px" : "96px"}
+                  sizes={hasDetailViews ? "240px" : "96px"}
                   quality={70}
                 />
               </button>
@@ -209,7 +218,8 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
             </button>
           </div>
 
-          <div className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center overflow-hidden rounded-[var(--radius-2xl)] border border-surface-inverse-foreground/10 bg-surface-inverse/60">
+          <div className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center overflow-hidden rounded-[var(--radius-2xl)] border border-surface-inverse-foreground/10 bg-surface-inverse/60"
+            style={hasDetailViews ? { containerType: "size" } : undefined}>
             {hasMultipleImages && (
               <>
                 <button
@@ -232,26 +242,33 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
               </>
             )}
 
-            <Image
-              src={currentImage.url}
-              alt={currentImage.alt || productTitle || dictionary.gallery.productImage}
-              fill
-              className={currentImage.focus ? "" : "object-contain p-4 md:p-8"}
-              style={focusStyle(currentImage)}
-              sizes={currentImage.focus ? "1280px" : "100vw"}
-              quality={85}
-            />
+            <div className={currentImage.focus
+              ? "relative size-[min(100cqw,100cqh)] overflow-hidden"
+              : "absolute inset-0"}>
+              <Image
+                src={currentImage.url}
+                alt={currentImage.alt || productTitle || dictionary.gallery.productImage}
+                fill
+                className={currentImage.focus ? "" : "object-contain p-4 md:p-8"}
+                style={focusStyle(currentImage)}
+                sizes={currentImage.focus ? "1280px" : "100vw"}
+                quality={85}
+              />
+            </div>
           </div>
 
           {hasMultipleImages && (
-            <div className="mx-auto mt-4 flex w-full max-w-7xl gap-2 overflow-x-auto pb-1">
+            <div className={cn("mx-auto mt-4 flex w-full max-w-7xl gap-2 overflow-x-auto pb-1",
+              hasDetailViews && "justify-center"
+            )}>
               {safeImages.map((image, index) => (
                 <button
                   key={`fullscreen-${image.url}-${index}`}
                   type="button"
                   onClick={() => setCurrentIndex(index)}
                   className={cn(
-                    "relative h-16 w-16 shrink-0 overflow-hidden rounded-[var(--radius)] bg-surface-inverse-foreground/10 transition",
+                    "relative overflow-hidden rounded-[var(--radius)] bg-surface-inverse-foreground/10 transition",
+                    hasDetailViews ? "aspect-square w-16" : "size-16 shrink-0",
                     normalizedIndex === index
                       ? "border-2 border-primary"
                       : "border border-surface-inverse-foreground/15 opacity-70 hover:opacity-100",
