@@ -120,7 +120,13 @@ The route:
 5. serves the generated WebP/AVIF file when available;
 6. redirects to the original upload when optimization is disabled, not yet run, unsupported or missing.
 
-When one media item changes after a successful run, its generated files are removed and that item falls back to its original. The admin panel reports that the new/dechanged media optimization should be run. Previously completed derivatives remain in place and are skipped by an incremental run.
+Replacing a media file invalidates its generated sizes, including replacements with the same dimensions and filename. Editing the translated alt text or caption alone preserves ready files. An incremental run continues to serve existing derivatives when the active configuration still matches.
+
+### Product gallery and page modules
+
+The product gallery calculates the source width from its grid column, the position of the thumbnail strip and the selected crop magnification. The browser accounts for screen density. Both sources of a technical guide use the shared media loader, so a phone illustration can have a different aspect ratio without skipping optimization. To preserve the legibility of printed codes, technical guides request at least the configured card width on phones. Product stage cards account for the compact mobile layout and the number of desktop columns.
+
+The configured profile widths still determine the output files. The browser may request intermediate widths. The delivery endpoint picks the smallest sufficient configured width, even when profiles were entered out of order. Its `X-Image-Profile` response header identifies the file served. No derivative is created on a public request.
 
 CMS-driven homepage and dynamic page routes are request-dynamic so newly published media and block changes become visible without waiting for a new application deployment.
 

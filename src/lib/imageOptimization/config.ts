@@ -206,8 +206,12 @@ export function mediaBytesChanged(before: FileIdentity | undefined, after: FileI
 export function selectImageOptimizationProfile(
   requestedWidth: number,
   settings: NormalizedImageOptimizationSettings,
+  minimum?: "card",
 ): ImageOptimizationProfile {
-  const safeWidth = clampInteger(requestedWidth, 1_280, 1, 7_680);
+  const safeWidth = Math.max(
+    clampInteger(requestedWidth, 1_280, 1, 7_680),
+    minimum ? settings.profiles[minimum].width : 0,
+  );
 
   // Editors can set each width independently, including non-ascending values.
   const ascending = [...IMAGE_OPTIMIZATION_PROFILES].sort((a, b) =>

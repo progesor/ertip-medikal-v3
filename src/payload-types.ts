@@ -3339,32 +3339,32 @@ export interface ImageOptimization {
   enabled?: boolean | null;
   format: 'webp' | 'avif';
   /**
-   * Görseller kırpılmaz; yalnızca en-boy oranı korunarak belirtilen azami genişliğe küçültülür.
+   * En-boy oranı korunur. Ekrandaki alan, piksel yoğunluğu ve kadraja göre yeterli genişlikteki en küçük profil kullanılır. Küçük kaynak dosyalar büyütülmez.
    */
   profiles: {
     /**
-     * Logo, avatar ve küçük önizleme alanları.
+     * Logo, renk seçenekleri, galeri küçük resimleri ve film önizlemeleri.
      */
     thumbnail: {
       width: number;
       quality: number;
     };
     /**
-     * Ürün kataloğu, haber ve benzeri kartlar.
+     * Katalog ve ürün kartları, mobil ürün fotoğrafları ve kategori görselleri.
      */
     card: {
       width: number;
       quality: number;
     };
     /**
-     * Sayfa galerileri, ekip ve sertifika görselleri.
+     * Ürün galerileri, teknik çizimler, karşılaştırmalar ve sayfa modülleri.
      */
     content: {
       width: number;
       quality: number;
     };
     /**
-     * Ürün detay ana görseli, hero ve lightbox görüntüleri.
+     * Büyütülmüş kadrajlar, tam ekran galeriler ve geniş kapak görselleri.
      */
     fullscreen: {
       width: number;

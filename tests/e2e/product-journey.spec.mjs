@@ -21,20 +21,49 @@ test("switch from models back to specifications and ask about the selected finis
   await expect(page.getByRole("radio", { name: "Technical support" })).toBeChecked();
 });
 
-test("detail selection follows the studio photo into and out of the enlarged gallery", async ({ page }) => {
-  await page.goto("/tr/products/rechargeable-fue-micromotor-with-digital-speed-display");
-  await page.getByRole("button", { name: "Stüdyo detayları" }).click();
-  await page.getByRole("button", { name: "Kumanda paneli" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Kumanda paneli" })).toBeVisible();
-  await page.getByRole("button", { name: "Görseli büyüt" }).click();
+test("a chair keeps the selected detail view across CMS colour groups", async ({ page }) => {
+  await page.goto("/tr/products/comfort-vip-hair-transplant-and-aesthetic-treatment-chair?sku=CV-14");
+  const gallery = page.locator("#product-gallery");
+  const headrest = gallery.getByRole("button", { name: "Başlık", exact: true });
+  await headrest.click();
+  await page.getByRole("radio", { name: "Bordo", exact: true }).click();
+  await expect(headrest).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/sku=CV-15/);
+  await expect(gallery.locator("img").first()).toHaveAttribute("src", /image-delivery.*comfort-burgundy/);
+  await gallery.getByRole("button", { name: "Görseli büyüt" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("Kumanda paneli", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Başlık", { exact: true })).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(dialog.getByText("El parçası", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Oturum ve kolçaklar", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", { name: "El parçası" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByText("Siyah", { exact: true }).click();
-  await expect(page.getByRole("button", { name: "Seçili model" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "Kumanda paneli" })).toHaveCount(0);
+  await expect(gallery.getByRole("button", { name: "Oturum ve kolçaklar" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("stool bases with shared codes show their own media without unrelated studio views", async ({ page }) => {
+  await page.goto("/tr/products/medical-operator-stool-with-t-shaped-backrest");
+  const gallery = page.locator("#product-gallery");
+  await expect(gallery.getByRole("button", { name: "Stüdyo detayları" })).toHaveCount(0);
+  await page.getByRole("radio", { name: "Mavi", exact: true }).click();
+  const photo = gallery.locator("img").first();
+  await expect(photo).toHaveAttribute("src", /image-delivery.*chrome-blue/);
+  await page.getByRole("radio", { name: "Plastik", exact: true }).click();
+  await expect(photo).toHaveAttribute("src", /image-delivery.*plastic-blue/);
+});
+
+test("both localized phone and desktop guides pass through image delivery", async ({ page }) => {
+  for (const locale of ["tr", "en"]) {
+    await page.goto(`/${locale}/products/smooth-edged-manual-fue-punch`);
+    const picture = page.locator("main picture").filter({ has: page.locator('img[alt*="310-900-304"]') });
+    await picture.scrollIntoViewIfNeeded();
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      const filename = `punch-${locale}${width < 640 ? "-mobile" : ""}.webp`;
+      await expect.poll(() => picture.locator("img").evaluate(img => {
+        return img.complete && img.naturalWidth > 0 ? img.currentSrc : "";
+      })).toContain(filename);
+      await expect(picture.locator("source")).toHaveAttribute("srcset", /image-delivery.*min=card/);
+      await expect(picture.locator("img")).toHaveAttribute("src", /image-delivery/);
+    }
+  }
 });

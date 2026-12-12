@@ -179,7 +179,8 @@ export async function GET(request: NextRequest) {
     request.nextUrl.searchParams.get("w") ||
       settings.profiles.content.width,
   );
-  const profile = selectImageOptimizationProfile(requestedWidth, settings);
+  const minimum = request.nextUrl.searchParams.get("min") === "card" ? "card" : undefined;
+  const profile = selectImageOptimizationProfile(requestedWidth, settings, minimum);
   const optimized = await readOptimizedImage({
     mediaId: media.id,
     fingerprint: settings.activeFingerprint,

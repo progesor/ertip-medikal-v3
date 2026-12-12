@@ -28,6 +28,10 @@ test("new gallery and phone guide requests use CMS quality and the smallest suff
     assert.equal(url.searchParams.get("src"), src);
     assert.equal(selectImageOptimizationProfile(Number(url.searchParams.get("w")), settings), expected);
   }
+  const phone = loader({ width: 320, src: "/api/media/file/diagram.webp", minimum: "card" });
+  assert.match(phone, /min=card/);
+  assert.equal(selectImageOptimizationProfile(320, settings, "card"), "card");
+  assert.equal(selectImageOptimizationProfile(1280, settings, "card"), "content");
   const custom = normalizeImageOptimizationSettings({ profiles: { card: { width: 1050 }, content: { width: 950 } } });
   assert.equal(selectImageOptimizationProfile(900, custom), "content");
   assert.equal(selectImageOptimizationProfile(1024, custom), "card");

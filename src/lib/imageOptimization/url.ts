@@ -2,6 +2,7 @@ type ImageLoaderArguments = {
   src: string;
   width: number;
   quality?: number;
+  minimum?: "card";
 };
 
 const MEDIA_FILE_MARKER = "/api/media/file/";
@@ -10,6 +11,7 @@ export default function ertipImageLoader({
   src,
   width,
   quality,
+  minimum,
 }: ImageLoaderArguments) {
   const markerIndex = src.indexOf(MEDIA_FILE_MARKER);
 
@@ -21,6 +23,7 @@ export default function ertipImageLoader({
     w: String(width),
   });
 
+  if (minimum) parameters.set("min", minimum);
   if (quality) parameters.set("q", String(quality));
 
   return `/api/image-delivery?${parameters.toString()}`;

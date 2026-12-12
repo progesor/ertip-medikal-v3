@@ -13,10 +13,14 @@ export async function VisualGuide({ block }: { block: Guide }) {
   const { ids } = await getProtectedMediaSnapshot(await getPayload({ config: configPromise }));
   const desktop = publicPhoto(block.image, ids);
   if (!desktop) return null;
-  const mobile = typeof block.mobileImage === "object" && block.mobileImage;
-  const narrow = mobile && publicPhoto(mobile, ids);
-  const phone = narrow && mobile && getImageProps({
-    loader: deliveryURL,
+  const phonePhoto = publicPhoto(block.mobileImage, ids);
+  const mobile = phonePhoto && typeof block.mobileImage === "object" && block.mobileImage
+    ? block.mobileImage : block.image;
+  const narrow = phonePhoto || desktop;
+  // Diagrams often have small, embedded labels. Avoid the thumbnail profile
+  // on low-density phones even if the source is shared with the desktop view.
+  const phone = getImageProps({
+    loader: args => deliveryURL({ ...args, minimum: "card" }),
     src: narrow.url, alt: narrow.alt || block.title,
     width: mobile.width || 640, height: mobile.height || 960,
     sizes: "calc(100vw - 32px)",
@@ -26,8 +30,8 @@ export async function VisualGuide({ block }: { block: Guide }) {
       <h2 className="text-balance text-2xl font-bold tracking-tight text-text-main">{block.title}</h2>
       {block.description && <p className="mt-2 max-w-prose whitespace-pre-line leading-relaxed text-text-muted">{block.description}</p>}
       <picture className="mt-5 block overflow-hidden rounded-2xl">
-        {phone && <source media="(max-width: 639px)" srcSet={phone.srcSet || phone.src}
-          sizes={phone.sizes} width={phone.width} height={phone.height} />}
+        <source media="(max-width: 639px)" srcSet={phone.srcSet || phone.src}
+          sizes={phone.sizes} width={phone.width} height={phone.height} />
         <Image src={desktop.url} alt={desktop.alt || block.title} width={block.image.width || 1280}
           height={block.image.height || 720} sizes="(min-width: 1024px) 992px, calc(100vw - 32px)" className="h-auto w-full" />
       </picture>
