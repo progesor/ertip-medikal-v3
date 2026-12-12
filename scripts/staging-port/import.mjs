@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import sharp from "sharp";
+import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getPayload } from "payload";
@@ -30,13 +31,29 @@ export async function importPhotos(payload, source = manifest.products) {
     const previous = (await payload.find({ ...media, limit: 1, where: { filename: { equals: name } } })).docs[0];
     const tr = manifest.alt[name];
     assert.ok(tr);
-    const record = previous || await payload.create({
+    let record = previous || await payload.create({
       ...media, data: { alt: tr }, overwriteExistingFiles: false,
       file: { name, data, size: data.length, mimetype: "image/webp" },
     });
     assert.equal(record.filename, name);
     assert(!restricted.has(String(record.id)));
-    assert(readFileSync(path.join(dir, name)).equals(data), "Unexpected bytes in media directory");
+    const original = path.join(dir, name);
+    const stored = readFileSync(original);
+    if (!stored.equals(data)) {
+      // Payload processes all WebP files as animated. Only undo that exact
+      // transform on this batch's unique media, never overwrite an editor's file.
+      const encoded = await sharp(data, { animated: true }).rotate().toBuffer();
+      assert(stored.equals(encoded), "Media changed since upload");
+      const temp = original + ".port-" + process.pid;
+      writeFileSync(temp, data, { flag: "wx" });
+      assert(readFileSync(original).equals(stored));
+      renameSync(temp, original);
+    }
+    assert(readFileSync(original).equals(data));
+    if (record.filesize !== data.length) {
+      record = await payload.update({ ...media, id: record.id, data: { filesize: data.length } });
+      assert.equal(record.filesize, data.length);
+    }
     const en = await payload.findByID({ ...media, locale: "en", id: record.id });
     if (!en.alt) {
       const alt = manifest.shared[name] || (index ? enTitle + " · Detail " + index : enTitle);
