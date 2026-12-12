@@ -1,3 +1,4 @@
+import { stoolPreview } from "@/lib/catalog/stool-photos";
 import { studioImages } from "@/lib/catalog/showroom";
 import { publicDocuments, productSchema } from "@/lib/catalog/presentation";
 import { serverEnv } from "@/lib/config/env";
@@ -185,20 +186,25 @@ export default async function ProductDetailPage({ params }: Args) {
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
   const [studio, ...details] = await studioImages(slug, product.title);
+  // studioImages is populated only on the test host. Keep live CMS media authoritative.
+  const stoolPhotos = studio && stoolPreview(slug, product.attributes);
   const productForClient = {
     id: product.id, slug: product.slug, title: product.title, description: product.description,
     shortDescription: product.shortDescription, specs: product.specs, attributes: product.attributes,
     width: product.width, height: product.height, depth: product.depth, weight: product.weight,
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
     mainImage: studio ?? product.mainImage,
-    gallery: [...details.map(image => ({ image })), ...(product.gallery ?? [])],
+    gallery: stoolPhotos ? [] : [...details.map(image => ({ image })), ...(product.gallery ?? [])],
     videoUrl: product.videoUrl,
     isOriginalErtipProduct: product.isOriginalErtipProduct,
-    inheritVariantImagesFromPrevious: product.inheritVariantImagesFromPrevious,
-    hideMainImageWhenVariantSelected: product.hideMainImageWhenVariantSelected,
+    inheritVariantImagesFromPrevious: stoolPhotos ? false : product.inheritVariantImagesFromPrevious,
+    hideMainImageWhenVariantSelected: stoolPhotos ? true : product.hideMainImageWhenVariantSelected,
     sku: product.sku,
     variants: product.variants?.map(({ id, sku, title, combinationKey, isActive, variantImages }) =>
-      ({ id, sku, title, combinationKey, isActive, variantImages })),
+      ({
+        id, sku, title, combinationKey, isActive,
+        variantImages: stoolPhotos ? stoolPhotos({ title, combinationKey, isActive }) : variantImages,
+      })),
     publicDocs: publicDocuments(product.publicDocs),
     cartLocalizedIdentity,
     protectedDocs:

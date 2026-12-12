@@ -5,6 +5,7 @@ import { VariantBrowser } from "./VariantBrowser";
 import { codeKey, codeMatches, dimensionLabel, resolveVariant, selectionParams } from "@/lib/catalog/selection";
 import { getQuoteCartPath } from "@/lib/i18n/routing";
 import type { CatalogVariant } from "@/types/product-presentation";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -470,6 +471,9 @@ export function ProductView({ product }: any) {
     });
   }, [currentVariant?.title, mediaVariant, product.title, locale]);
 
+  const hasUpholstery = attributes.some(({ name }) => /renk|döşeme|colou?r|upholstery/i.test(name));
+  const selectedPhoto = hasUpholstery && mediaVariant === currentVariant ? variantImages[0] : null;
+
   const displayedProductImages = useMemo(() => {
     const seenUrls = new Set<string>();
     const hasVariantMedia = variantImages.length > 0;
@@ -573,7 +577,7 @@ export function ProductView({ product }: any) {
 
       <div className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-14">
         <div className="min-w-0">
-        <div className="lg:sticky lg:top-24">
+        <div id="product-gallery" className="scroll-mt-24 lg:sticky lg:top-24">
         <ProductGallery
           key={
             hasCompleteVariantSelection && currentVariant
@@ -588,7 +592,7 @@ export function ProductView({ product }: any) {
           }
         />
 
-          {currentVariant && (!variantImages.length || mediaVariant !== currentVariant) && attributes.some(({name}) => /renk|döşeme|colou?r|upholstery/i.test(name)) && (
+          {currentVariant && hasUpholstery && !selectedPhoto && (
             <p className="mt-3 flex gap-2 text-sm text-text-muted"><Info className="size-4 shrink-0" />
               {locale === "en" ? "General product photo. Your selected colour and options are listed in the summary." : "Genel ürün fotoğrafı. Seçtiğiniz renk ve donanımı seçim özetinde görebilirsiniz."}
             </p>
@@ -691,10 +695,21 @@ export function ProductView({ product }: any) {
           )}
 
           <div className="sticky bottom-0 z-30 rounded-[var(--radius-xl)] border border-border bg-surface p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-sm sm:static sm:bg-surface-muted sm:p-4">
-            {currentVariant && <p aria-live="polite" className="mb-2 text-xs leading-relaxed text-text-main sm:text-sm">
-              <strong className="mr-2 font-mono text-sm text-primary sm:block">{selectedSku || (locale === "en" ? "Your selection" : "Seçiminiz")}</strong>
-              {catalogLabel(currentVariant.title, locale)}
-            </p>}
+            {currentVariant && (
+              <div className="mb-2 flex items-center gap-3">
+                {selectedPhoto && (
+                  <a href="#product-gallery" className="shrink-0 rounded-lg border border-border lg:hidden"
+                    aria-label={locale === "en" ? "View selected photo" : "Seçili fotoğrafı göster"}>
+                    <Image key={selectedPhoto.url} src={selectedPhoto.url} alt="" width={60} height={60}
+                      className="size-[60px] rounded-lg object-contain" />
+                  </a>
+                )}
+                <p aria-live="polite" className="text-xs leading-relaxed text-text-main sm:text-sm">
+                  <strong className="mr-2 font-mono text-sm text-primary sm:block">{selectedSku || (locale === "en" ? "Your selection" : "Seçiminiz")}</strong>
+                  {catalogLabel(currentVariant.title, locale)}
+                </p>
+              </div>
+            )}
             {editId && !editing && <p className="mb-3 text-sm">{locale === "en" ? "This line is no longer in your quote list." : "Bu satır artık teklif listenizde değil."}</p>}
             <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl px-3 text-base font-bold"
               disabled={!canAddToCart || Boolean(editId && !editing)} onClick={handleAddToCart}>
