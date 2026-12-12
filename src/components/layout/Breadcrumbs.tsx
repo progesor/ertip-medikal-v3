@@ -11,19 +11,22 @@ export function Breadcrumbs({ items, locale }: { items: BreadcrumbItem[]; locale
       className="mb-2 flex min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap pb-2 text-sm text-text-muted [scrollbar-width:none] md:mb-5 md:pb-0 [&::-webkit-scrollbar]:hidden">
       <Link
         href={getHomePath(locale)}
-        className="hover:text-primary transition-colors flex items-center gap-1.5 font-medium"
+        className="flex shrink-0 items-center gap-1.5 font-medium transition-colors hover:text-primary"
       >
         <Home className="size-4" aria-hidden />
         <span className="sr-only sm:not-sr-only">{locale === "en" ? "Home" : "Anasayfa"}</span>
       </Link>
 
       {items.map((item, index) => (
-        <div key={index} className={`flex items-center gap-2 ${item.href ? "shrink-0" : "min-w-0"}`}>
+        <div key={index} className={`flex min-w-0 items-center gap-2 ${item.href
+          ? "sm:shrink-0"
+          : index > 0 ? "max-sm:sr-only" : ""}`}>
           <ChevronRight className="w-4 h-4 shrink-0" />
           {item.href ? (
             <Link
               href={item.href}
-              className="hover:text-primary transition-colors font-medium"
+              title={item.label}
+              className="truncate font-medium transition-colors hover:text-primary"
             >
               {item.label}
             </Link>

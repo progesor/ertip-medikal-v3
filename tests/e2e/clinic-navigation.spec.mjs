@@ -27,6 +27,9 @@ test("mobile clinic card opens the selected product and its full-screen gallery"
   await expect(card.getByText("11 döşeme rengi")).toBeVisible();
   await card.getByRole("link", { name: /Ürünü incele/ }).click();
   await expect(page).toHaveURL(/\/products\/comfort-vip-hair-transplant-and-aesthetic-treatment-chair$/);
+  const trail = page.getByRole("navigation", { name: "Sayfa yolu" });
+  await expect(trail).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   const expand = page.getByRole("button", { name: "Görseli büyüt" });
   await expand.click();
   const gallery = page.getByRole("dialog");

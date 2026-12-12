@@ -94,7 +94,12 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
           data-side={active.x > 50 ? "left" : "right"}
           onClose={() => setActive(null)}
           onClick={e => { if (e.currentTarget === e.target) close(); }}>
-          <Link href={active.href} key={active.href} prefetch={false} onNavigate={close}
+          <Link href={active.href} key={active.href} prefetch={false}
+            onNavigate={() => {
+              // The new page may otherwise inherit the scroll offset of a lower marker.
+              close();
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
             aria-label={en ? "View product · " + active.title : "Ürünü incele · " + active.title}
             className="group block rounded-2xl outline-offset-[-3px] focus-visible:outline-2 focus-visible:outline-primary">
             {active.image && (
