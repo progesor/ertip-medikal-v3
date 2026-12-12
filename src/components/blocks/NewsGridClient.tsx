@@ -14,6 +14,7 @@ type NewsGridClientProps = {
   categories: any[];
   showFilters?: boolean;
   locale: SiteLocale;
+  isHome?: boolean;
 };
 
 export function NewsGridClient({
@@ -21,8 +22,10 @@ export function NewsGridClient({
   categories,
   showFilters,
   locale,
+  isHome,
 }: NewsGridClientProps) {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const Heading = isHome ? "h3" : "h2";
   const labels =
     locale === "en"
       ? {
@@ -51,35 +54,29 @@ export function NewsGridClient({
   return (
     <div>
       {showFilters && categories?.length > 0 && (
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-12 bg-surface-muted p-4 rounded-3xl border border-border">
-          <span className="text-sm font-semibold text-text-muted mr-2 flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4" /> {labels.filter}
+        <div role="group" aria-label={labels.filter}
+          className="mb-8 flex flex-wrap items-center justify-center gap-1 rounded-xl border border-border bg-surface-muted p-1 sm:mb-10 sm:gap-2 sm:p-2">
+          <span aria-hidden className="mr-2 hidden items-center gap-2 text-sm font-semibold text-text-muted sm:flex">
+            <SlidersHorizontal className="size-4" /> {labels.filter}
           </span>
-          <button
-            type="button"
-            onClick={() => setActiveCategory(null)}
-            className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
-              activeCategory === null
-                ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105"
-                : "bg-surface text-text-muted hover:bg-surface-muted border border-border"
-            }`}
-          >
-            {labels.all}
-          </button>
-          {categories.map((category: any) => (
-            <button
-              type="button"
-              key={category.id}
-              onClick={() => setActiveCategory(String(category.id))}
-              className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
-                activeCategory === String(category.id)
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105"
-                  : "bg-surface text-text-muted hover:bg-surface-muted border border-border"
-              }`}
-            >
-              {category.title}
-            </button>
-          ))}
+          {[{ id: null, title: labels.all }, ...categories].map((category) => {
+            const id = category.id == null ? null : String(category.id);
+            return (
+              <button
+                type="button"
+                key={id ?? "all"}
+                aria-pressed={activeCategory === id}
+                onClick={() => setActiveCategory(id)}
+                className={`min-h-11 flex-auto rounded-lg px-2 text-sm font-semibold transition-colors sm:flex-none sm:px-5 ${
+                  activeCategory === id
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-text-muted hover:bg-surface hover:text-text-main"
+                }`}
+              >
+                {category.title}
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -117,7 +114,7 @@ export function NewsGridClient({
             return (
               <Card
                 key={item.id}
-                className="group overflow-hidden rounded-2xl border-0 bg-surface shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 flex flex-col"
+                className="group overflow-hidden rounded-2xl border-0 bg-surface shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 flex flex-col motion-reduce:transform-none"
               >
                 <Link
                   href={newsHref}
@@ -141,14 +138,14 @@ export function NewsGridClient({
                   <div className="absolute inset-0 bg-gradient-to-t from-surface-inverse/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </Link>
 
-                <CardContent className="p-8 flex flex-col flex-grow">
+                <CardContent className="flex flex-grow flex-col p-5 md:p-7">
                   <div className="flex items-center gap-2 text-sm text-text-muted mb-4 font-bold">
                     <CalendarDays className="w-4 h-4 text-primary" />
-                    <time>{formattedDate}</time>
+                    <time dateTime={item.publishedDate}>{formattedDate}</time>
                   </div>
-                  <h3 className="text-xl font-black mb-4 line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                  <Heading className="mb-4 text-xl font-bold leading-snug transition-colors group-hover:text-primary">
                     <Link href={newsHref}>{item.title}</Link>
-                  </h3>
+                  </Heading>
                   {item.excerpt && (
                     <p className="text-text-muted line-clamp-2 mb-8 text-base leading-relaxed flex-grow">
                       {item.excerpt}
@@ -156,6 +153,7 @@ export function NewsGridClient({
                   )}
                   <Link
                     href={newsHref}
+                    aria-label={`${labels.read} – ${item.title}`}
                     className="inline-flex items-center text-primary font-black text-sm group/btn mt-auto uppercase tracking-wide"
                   >
                     {labels.read}

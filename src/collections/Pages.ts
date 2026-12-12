@@ -107,6 +107,22 @@ export const Pages: CollectionConfig = {
     },
     slugField("title"),
     {
+      name: "pageDesign",
+      type: "select",
+      label: "Sayfa görünümü",
+      defaultValue: "standard",
+      options: [
+        { label: "Standart", value: "standard" },
+        { label: "Kurumsal", value: "corporate" },
+        { label: "Kurumsal · İstanbul", value: "istanbul" },
+      ],
+      admin: {
+        position: "sidebar",
+        description:
+          "Her iki dilde aynı bölümleri ve içerikleri korur. Kurumsal görünüm bölüm düzenlerini birlikte değiştirir. İstanbul çizimi yalnızca kapakta görsel seçilmediğinde gösterilir. Önceki bölüm ayarlarına dönmek için Standart’ı seçin.",
+      },
+    },
+    {
       name: "editOverview",
       type: "ui",
       admin: {

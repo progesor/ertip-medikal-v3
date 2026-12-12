@@ -1,3 +1,5 @@
+import { ProfileHeading } from "./CorporateSections";
+import styles from "./CorporateSections.module.css";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import { publicPhoto } from "@/lib/catalog/product-media";
 import type { Section } from "@/lib/catalog/page-showcase";
@@ -24,6 +26,7 @@ type CategoryRelation =
 type ProductCategoryShowcaseProps = {
   eyebrow?: string | null;
   isHome?: boolean;
+  corporate?: boolean;
   tiles?: Section<"productCategoryShowcase">["tiles"];
   title?: string | null;
   subtitle?: string | null;
@@ -76,6 +79,7 @@ const columnClasses = {
 export async function ProductCategoryShowcaseBlock({
   eyebrow,
   isHome,
+  corporate,
   title,
   subtitle,
   selectionMode = "topLevel",
@@ -188,10 +192,43 @@ export async function ProductCategoryShowcaseBlock({
     .filter(c => c && countForCategory(String(c.id)).products > 0);
   if (!categories.length && (isHome || layoutMode === "strip")) return null;
   const inverse = section?.background === "dark" || section?.background === "primary";
-  if (layoutMode === "strip" && categories.length) {
+  if ((corporate || layoutMode === "strip") && categories.length) {
     const { ids } = await getProtectedMediaSnapshot(payload);
     const overrides = new Map(tiles?.map(row => [relationId(row.category), row]));
     const en = locale === "en";
+    if (corporate) return (
+      <section id={section?.anchor || undefined} className={cn(styles.frame, styles.space)}>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 md:mb-9">
+          <ProfileHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
+          <Link href={getProductsPath(locale)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            {en ? "All products" : "Tüm ürünler"} <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+        <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3 xl:gap-x-12">
+          {categories.map(category => {
+            if (!category) return null;
+            const tile = overrides.get(String(category.id));
+            const photo = publicPhoto(tile?.image, ids) ?? publicPhoto(category.image, ids);
+            return (
+              <Link key={category.id} href={getProductsPath(locale) + "?category=" + encodeURIComponent(category.slug)}
+                className="group flex min-w-0 items-center gap-3 border-t border-border py-3 hover:text-primary xl:gap-5 xl:py-4">
+                <div className="relative grid aspect-[3/2] w-[75px] shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-muted xl:w-24">
+                  {photo ? <Image src={photo.url} alt="" fill sizes="96px"
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
+                    : <FolderOpen className="size-6 text-text-muted" aria-hidden />}
+                </div>
+                <div>
+                  <h3 className="text-pretty text-[.95rem] font-semibold leading-snug xl:text-base">{tile?.title?.trim() || category.title}</h3>
+                  {showDescription && category.description && <p className="mt-1 text-sm text-text-muted">{category.description}</p>}
+                  {showProductCount && <p className="mt-1 text-sm text-text-muted">{countForCategory(String(category.id)).products} {en ? "products" : "ürün"}</p>}
+                </div>
+                <ArrowUpRight aria-hidden className="ml-auto size-4 shrink-0 text-text-muted group-hover:text-primary" />
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    );
     return (
       <SectionShell section={section} defaultBackground="light" defaultSpacing="compact"
         className={section?.spacing === "large" ? "py-8 md:py-10" : section?.spacing === "standard" ? "py-6 md:py-8" : section?.spacing === "compact" ? "py-4 md:py-6" : undefined}>

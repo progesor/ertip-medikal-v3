@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" fill="none">
+  <title>İstanbul Boğazı</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#194064" stop-opacity="0"/>
+      <stop offset=".38" stop-color="#286590" stop-opacity=".5"/>
+      <stop offset=".76" stop-color="#66afd1"/>
+      <stop offset="1" stop-color="#a7dae1"/>
+    </linearGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#fff3ce" stop-opacity=".95"/>
+      <stop offset=".4" stop-color="#ffd8ad" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ccedff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#38759a"/><stop offset=".3" stop-color="#1e527a"/><stop offset="1" stop-color="#082b49"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="1" y2="0">
+      <stop stop-color="#a8dbed"/><stop offset=".16" stop-color="#5285a6"/>
+      <stop offset=".23" stop-color="#183f61"/><stop offset="1" stop-color="#092d4a"/>
+    </linearGradient>
+    <linearGradient id="stone" x2="1" y2=".15">
+      <stop stop-color="#2c5470"/><stop offset=".35" stop-color="#112d4a"/>
+      <stop offset=".78" stop-color="#406884"/><stop offset="1" stop-color="#92b5c6"/>
+    </linearGradient>
+    <pattern id="district" width="116" height="46" patternUnits="userSpaceOnUse">
+      <path fill="#285578" d="M0 46V19h9v5h8V14h10v6h5v-9h4V7h8v4h3v7h7v8h6V15h12v4h7v-9h9v5h3v6h6v-4h11v10h8v19Z"/>
+      <path stroke="#88b4c9" opacity=".48" stroke-width="1.4" stroke-dasharray="2 4 2 3 3 5" d="M19 18h8m6-4h12m18 5h8m11-6h5M2 23h11m6 0h25m7 5h31m13-6h12M7 33h101M0 38h88"/>
+      <path stroke="#ffdfaf" stroke-width="1.6" d="M2 27h2m27 3h4m2-9h2m34 3h3m19 1h1m-35 9h5m43 2h2"/>
+    </pattern>
+    <pattern id="tide" width="243" height="31" patternUnits="userSpaceOnUse" patternTransform="skewX(-22)">
+      <path stroke="#93d9ed" opacity=".4" d="M0 3h34m9 0h19m28 0h58m45-1h31M14 9h68m22-1h12m8 1h67m8 1h44M4 15h18m46 0h24m3 0h36m28 0h46m7-1h8M0 20h58m36 0h17m22 1h44m8 0h34M26 26h92m8 1h27m18 1h57"/>
+      <path stroke="#041f3b" stroke-width="2" opacity=".5" d="M31 6h88m22 0h56M0 12h15m19 0h21m77 1h27m64-1h20M64 19h21m99-1h36M7 24h26m78 0h62M35 30h18"/>
+    </pattern>
+    <path id="light" stroke="currentColor" stroke-width="1.8" d="M-4 0h9m-11 4h7m-3 3h10M-4 11h5m-3 4h8m-15 5h14m-5 5h8m-9 5h5m-13 7h13m-3 6h5m-7 6h17m-23 10h15m-6 9h3m-14 8h18m-5 10h4m-19 12h27m-14 15h9"/>
+    <path id="gull" fill="#e0f7ff" d="M0 0q10-2 17 4 5-9 17-10-12 5-16 14Q11 2 0 0"/>
+    <g id="pylon">
+      <path fill="url(#steel)" d="M-28 330-23 2h10l-1 328Zm44 0L13 2h10l7 328Z"/>
+      <path stroke="#0e3657" stroke-width="6" d="M-21 8h40m-38 169h40m-40 49h40"/>
+      <path stroke="#85d5f7" stroke-width="1.4" d="M-21 4h40m-38 169h40m-40 49h40M14 7l3 316"/>
+      <path stroke="#b5e8fb" stroke-dasharray="1 4" stroke-width="2" d="M-22 6l-5 311M22 7l6 312"/>
+      <path stroke="#ff9682" stroke-width="3" d="M-21 1h6m29 0h6"/>
+    </g>
+    <g id="minaret" fill="#244969">
+      <path d="M-3 0l1-59 2-22 2 22L3 0Z"/>
+      <path stroke="#244969" stroke-width="2" d="M-4-40h8m-8-10h8"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1000v461H0z"/>
+  <ellipse cx="680" cy="387" rx="439" ry="265" fill="url(#haze)"/>
+  <g fill="#d1effe" opacity=".16">
+    <path d="M273 221q148-16 305-7l58 3-207-1zm292-32q100-7 173-2l-102 1zm292 48 143-14v9zM259 260l156-9 251 9-233-4z"/>
+    <path d="M631 337q226-21 369-18v4l-101 1zM342 379l124-9 135 4z"/>
+  </g>
+  <g opacity=".88">
+    <use href="#gull" transform="translate(592 133) rotate(9)"/>
+    <use href="#gull" transform="translate(631 148) scale(.58) rotate(22)"/>
+    <use href="#gull" transform="translate(546 160) scale(.5) rotate(-17)"/>
+    <use href="#gull" transform="translate(904 158) scale(.36)"/>
+  </g>
+  <!-- Ridges on the far shore -->
+  <path fill="#78a4bb" d="M0 388q155-64 253-14t183 10q98-30 164 3t186-8l214-27v104H0z"/>
+  <path fill="#4f7e9d" d="M0 413q75-31 162-13t149-9q65-17 186 18 132 14 180-12t129-8l194-48v107H0z"/>
+  <path stroke="url(#district)" stroke-width="42" opacity=".4" d="M0 426q129-31 292-15t217 16q80 2 186-18t125-5l180-35"/>
+  <path fill="#315f81" d="M0 395q177-58 294 5t191 17q49-23 170 12l143-27q99-44 202-36v88H0z"/>
+  <path fill="url(#district)" d="M0 390q177-58 294 5t191 17q49-23 170 12l143-27q99-44 202-36v88H0z"/>
+  <g transform="translate(925 396)">
+    <path fill="#244969" d="M-51 10v-21h9q3-12 13-13v-10h6a23 23 0 0 1 46 0h7v10q9 0 12 13h9v21z"/>
+    <use href="#minaret" x="-43"/><use href="#minaret" x="43"/>
+    <use href="#minaret" transform="translate(-26 -8) scale(.9)"/><use href="#minaret" transform="translate(26 -8) scale(.9)"/>
+    <path stroke="#264c67" d="M0-54v-15"/><path stroke="#ffe2ab" stroke-dasharray="2 4" stroke-width="3" d="M-17-30h38m-52 15h62"/>
+  </g>
+  <!-- Suspension cables and deck -->
+  <g stroke="#153e5e">
+    <path d="M0 333Q410 317 412 218Q548 398 809 87Q895 215 1030 273" stroke-width="3"/>
+    <path d="M0 332Q396 316 397 218Q531 391 773 87Q855 214 1010 282" stroke-width="2"/>
+    <path d="M29 332V348M56 330V346M83 329V344M109 327V342M133 325V340M157 322V339M180 320V337M201 317V336M221 314V334M241 311V333M259 308V331M276 304V330M293 300V329M308 296V328M322 292V327M335 288V326M347 283V325M359 278V324M369 273V323M378 268V323M386 262V322M392 257V322M398 251V321M403 245V321M407 238V321M410 232V320M411 225V320M419 227V320M427 236V319M435 244V319M443 251V318M451 258V318M459 263V317M468 269V316M477 273V316M486 277V315M495 279V314M504 282V314M513 283V313M523 284V312M533 284V312M543 283V311M553 282V310M563 280V309M574 277V309M585 273V308M596 269V307M607 264V306M618 258V306M629 252V305M641 245V304M653 237V303M665 229V302M677 219V301M689 209V300M702 199V299M715 187V299M728 175V298M741 162V297M754 149V296M767 134V295M781 119V294M795 103V293M821 104V291M833 120V290M845 135V289M858 150V288M872 165V287M886 178V286M900 191V285M915 204V284M930 215V283M945 227V282M961 237V281M978 247V280M995 256V278M1012 265V277" stroke-width=".9" opacity=".85"/>
+    <path d="M0 332Q410 316 412 217Q548 397 809 86Q895 214 1030 272" stroke="#c7efff" stroke-width="2" stroke-dasharray="2 4"/>
+  </g>
+  <use href="#pylon" transform="translate(404 216) scale(.55 .59)"/>
+  <use href="#pylon" transform="translate(791 85)"/>
+  <path stroke="#123652" stroke-width="12" d="M0 356L1000 284"/>
+  <path stroke="#73accb" stroke-width="2" d="M0 352L1000 280"/>
+  <path stroke="#ffdfac" stroke-width="3" stroke-dasharray="2 4 4 5 2 6" d="M0 350L1000 278"/>
+  <path stroke="#91dafa" stroke-width="1.5" d="M0 360L1000 288"/>
+  <path fill="#153550" d="M0 402q163-66 288 15t233 13q143 25 229-11t250-5v45H0z"/>
+  <path fill="url(#district)" opacity=".8" d="M0 417q168-64 328 10t202 9q145 18 238-10t232 2v34H0z"/>
+  <path stroke="#ffd5a1" stroke-width="2" stroke-dasharray="4 6 2 4 2 9 1 2 2 3 6 16 3 7" d="M0 445h1000m-972-6h378m305-5h289"/>
+  <path fill="url(#sea)" d="M0 450h1000v150H0z"/>
+  <path fill="url(#tide)" opacity=".7" d="M0 450h1000v150H0z"/>
+  <g color="#fec882" opacity=".6">
+    <use href="#light" transform="translate(374 450) scale(.7 .54)"/>
+    <use href="#light" transform="translate(462 450) scale(1 .7)"/>
+    <use href="#light" transform="translate(707 450) scale(.6 .6)"/>
+    <use href="#light" transform="translate(870 450) scale(.7)"/>
+    <use href="#light" transform="translate(939 450) scale(1 .4)"/>
+  </g>
+  <g color="#8ae3ff" opacity=".5">
+    <use href="#light" transform="translate(786 450) scale(1.6)"/>
+    <use href="#light" transform="translate(798 450) scale(1 .85)"/>
+    <use href="#light" transform="translate(308 450) scale(1 .75)"/>
+    <use href="#light" transform="translate(987 450) scale(1.5 .86)"/>
+  </g>
+  <!-- The island and lighthouse -->
+  <g transform="translate(552 508)">
+    <path fill="#061f39" d="M-158 0h309l-27-10h-31v-13H-114v12h-26Z"/>
+    <path fill="url(#stone)" d="M-110-16v-38h165v38z"/>
+    <path fill="#092540" d="M-121-53l24-14H43l23 14z"/>
+    <path stroke="#e1b57d" stroke-dasharray="5 7" stroke-width="10" d="M-100-38h85M47-35h30"/>
+    <path fill="url(#stone)" d="M-34-14l9-109H27L37-14Z"/>
+    <path fill="#142f49" d="M-25-124l-9-8v-27h68v27l-7 8z"/>
+    <path fill="#ffda96" d="M-29-155h58v19h-58z"/>
+    <path stroke="#4e515b" stroke-width="3" stroke-dasharray="3 6" d="M-28-146h58" transform="translate(0 -146) scale(1 7) translate(0 146)"/>
+    <path fill="#112b48" d="M-42-160l17-9 10-23h30l9 23 18 9v3h-84z"/>
+    <path fill="url(#stone)" d="M-14-187l2-17h24l2 17z"/>
+    <path fill="#0d2d49" d="M-17-205q14-10 17-24 2 12 17 24z"/>
+    <path stroke="#183a58" stroke-width="2" d="M0-220v-57"/>
+    <path fill="#d5494c" d="M0-274q14-8 23-4t21 0l-2 21q-9 3-20-1t-22 4z"/>
+    <path fill="#fff" d="M19-274a7 7 0 1 0 0 10 5.7 5.7 0 1 1 0-10m2 2 1 2h3l-2 2 1 2-3-1-2 1 1-3-2-1h2z"/>
+    <path stroke="#0a1f36" stroke-width="3" d="M-42-133h84m-80 7h76m-72 5h68m-70 53h72m-72 4h72m-73 44h74M-19-204h38"/>
+    <path stroke="#b9d5dc" stroke-width="1.4" d="M-41-161h82m-83 27h84m-79 7h74m-73 58h72m-154 16h85m-72 35H92"/>
+    <path stroke="#09233d" stroke-width="4" stroke-dasharray="3 5" d="M-40-130h80"/>
+    <path stroke="#13263d" stroke-width="16" stroke-dasharray="7 9" d="M-19-94h41m-43 51h45"/>
+    <path stroke="#ffc976" stroke-width="12" stroke-dasharray="4 12" d="M-17-94h38m-39 51h42"/>
+    <path fill="#133452" d="M36-16v-36h48v36z"/>
+    <path fill="#091f37" d="M32-51l12-10h26l19 10z"/>
+    <path stroke="#fbc385" stroke-width="9" stroke-dasharray="4 5" d="M42-39h39"/>
+    <path stroke="#8fbbc7" d="M-126-9H125m-240 4h148M90-5h27"/>
+    <path stroke="#ffc986" stroke-width="3" stroke-dasharray="2 14" d="M-111-13h220"/>
+  </g>
+  <path fill="#081f38" opacity=".75" d="M392 508h322l-65 8 21 4-76 5 39 18-61 4 5 53h-57l17-43-70-12 32-7-93-13 64-7z"/>
+  <path fill="url(#tide)" opacity=".5" d="M364 509h364v91H364z"/>
+  <g color="#ffc880" opacity=".84">
+    <use href="#light" transform="translate(553 512) scale(1.15 .75)"/>
+    <use href="#light" transform="translate(457 510) scale(.8 .46)"/>
+    <use href="#light" transform="translate(604 510) scale(.7 .38)"/>
+  </g>
+</svg>

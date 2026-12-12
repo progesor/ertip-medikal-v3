@@ -77,6 +77,7 @@ export async function NewsFeedBlock({
         </div>
 
         <NewsGridClient
+          isHome={isHome}
           initialNews={news}
           categories={categories.filter(category => groups.has(category.id))}
           showFilters={showFilters}

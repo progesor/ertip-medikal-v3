@@ -4,6 +4,16 @@
 
 Türkçe ve İngilizce sayfa düzenleri birbirinden bağımsızdır. İkinci dilde de sıralama, metin ve bağlantıları kontrol edin. Değişiklikleri ziyaretçilere göstermek için düzenlediğiniz sayfayı yayımlayın.
 
+## Sayfa görünümü
+
+Sağ sütundaki **Sayfa görünümü** her iki dil için ortaktır. Seçim, metinleri, görselleri, bölüm sırasını ve kayıtlı bölüm ayarlarını korur.
+
+- **Standart** ile her bölüm kendi yerleşim ayarlarını kullanır. Hakkımızda sayfasının önceki görünümüne dönmek için bu seçeneği seçip yayımlayın.
+- **Kurumsal** kapak, görselli metin, sabit istatistikler, ürün grupları, özellikler, tarihçe ve iletişim çağrısına ortak bir düzen uygular. Fotoğraflı tarihçe ve özellikler, animasyonlu istatistikler, açılır metinler ve görselli kapaklar kendi ayarlarını kullanmaya devam eder.
+- **Kurumsal · İstanbul** aynı düzene Boğaz çizimini ekler. Çizimi görmek için kapak bölümünün masaüstü ve mobil görsel alanlarını boş bırakın.
+
+Test sitesinde [standart görünümü](https://ertip.progesor.net/tr/about-us?view=standard) kayıt değiştirmeden inceleyebilirsiniz.
+
 ## Etkileşimli ürün sahnesi
 
 1. Başlığı ve arka plan fotoğrafını belirleyin. Yatay 3:2 bir görsel önerilir. Görselin kendi oranı telefonda da korunur.

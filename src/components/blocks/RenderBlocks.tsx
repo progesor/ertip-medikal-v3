@@ -1,3 +1,5 @@
+import type { Page } from "@/payload-types";
+import { ProfileCover, ProfileStory, ProfileNumbers, ProfileTimeline, ProfileValues, ProfileContact } from "./CorporateSections";
 import { VisualGuide } from "./VisualGuide";
 import { ClinicHero } from "./ClinicHero";
 import { ProductStage } from "./ProductStage";
@@ -34,6 +36,7 @@ type BlockItem = {
 
 type RenderContext = {
   pageTitle?: string;
+  pageDesign?: Page["pageDesign"];
   pageSlug?: string;
   isHome?: boolean;
 };
@@ -56,6 +59,7 @@ function UnknownBlock({ blockType }: { blockType?: string | null }) {
 export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
   if (!blocks || blocks.length === 0) return null;
 
+  const corporate = context?.pageDesign === "corporate" || context?.pageDesign === "istanbul";
   const office = blocks.findIndex(item => {
     const row = item as BlockItem;
     return row.blockType === "location" && Array.isArray(row.locations) && row.locations.length > 0;
@@ -76,6 +80,9 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "actionGuide":
         return <ActionGuide key={key} block={props} />;
       case "hero":
+        if (corporate && !props.backgroundImage && !props.mobileBackgroundImage) {
+          return <ProfileCover key={key} block={props} pageTitle={context?.pageTitle} skyline={context?.pageDesign === "istanbul"} />;
+        }
         return (
           <HeroBlock
             key={key}
@@ -94,14 +101,17 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
         if (props.layoutMode === "disclosure") {
           return <ChairGuide key={key} {...props} />;
         }
+        if (corporate) return <ProfileStory key={key} block={props} />;
         return <MediaTextBlock key={key} {...props} />;
       case "timeline":
+        if (corporate && !props.items?.some((item: { image?: unknown }) => item.image)) return <ProfileTimeline key={key} block={props} />;
         return <TimelineBlock key={key} {...props} />;
       case "productCategoryShowcase":
-        return <ProductCategoryShowcaseBlock key={key} {...props} isHome={context?.isHome} />;
+        return <ProductCategoryShowcaseBlock key={key} {...props} corporate={corporate} isHome={context?.isHome} />;
       case "videoMedia":
         return <VideoMediaBlock key={key} {...props} />;
       case "features":
+        if (corporate && !props.features?.some((item: { image?: unknown }) => item.image)) return <ProfileValues key={key} block={props} />;
         return <FeaturesBlock key={key} {...props} />;
       case "featuredProducts":
         return <FeaturedProductsBlock key={key} {...props} />;
@@ -110,6 +120,7 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "testimonial":
         return <TestimonialBlock key={key} {...props} />;
       case "stats":
+        if (corporate && !props.animateValues) return <ProfileNumbers key={key} block={props} />;
         return <StatsBlock key={key} {...props} />;
       case "gallery":
         return <GalleryBlock key={key} {...props} />;
@@ -126,6 +137,7 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "process":
         return <ProcessBlock key={key} {...props} />;
       case "cta":
+        if (corporate && !props.backgroundImage) return <ProfileContact key={key} block={props} />;
         return <CTABlock key={key} {...props} />;
       case "contactForm":
         return <ContactFormBlock key={key} {...props} first={index === 0}

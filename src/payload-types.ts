@@ -1440,6 +1440,10 @@ export interface Page {
    * Başlıktan otomatik oluşturulur.
    */
   slug?: string | null;
+  /**
+   * Her iki dilde aynı bölümleri ve içerikleri korur. Kurumsal görünüm bölüm düzenlerini birlikte değiştirir. İstanbul çizimi yalnızca kapakta görsel seçilmediğinde gösterilir. Önceki bölüm ayarlarına dönmek için Standart’ı seçin.
+   */
+  pageDesign?: ('standard' | 'corporate' | 'istanbul') | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2843,6 +2847,7 @@ export interface PagesSelect<T extends boolean = true> {
         keywords?: T;
       };
   slug?: T;
+  pageDesign?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

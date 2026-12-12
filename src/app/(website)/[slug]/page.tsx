@@ -9,6 +9,7 @@ import { getRequestLocale } from "@/lib/i18n/requestLocale";
 export const dynamic = "force-dynamic";
 
 type Args = {
+  searchParams: Promise<{ view?: string | string[] }>;
   params: Promise<{
     slug: string;
   }>;
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   };
 }
 
-export default async function DynamicPage({ params }: Args) {
+export default async function DynamicPage({ params, searchParams }: Args) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   if (slug.toLowerCase() === "test") notFound();
   const payload = await getPayload({ config: configPromise });
@@ -81,6 +82,8 @@ export default async function DynamicPage({ params }: Args) {
     return notFound();
   }
 
+  const site = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || process.env.NEXT_PUBLIC_SERVER_URL?.trim())?.replace(/\/$/, "");
+  const previewStandard = site === "https://ertip.progesor.net" && (await searchParams).view === "standard";
   const blocks = [...(page.layout ?? [])];
   // On the contact page, lead with a way to reach the team before the map.
   if (slug === "contact" && blocks[0]?.blockType === "location" && blocks[1]?.blockType === "contactForm") {
@@ -92,6 +95,7 @@ export default async function DynamicPage({ params }: Args) {
         blocks={blocks}
         context={{
           pageTitle: page.title,
+          pageDesign: previewStandard ? "standard" : page.pageDesign,
           pageSlug: page.slug || slug,
           isHome: false,
         }}

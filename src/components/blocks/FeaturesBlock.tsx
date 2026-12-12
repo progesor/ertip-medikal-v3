@@ -26,7 +26,7 @@ import {
   type SectionOptions,
 } from "@/components/blocks/SectionShell";
 
-const iconMap: Record<string, ElementType> = {
+export const featureIcons: Record<string, ElementType> = {
   star: Star,
   shield: Shield,
   cpu: Cpu,
@@ -130,7 +130,7 @@ async function FeatureCard({
   iconStyle: IconStyle;
 }) {
   const locale = await getRequestLocale();
-  const IconComponent = iconMap[feature.icon || ""] || Star;
+  const IconComponent = featureIcons[feature.icon || ""] || Star;
   const accent = feature.accent || "primary";
   const media = typeof feature.image === "object" && feature.image ? feature.image : null;
   const imageUrl = media?.url || null;
