@@ -145,3 +145,17 @@ test("review and studio links require the same dependencies as their endpoints",
   assert.equal(await permitted(custom.req, "studio"), false);
   assert.equal(allows(policyFromRole({ grants: builtInEditor, pageScope: "all" }), "studio"), true);
 });
+test("scoped page permissions also expose the filtered dashboard shortcut", () => {
+  const permissions = {
+    collections: {
+      pages: {
+        fields: {},
+        read: { permission: true, where: { id: { in: [1] } } },
+      },
+    },
+  } as unknown as ServerProps["permissions"];
+  const access = workspaceAccess({ permissions });
+  assert.equal(access.canRead("pages"), true);
+  assert.equal(access.canCreate("pages"), false);
+  assert.equal(access.canRead("news"), false);
+});

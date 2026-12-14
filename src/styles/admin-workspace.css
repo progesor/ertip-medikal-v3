@@ -342,6 +342,14 @@ html[data-theme="dark"] {
   grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
   align-items: start;
 }
+.ep-columns:has(> aside:empty),
+.ep-columns:not(:has(> .ep-recent)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ep-columns > aside:empty,
+.ep-totals:empty {
+  display: none;
+}
 .ep-panel {
   overflow: hidden;
   padding: 0.4rem clamp(1rem, 1.7vw, 1.75rem);
