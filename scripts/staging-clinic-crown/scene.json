@@ -1,0 +1,91 @@
+{
+  "image": "ertip-clinic-room-v3.webp",
+  "tr": "Saç ekimi odasında Comfort VIP koltuk, VISIANO 20, hekim taburesi ve üç raflı sehpa üzerinde Crown mikromotor, punchlar, penset ve ikili greft soğutucu",
+  "en": "Hair transplant room with a Comfort VIP chair, VISIANO 20, operator stool and a three-shelf trolley with a Crown micromotor, punches, forceps and dual-dish graft cooler",
+  "points": [
+    {
+      "slug": "ertip-crown-fue-micromotor-for-long-hair",
+      "x": 19.2,
+      "y": 36.9
+    },
+    {
+      "slug": "ertip-implantation-forceps-with-solid-handle",
+      "x": 37.3,
+      "y": 51.2
+    },
+    {
+      "slug": "three-shelf-stainless-steel-z-frame-stand",
+      "x": 15.9,
+      "y": 84.1
+    },
+    {
+      "slug": "comfort-vip-hair-transplant-and-aesthetic-treatment-chair",
+      "x": 68.8,
+      "y": 38.8
+    },
+    {
+      "slug": "visiano-led-examination-light",
+      "x": 54.8,
+      "y": 17.7,
+      "tr": {
+        "title": "VISIANO 20 muayene lambası",
+        "description": "Hareketli LED başlığın ışık şiddetini dört kademede ayarlayabilir, iki renk sıcaklığından birini seçebilirsiniz.",
+        "feature": "3.500 K ve 4.500 K"
+      },
+      "en": {
+        "title": "VISIANO 20 examination light",
+        "description": "The adjustable LED head offers four brightness levels and a choice of two colour temperatures.",
+        "feature": "3,500 K and 4,500 K"
+      },
+      "image": "ertip-studio-optics-35-main-v2.webp"
+    },
+    {
+      "slug": "serrated-motorized-fue-punch",
+      "x": 12.4,
+      "y": 55.5,
+      "tr": {
+        "title": "Yıldız uçlu motorize FUE punch",
+        "description": "Yıldız biçimli kesici kenara sahip bu modelin çap ve uzunluk seçeneklerini inceleyin.",
+        "feature": "İnce duvarlı paslanmaz çelik"
+      },
+      "en": {
+        "title": "Serrated motorized FUE punch",
+        "description": "Explore the available diameters and lengths for this punch with a star-shaped cutting edge.",
+        "feature": "Thin-walled stainless steel"
+      },
+      "image": "ertip-studio-02-punch-common-main-v5.webp"
+    },
+    {
+      "slug": "dual-dish-graft-cooler",
+      "x": 26.9,
+      "y": 67.9,
+      "tr": {
+        "title": "İkili greft soğutucu",
+        "description": "İki cam petri kabını aynı anda soğutur. Çalışma sıcaklığını ön panelden takip edebilirsiniz.",
+        "feature": "İki ayrı petri yuvası"
+      },
+      "en": {
+        "title": "Dual-dish graft cooler",
+        "description": "Cool two glass Petri dishes at once and monitor the temperature on the front panel.",
+        "feature": "Two separate dish holders"
+      },
+      "image": "ertip-studio-wide-129-v2.webp"
+    },
+    {
+      "slug": "backless-medical-operator-stool",
+      "x": 87.4,
+      "y": 57.8,
+      "tr": {
+        "title": "Sırt desteksiz hekim taburesi",
+        "description": "Yuvarlak oturma yeri 360° döner. Döşeme rengini ve ayak tipini ürün sayfasından seçebilirsiniz.",
+        "feature": "15 cm yükseklik ayarı"
+      },
+      "en": {
+        "title": "Backless operator stool",
+        "description": "The round seat swivels through 360°. Select an upholstery colour and base on the product page.",
+        "feature": "15 cm of height adjustment"
+      },
+      "image": "ertip-studio-wide-99-v1.webp"
+    }
+  ]
+}

@@ -33,6 +33,7 @@
 .scene {
   position: relative;
   isolation: isolate;
+  container-type: inline-size;
   min-width: 0;
   aspect-ratio: 3/2;
   width: 100%;
@@ -132,4 +133,10 @@
   .copy { padding-inline: .875rem; }
   .copy > div { column-gap: .65rem; font-size: .8125rem; }
   .copy > div > a { padding-inline: .75rem; }
+}
+/* Keep the full 44px touch target while leaving small instruments visible. */
+.scene:has(.pin:nth-child(7)) .pin span {
+  width: clamp(1.25rem, 4cqi, 1.875rem);
+  height: clamp(1.25rem, 4cqi, 1.875rem);
+  box-shadow: 0 0 0 3px hsl(var(--background) / .35), 0 2px 7px hsl(var(--surface-inverse) / .3);
 }
