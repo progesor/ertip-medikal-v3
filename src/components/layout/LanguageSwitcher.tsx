@@ -72,7 +72,7 @@ export function LanguageSwitcher({ currentLocale, sourcePathname, alternates }: 
         {current.code}
         <ChevronDown className="hidden h-3 w-3 transition-transform group-open/lang:rotate-180 sm:block" aria-hidden />
       </summary>
-      <div aria-busy={!links} className="absolute right-0 z-50 mt-2 w-52 rounded-[var(--radius)] border border-border bg-surface p-1.5 text-sm shadow-xl">
+      <div aria-busy={!links} className="absolute left-1/2 z-50 mt-2 w-52 -translate-x-1/2 min-[480px]:right-0 min-[480px]:left-auto min-[480px]:translate-x-0 rounded-[var(--radius)] border border-border bg-surface p-1.5 text-sm shadow-xl">
         {siteLocales.map(lang => {
           const { label, tag } = localeInfo[lang];
           const selected = lang === currentLocale;
