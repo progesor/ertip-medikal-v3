@@ -6,7 +6,7 @@ type Asset = Pick<Media, "id" | "url" | "mimeType" | "alt" | "caption"> | number
 type Variant = { isActive?: boolean | null; variantDetail?: Asset };
 type Presentation = Pick<Product,
   "showProductFilm" | "promoFilm" | "promoFilmMobile" | "promoFilmPoster" |
-  "filmDuration" | "filmAnimation" | "filmCaption" | "showCloseUps" |
+  "localizedFilm" | "filmDuration" | "filmAnimation" | "filmCaption" | "showCloseUps" |
   "closeUpImage" | "showStudioDetails" | "studioDetails"
 > & { mainImage?: Asset };
 
@@ -40,12 +40,19 @@ export function publicGallery(gallery: Product["gallery"], restricted: ReadonlyS
 // Publish only explicitly enabled CMS assets. Never infer them from an SKU,
 // a URL, a neighbouring variant or the host on which the page is served.
 export function productMedia(product: Presentation, protectedIds?: ReadonlySet<string>) {
-  const video = product.showProductFilm && publicAsset(product.promoFilm, filmTypes, protectedIds);
-  const seconds = product.filmDuration;
+  // Resolve a film as a set. A translated film must never pick up another language's mobile cut or poster.
+  const source = product.localizedFilm?.landscape ? product.localizedFilm : {
+    landscape: product.promoFilm,
+    portrait: product.promoFilmMobile,
+    poster: product.promoFilmPoster,
+    duration: product.filmDuration,
+  };
+  const video = product.showProductFilm && publicAsset(source.landscape, filmTypes, protectedIds);
+  const seconds = source.duration ?? product.filmDuration;
   const film: ProductFilm | undefined = video ? {
     landscape: video.url,
-    portrait: publicAsset(product.promoFilmMobile, filmTypes, protectedIds)?.url,
-    poster: publicPhoto(product.promoFilmPoster, protectedIds)?.url,
+    portrait: publicAsset(source.portrait, filmTypes, protectedIds)?.url,
+    poster: publicPhoto(source.poster, protectedIds)?.url,
     caption: product.filmCaption?.trim() || video.caption,
     animation: product.filmAnimation === true,
     durationSeconds: seconds && Number.isFinite(seconds) && seconds >= 1 ? Math.round(seconds) : undefined,

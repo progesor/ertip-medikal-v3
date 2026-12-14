@@ -49,6 +49,35 @@ test("film switch, clearing and replacing the upload always override old preview
   assert.equal(onlyMain?.durationSeconds, undefined);
 });
 
+test("localized films take priority as a set and never mix a common poster or mobile cut into a translation", () => {
+  const common = {
+    showProductFilm: true, promoFilm, promoFilmMobile: promoFilm, promoFilmPoster: asset,
+    filmDuration: 12, filmAnimation: true,
+  };
+  const landscape = { ...promoFilm, id: 21, url: "/en.mp4", caption: "English" };
+  const portrait = { ...promoFilm, id: 22, url: "/en-mobile.mp4" };
+  const poster = { ...asset, id: 23, url: "/en.jpg" };
+  const localizedFilm = { landscape, portrait, poster, duration: 25 };
+  assert.deepEqual(productMedia({ ...common, localizedFilm }).film, {
+    landscape: "/en.mp4", portrait: "/en-mobile.mp4", poster: "/en.jpg",
+    caption: "English", animation: true, durationSeconds: 25,
+  });
+  const single = productMedia({ ...common, localizedFilm: { landscape } }).film;
+  assert.equal(single?.portrait, undefined);
+  assert.equal(single?.poster, undefined);
+  assert.equal(single?.durationSeconds, 12);
+  assert.deepEqual(
+    productMedia({ ...common, localizedFilm: { ...localizedFilm, landscape: null } }).film,
+    productMedia(common).film,
+  );
+  assert.equal(productMedia({ showProductFilm: true, localizedFilm }).film?.portrait, "/en-mobile.mp4");
+  assert.equal(productMedia({ ...common, localizedFilm, showProductFilm: false }).film, undefined);
+  assert.equal(productMedia({ ...common, localizedFilm }, new Set(["21"])).film, undefined);
+  const restricted = productMedia({ ...common, localizedFilm }, new Set(["22", "23"])).film;
+  assert.equal(restricted?.portrait, undefined);
+  assert.equal(restricted?.poster, undefined);
+});
+
 test("close-ups are disabled by default and general photos do not impersonate variant photos", () => {
   const row = { variantDetail: asset };
   const off = productMedia({ closeUpImage: asset });
@@ -115,7 +144,11 @@ test("each film has localized captions, an independent portrait edit and matchin
       assert.equal(bytes[header + 4], 0);
       assert.equal(bytes.readUInt32BE(header + 20) / bytes.readUInt32BE(header + 16), film.durationSeconds, url);
     }
-    assert.equal((await sharp("public" + film.poster).metadata()).width, 800);
+    const { width, height } = await sharp("public" + film.poster).metadata();
+    assert.ok(
+      (width === 800 && height === 450) || (width === 1280 && height === 720),
+      `Unexpected film poster size for ${slug}: ${width}×${height}`,
+    );
   }
   assert.ok(files.size >= 12);
 });

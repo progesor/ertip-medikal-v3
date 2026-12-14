@@ -90,7 +90,7 @@ export const presentationFields: Field[] = [
     label: "Ürün filmini göster",
     admin: {
       description:
-        "Kapatınca dosyalar korunur. Ana filmi kaldırırsanız oynatma düğmesi de kalkar.",
+        "Tüm dillerdeki filmleri açar veya gizler. Kapatınca dosyalar korunur.",
     },
   },
   {
@@ -98,26 +98,60 @@ export const presentationFields: Field[] = [
     fields: [
       upload(
         "promoFilm",
-        "Ana film (MP4 / WebM)",
+        "Ortak film (MP4 / WebM)",
         {
           condition: filmVisible,
           description:
-            "Galerinin altında açılır. Medya kütüphanesinden seçin veya yeni bir dosya yükleyin.",
+            "Kendi filmi olmayan dillerde gösterilir. Her dil için ayrı film ekleyecekseniz boş bırakabilirsiniz.",
         },
         filmTypes,
       ),
       upload(
         "promoFilmMobile",
-        "Dikey film (isteğe bağlı)",
+        "Ortak dikey film (isteğe bağlı)",
         {
           condition: filmVisible,
           description: "Boş bırakılırsa telefonda da ana film oynatılır.",
         },
         filmTypes,
       ),
-      upload("promoFilmPoster", "Film kapağı (isteğe bağlı)", {
+      upload("promoFilmPoster", "Ortak film kapağı (isteğe bağlı)", {
         condition: filmVisible,
       }),
+    ],
+  },
+  {
+    name: "localizedFilm",
+    type: "group",
+    localized: true,
+    label: "Bu dile özel film (isteğe bağlı)",
+    admin: {
+      condition: filmVisible,
+      description:
+        "Yönetim panelinde seçili dil için ayrı bir film ekleyin. Yatay filmi kaldırırsanız ortak film kullanılır.",
+    },
+    fields: [
+      {
+        type: "row",
+        fields: [
+          upload("landscape", "Yatay film", {
+            description: "Bu dilde ortak filmin yerine oynatılır.",
+          }, filmTypes),
+          upload("portrait", "Dikey film", {
+            description: "Boşsa telefonda da bu dilin yatay filmi oynatılır.",
+          }, filmTypes),
+          upload("poster", "Film kapağı", {
+            description: "Bu dilin yatay filminden bir kare seçebilirsiniz.",
+          }),
+        ],
+      },
+      {
+        name: "duration",
+        type: "number",
+        label: "Bu dildeki süre (saniye)",
+        min: 1,
+        admin: { step: 1, description: "Boşsa ortak süre kullanılır." },
+      },
     ],
   },
   {
@@ -128,7 +162,7 @@ export const presentationFields: Field[] = [
     admin: {
       condition: filmVisible,
       description:
-        "Bu dilde boşsa ana videonun medya kütüphanesindeki altyazısı kullanılır.",
+        "Boşsa gösterilen videonun medya kütüphanesindeki açıklaması kullanılır.",
     },
   },
   {
@@ -138,7 +172,7 @@ export const presentationFields: Field[] = [
         name: "filmDuration",
         type: "number",
         min: 1,
-        label: "Film süresi (saniye, isteğe bağlı)",
+        label: "Ortak film süresi (saniye, isteğe bağlı)",
         admin: { condition: filmVisible, step: 1 },
       },
       {

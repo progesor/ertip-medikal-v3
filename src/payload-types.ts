@@ -363,11 +363,11 @@ export interface Product {
       }[]
     | null;
   /**
-   * Kapatınca dosyalar korunur. Ana filmi kaldırırsanız oynatma düğmesi de kalkar.
+   * Tüm dillerdeki filmleri açar veya gizler. Kapatınca dosyalar korunur.
    */
   showProductFilm?: boolean | null;
   /**
-   * Galerinin altında açılır. Medya kütüphanesinden seçin veya yeni bir dosya yükleyin.
+   * Kendi filmi olmayan dillerde gösterilir. Her dil için ayrı film ekleyecekseniz boş bırakabilirsiniz.
    */
   promoFilm?: (number | null) | Media;
   /**
@@ -376,7 +376,28 @@ export interface Product {
   promoFilmMobile?: (number | null) | Media;
   promoFilmPoster?: (number | null) | Media;
   /**
-   * Bu dilde boşsa ana videonun medya kütüphanesindeki altyazısı kullanılır.
+   * Yönetim panelinde seçili dil için ayrı bir film ekleyin. Yatay filmi kaldırırsanız ortak film kullanılır.
+   */
+  localizedFilm?: {
+    /**
+     * Bu dilde ortak filmin yerine oynatılır.
+     */
+    landscape?: (number | null) | Media;
+    /**
+     * Boşsa telefonda da bu dilin yatay filmi oynatılır.
+     */
+    portrait?: (number | null) | Media;
+    /**
+     * Bu dilin yatay filminden bir kare seçebilirsiniz.
+     */
+    poster?: (number | null) | Media;
+    /**
+     * Boşsa ortak süre kullanılır.
+     */
+    duration?: number | null;
+  };
+  /**
+   * Boşsa gösterilen videonun medya kütüphanesindeki açıklaması kullanılır.
    */
   filmCaption?: string | null;
   filmDuration?: number | null;
@@ -2009,6 +2030,14 @@ export interface ProductsSelect<T extends boolean = true> {
   promoFilm?: T;
   promoFilmMobile?: T;
   promoFilmPoster?: T;
+  localizedFilm?:
+    | T
+    | {
+        landscape?: T;
+        portrait?: T;
+        poster?: T;
+        duration?: T;
+      };
   filmCaption?: T;
   filmDuration?: T;
   filmAnimation?: T;
