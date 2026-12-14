@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { permitted } from "@/access/permissions";
 import { ArrowLeft, CheckCircle2, ClipboardList } from "lucide-react";
 import { isSiteLocale } from "@/lib/i18n/config";
 import type { AdminViewServerProps } from "payload";
@@ -25,6 +27,7 @@ function cursorId(value: string | string[] | undefined) {
 }
 
 export async function ProductContentReview({ initPageResult, searchParams }: AdminViewServerProps) {
+  if (!(await permitted(initPageResult.req, "review"))) notFound();
   const filter = reviewFilters.find((key) => key === searchParams?.filter) ?? "all";
   const before = cursorId(searchParams?.before);
   const after = before ? undefined : cursorId(searchParams?.after);

@@ -80,6 +80,7 @@ export interface Config {
     inquiries: Inquiry;
     'download-logs': DownloadLog;
     subscribers: Subscriber;
+    roles: Role;
     users: User;
     'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
@@ -102,6 +103,7 @@ export interface Config {
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'download-logs': DownloadLogsSelect<false> | DownloadLogsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    roles: RolesSelect<false> | RolesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -1619,15 +1621,47 @@ export interface Subscriber {
   createdAt: string;
 }
 /**
+ * Bir rol oluşturup izinlerini belirleyin. Ardından Kullanıcılar bölümünden kişilere atayın.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles".
+ */
+export interface Role {
+  id: number;
+  systemKey?: string | null;
+  name?: string | null;
+  description?: string | null;
+  grants:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Bu sınır yalnızca Sayfalar bölümünde geçerlidir. Seçili sayfalarla sınırlı roller yeni sayfa ekleyemez.
+   */
+  pageScope: 'all' | 'selected';
+  /**
+   * Seçtiğiniz sayfaların tüm dillerini kapsar. Sayfalar satırından görme izni de verin.
+   */
+  allowedPages?: (number | Page)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  role: 'admin' | 'editor' | 'custom';
   /**
-   * Yöneticiler tüm paneli, içerik editörleri katalog ve site içeriklerini yönetebilir.
+   * Bu kullanıcının izinleri seçtiğiniz rolden gelir.
    */
-  role: 'admin' | 'editor';
+  accessRole?: (number | null) | Role;
   firstName?: string | null;
   lastName?: string | null;
   updatedAt: string;
@@ -1890,6 +1924,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'roles';
+        value: number | Role;
       } | null)
     | ({
         relationTo: 'users';
@@ -2997,10 +3035,25 @@ export interface SubscribersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles_select".
+ */
+export interface RolesSelect<T extends boolean = true> {
+  systemKey?: T;
+  name?: T;
+  description?: T;
+  grants?: T;
+  pageScope?: T;
+  allowedPages?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
   role?: T;
+  accessRole?: T;
   firstName?: T;
   lastName?: T;
   updatedAt?: T;

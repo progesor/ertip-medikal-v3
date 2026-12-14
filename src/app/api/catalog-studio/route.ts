@@ -2,7 +2,8 @@ import { getPayload, createLocalReq } from "payload";
 import config from "@payload-config";
 import { validExportOrigin } from "@/lib/product-export/origin";
 import { serverEnv } from "@/lib/config/env";
-import { isContentManager, isAdmin } from "@/access/roles";
+import { isAdmin } from "@/access/roles";
+import { permitted } from "@/access/permissions";
 import { catalogSaveSchema } from "@/lib/catalog/schema";
 import { catalogSnapshot } from "@/lib/catalog/source";
 import { resolvePages } from "@/lib/catalog/pagePlan";
@@ -19,7 +20,7 @@ async function authorize(request: Request) {
   const { user } = await payload.auth({ headers: request.headers });
   return {
     payload,
-    user: user?.collection === "users" && isContentManager(user) ? user : null,
+    user: (await permitted({user,payload},"studio")) ? user : null,
   };
 }
 export async function GET(request: Request) {

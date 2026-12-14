@@ -1,10 +1,7 @@
 import type { Endpoint } from "payload";
-import { isContentManager } from "@/access/roles";
+import { permitted } from "@/access/permissions";
 import { isSiteLocale, type SiteLocale } from "@/lib/i18n/config";
-import {
-  readUiTextOverrides,
-  writeUiTextOverrides,
-} from "@/lib/i18n/uiTextOverrideStore";
+import { readUiTextOverrides, writeUiTextOverrides } from "@/lib/i18n/uiTextOverrideStore";
 
 type UiTextRequestBody = {
   action?: "load" | "save";
@@ -23,12 +20,10 @@ export const uiTextOverrideEndpoint: Endpoint = {
   path: "/i18n/ui-text-overrides",
   method: "post",
   handler: async (req) => {
-    if (!isContentManager(req.user)) return forbiddenResponse();
+    if (!(await permitted(req, "site-settings"))) return forbiddenResponse();
 
     const body = (
-      typeof req.json === "function"
-        ? await req.json().catch(() => ({}))
-        : {}
+      typeof req.json === "function" ? await req.json().catch(() => ({})) : {}
     ) as UiTextRequestBody;
     const locale = body.locale;
 
@@ -42,6 +37,7 @@ export const uiTextOverrideEndpoint: Endpoint = {
     }
 
     if (body.action === "save") {
+      if (!(await permitted(req, "site-settings", "update"))) return forbiddenResponse();
       const data = await writeUiTextOverrides({
         locale,
         data: body.data,

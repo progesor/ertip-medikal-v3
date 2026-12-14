@@ -7,6 +7,7 @@ import {
   reviewFilters,
 } from "@/lib/catalog/contentReview";
 import { isAdmin, isContentManager } from "@/access/roles";
+import { permitted } from "@/access/permissions";
 import { uploadProductImage } from "@/lib/catalog/uploadProductImage";
 import { completedArchive, inventory } from "@/lib/backup/storage.mjs";
 
@@ -119,6 +120,7 @@ export const portalTools: Tool[] = [
       "Paneldeki eksik ürün listesini okur. Ana görsel, site dillerindeki başlık ve açıklamalar, ürün veya aktif varyant SKU eksiklerine göre filtrelenebilir.",
     parameters: reviewPage.shape,
     async handler(args, req) {
+      if(!await permitted(req,"review"))throw new Error("Ürün kontrol izni gerekiyor.");
       const page = reviewPage.parse(args);
       if (page.after && page.before)
         throw new Error("Tek bir sayfa yönü seçin.");

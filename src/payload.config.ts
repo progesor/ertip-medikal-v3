@@ -2,11 +2,7 @@ import { Catalogs } from "@/collections/Catalogs";
 import { CatalogOutputs } from "@/collections/CatalogOutputs";
 import { catalogPDFTask } from "@/lib/catalog/task";
 import { mediaUsageEndpoint } from "@/lib/media/usageEndpoint";
-import {
-  buildConfig,
-  type CollectionConfig,
-  type GlobalConfig,
-} from "payload";
+import { buildConfig, type CollectionConfig, type GlobalConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { mcpPlugin } from "@payloadcms/plugin-mcp";
 import { portalMcp } from "@/lib/mcp/portalConfig";
@@ -19,6 +15,8 @@ import { fileURLToPath } from "url";
 import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 
 import { Users } from "@/collections/Users";
+import { Roles } from "@/collections/Roles";
+import { permission, withRoleAccess, withRoleSettings } from "@/access/permissions";
 import { Media } from "@/collections/Media";
 import { Products } from "@/collections/ProductsWithSkuEngine";
 import { Categories } from "@/collections/Categories";
@@ -44,26 +42,10 @@ import {
   withLocalizedCollectionFields,
   withLocalizedGlobalFields,
 } from "@/lib/i18n/payloadLocalization";
-import {
-  adminsOnly,
-  contentManagers,
-} from "@/access/roles";
+import { adminsOnly } from "@/access/roles";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
-
-function withContentAccess(collection: CollectionConfig): CollectionConfig {
-  return {
-    ...collection,
-    access: {
-      ...collection.access,
-      create: contentManagers,
-      read: contentManagers,
-      update: contentManagers,
-      delete: adminsOnly,
-    },
-  };
-}
 
 function withAdminAccess(collection: CollectionConfig): CollectionConfig {
   return {
@@ -78,29 +60,6 @@ function withAdminAccess(collection: CollectionConfig): CollectionConfig {
   };
 }
 
-function withGlobalUpdateAccess(
-  global: GlobalConfig,
-  update: typeof adminsOnly | typeof contentManagers,
-): GlobalConfig {
-  return {
-    ...global,
-    access: {
-      ...global.access,
-      update,
-    },
-  };
-}
-
-const MediaWithRBAC: CollectionConfig = {
-  ...Media,
-  access: {
-    ...Media.access,
-    create: contentManagers,
-    update: contentManagers,
-    delete: adminsOnly,
-  },
-};
-
 const LocalizedProducts = withLocalizedCollectionFields(Products, [
   "title",
   "shortDescription",
@@ -110,11 +69,7 @@ const LocalizedProducts = withLocalizedCollectionFields(Products, [
   "slug",
 ]);
 
-const LocalizedCategories = withLocalizedCollectionFields(Categories, [
-  "title",
-  "description",
-  "slug",
-]);
+const LocalizedCategories = withLocalizedCollectionFields(Categories, ["title", "description", "slug"]);
 
 const LocalizedNews = withLocalizedCollectionFields(News, [
   "title",
@@ -124,29 +79,12 @@ const LocalizedNews = withLocalizedCollectionFields(News, [
   "slug",
 ]);
 
-const LocalizedPages = withLocalizedCollectionFields(Pages, [
-  "title",
-  "layout",
-  "meta",
-  "slug",
-]);
+const LocalizedPages = withLocalizedCollectionFields(Pages, ["title", "layout", "meta", "slug"]);
 
-const LocalizedNewsCategories = withLocalizedCollectionFields(NewsCategories, [
-  "title",
-  "slug",
-]);
+const LocalizedNewsCategories = withLocalizedCollectionFields(NewsCategories, ["title", "slug"]);
 
 const ProductsWithProtectedPublicApi: CollectionConfig = {
   ...LocalizedProducts,
-  access: {
-    ...LocalizedProducts.access,
-    create: contentManagers,
-    // The website uses Payload's server-side Local API. Anonymous REST/GraphQL
-    // reads stay closed until protected fields have dedicated field access.
-    read: ({ req }) => Boolean(req.user),
-    update: contentManagers,
-    delete: adminsOnly,
-  },
   hooks: {
     ...LocalizedProducts.hooks,
     afterChange: [
@@ -173,14 +111,6 @@ const LocalizedSiteSettings = withLocalizedGlobalFields(SiteSettings, [
 ]);
 const LocalizedMainMenu = withLocalizedGlobalFields(MainMenu, ["items"]);
 
-const SiteSettingsWithRBAC = withGlobalUpdateAccess(
-  LocalizedSiteSettings,
-  contentManagers,
-);
-const MainMenuWithRBAC = withGlobalUpdateAccess(
-  LocalizedMainMenu,
-  contentManagers,
-);
 const EmailSettingsWithRBAC: GlobalConfig = {
   ...EmailSettings,
   access: {
@@ -189,11 +119,6 @@ const EmailSettingsWithRBAC: GlobalConfig = {
     update: adminsOnly,
   },
 };
-const ThemeSettingsWithRBAC = withGlobalUpdateAccess(
-  ThemeSettings,
-  adminsOnly,
-);
-
 const smtpAuth =
   serverEnv.smtp.user && serverEnv.smtp.pass
     ? {
@@ -262,24 +187,29 @@ export default buildConfig({
     autoRun: [{ cron: "*/10 * * * * *", queue: "catalog", limit: 1 }],
   },
   collections: [
-    Catalogs, CatalogOutputs,
-    ProductsWithProtectedPublicApi,
-    withContentAccess(LocalizedCategories),
-    MediaWithRBAC,
-    withContentAccess(LocalizedPages),
-    withContentAccess(LocalizedNews),
-    withContentAccess(LocalizedNewsCategories),
+    withRoleAccess(Catalogs, "catalogs"),
+    {
+      ...CatalogOutputs,
+      access: { ...CatalogOutputs.access, read: permission("catalog-outputs", "read") },
+    },
+    withRoleAccess(ProductsWithProtectedPublicApi, "products"),
+    withRoleAccess(LocalizedCategories, "categories"),
+    withRoleAccess(Media, "media"),
+    withRoleAccess(LocalizedPages, "pages"),
+    withRoleAccess(LocalizedNews, "news"),
+    withRoleAccess(LocalizedNewsCategories, "news-categories"),
     withAdminAccess(QuoteRequests),
-    withAdminAccess(Inquiries),
+    withRoleAccess(Inquiries, "inquiries"),
     DownloadLogs,
-    withAdminAccess(Subscribers),
+    withRoleAccess(Subscribers, "subscribers"),
+    Roles,
     Users,
   ],
   globals: [
-    SiteSettingsWithRBAC,
-    MainMenuWithRBAC,
+    withRoleSettings(LocalizedSiteSettings, "site-settings"),
+    withRoleSettings(LocalizedMainMenu, "main-menu"),
     EmailSettingsWithRBAC,
-    ThemeSettingsWithRBAC,
+    withRoleSettings(ThemeSettings, "themeSettings"),
     ImageOptimizationSettings,
   ],
   editor: lexicalEditor({}),

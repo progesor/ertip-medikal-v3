@@ -19,7 +19,7 @@ import {
   ShoppingBag,
   Upload,
 } from "lucide-react";
-import { workspaceAccess } from "@/access/workspace";
+import { currentWorkspace } from "@/access/workspace";
 import { isSiteLocale, localeInfo } from "@/lib/i18n/config";
 import { thumbnail } from "./mediaPreview";
 
@@ -48,7 +48,7 @@ const date = new Intl.DateTimeFormat("tr-TR", {
 export default async function AdminDashboard(props: ServerProps) {
   const { payload, user } = props;
   if (user?.collection !== "users") return null;
-  const { canRead, canCreate, studio, review } = workspaceAccess(props);
+  const { canRead, canCreate, studio, review } = await currentWorkspace(props);
   const code = props.locale?.code;
   const locale = code && isSiteLocale(code) ? code : "tr";
   const scope = { user, locale, overrideAccess: false } as const;
@@ -131,6 +131,15 @@ export default async function AdminDashboard(props: ServerProps) {
           </Link>
         )}
       </header>
+      {!totals.length && !messages.length && !actions.length && !edited.length && (
+        <section className="ep-panel">
+          <h2>Çalışma alanınız</h2>
+          <p>
+            Size açık bölümlere menüden ulaşabilirsiniz. İhtiyacınız olan bir bölüm görünmüyorsa
+            yöneticinizden rolünüzü kontrol etmesini isteyin.
+          </p>
+        </section>
+      )}
       <section className="ep-totals" aria-label="İçerik özeti">
         {totals.map(({ slug, label, count, icon: Icon }) => (
           <Link key={slug} href={path(slug)} prefetch={false}>

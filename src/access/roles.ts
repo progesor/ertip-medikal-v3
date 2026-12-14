@@ -12,10 +12,7 @@ type AccessArgs = {
 
 export function isAdmin(user: unknown) {
   return Boolean(
-    user &&
-      typeof user === "object" &&
-      "role" in user &&
-      (user as UserLike).role === "admin",
+    user && typeof user === "object" && "role" in user && (user as UserLike).role === "admin",
   );
 }
 
@@ -23,7 +20,7 @@ export function isContentManager(user: unknown) {
   if (!user || typeof user !== "object" || !("role" in user)) return false;
 
   const role = (user as UserLike).role;
-  return role === "admin" || role === "editor";
+  return role === "admin" || role === "editor" || role === "custom";
 }
 
 export function authenticated({ req }: AccessArgs) {

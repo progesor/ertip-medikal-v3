@@ -4,7 +4,7 @@ import { NavHamburger, NavWrapper } from "@payloadcms/next/client";
 import { Link } from "@payloadcms/ui";
 import type { ServerProps } from "payload";
 import { ExternalLink, LogOut } from "lucide-react";
-import { workspaceAccess } from "@/access/workspace";
+import { currentWorkspace } from "@/access/workspace";
 import { AdminNavHome } from "./AdminBrand";
 import { WorkspaceLinks, type MenuLink } from "./WorkspaceLinks";
 
@@ -16,7 +16,7 @@ const sections: [string, string[]][] = [
   ["İçerik", ["pages", "media", "main-menu", "news", "news-categories"]],
   ["Müşteriler", ["quote-requests", "inquiries", "subscribers"]],
   ["Site ayarları", ["site-settings", "themeSettings", "imageOptimization", "emailSettings"]],
-  ["Yönetim", ["users", "backups", "download-logs", "payload-mcp-api-keys"]],
+  ["Yönetim", ["users", "roles", "backups", "download-logs", "payload-mcp-api-keys"]],
 ];
 const names: Record<string, string> = {
   products: "Ürünler",
@@ -35,13 +35,14 @@ const names: Record<string, string> = {
   "quote-requests": "Teklif talepleri",
 };
 
-export function WorkspaceNav(props: ServerProps) {
+export async function WorkspaceNav(props: ServerProps) {
   const { permissions, visibleEntities, payload, i18n, locale } = props;
-  const access = workspaceAccess(props);
+  const access = await currentWorkspace(props);
   const items = new Map<string, MenuLink>();
   if (permissions && visibleEntities) {
     for (const group of getNavGroups(permissions, visibleEntities, payload.config, i18n)) {
       for (const { slug, type, label } of group.entities) {
+        if (slug === "users" && !access.backups) continue;
         items.set(slug, {
           key: slug,
           title: names[slug] || getTranslation(label, i18n),

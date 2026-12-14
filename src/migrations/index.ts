@@ -1,5 +1,3 @@
-import * as migration_20261214_161300_catalog_terms from './20261214_161300_catalog_terms';
-import * as migration_20261214_155009_storefront_content from './20261214_155009_storefront_content';
 import * as migration_20260727_101107_production_baseline from './20260727_101107_production_baseline';
 import * as migration_20260727_131359_image_optimization_settings from './20260727_131359_image_optimization_settings';
 import * as migration_20260728_101500_configurable_sku_rules from './20260728_101500_configurable_sku_rules';
@@ -42,6 +40,9 @@ import * as migration_20261214_091107_quick_contact_second_phone from './2026121
 import * as migration_20261214_102014_brand_copy_defaults from './20261214_102014_brand_copy_defaults';
 import * as migration_20261214_103635_local_product_films from './20261214_103635_local_product_films';
 import * as migration_20261214_155008_storefront_locales from './20261214_155008_storefront_locales';
+import * as migration_20261214_155009_storefront_content from './20261214_155009_storefront_content';
+import * as migration_20261214_161300_catalog_terms from './20261214_161300_catalog_terms';
+import * as migration_20261214_203213_role_permissions from './20261214_203213_role_permissions';
 
 export const migrations = [
   {
@@ -252,16 +253,21 @@ export const migrations = [
   {
     up: migration_20261214_155008_storefront_locales.up,
     down: migration_20261214_155008_storefront_locales.down,
-    name: '20261214_155008_storefront_locales'
+    name: '20261214_155008_storefront_locales',
   },
   {
     up: migration_20261214_155009_storefront_content.up,
     down: migration_20261214_155009_storefront_content.down,
-    name: '20261214_155009_storefront_content'
+    name: '20261214_155009_storefront_content',
   },
   {
     up: migration_20261214_161300_catalog_terms.up,
     down: migration_20261214_161300_catalog_terms.down,
-    name: '20261214_161300_catalog_terms'
+    name: '20261214_161300_catalog_terms',
+  },
+  {
+    up: migration_20261214_203213_role_permissions.up,
+    down: migration_20261214_203213_role_permissions.down,
+    name: '20261214_203213_role_permissions'
   },
 ];
