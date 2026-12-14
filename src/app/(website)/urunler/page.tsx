@@ -1,3 +1,9 @@
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { cmsShareImage } from "@/lib/catalog/share-image";
+import { serverEnv } from "@/lib/config/env";
+import { publicMetadata } from "@/lib/seo/metadata";
+import { breadcrumbSchema } from "@/lib/seo/structured-data";
 import { cache } from "react";
 import Image from "next/image";
 import { categoryIntro, categoryPath, categoryScope, publishedCategories } from "@/lib/catalog/category-pages";
@@ -63,21 +69,28 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { query, categorySlug, currentPage } = catalogParams(await searchParams);
   const { categories } = await readCatalog(locale, query);
   const active = categories.find(row => row.slug === categorySlug);
-  const heading = active?.catalogHeading?.trim() || active?.title || (en ? "Products" : "Ürünlerimiz");
-  const canonical = categoryPath(locale, active?.slug, currentPage);
+  const heading = active?.catalogHeading?.trim() || active?.title ||
+    (en ? "Hair Transplant Instruments and Supplies" : "Saç Ekim Malzemeleri ve Ekipmanları");
+  const canonical = categoryPath(locale, active?.slug, query ? 1 : currentPage);
   const other = en ? "tr" : "en";
   const alternateSlug = active ? (await (await getPayload({ config: configPromise })).findByID({
     collection: "categories", id: active.id, depth: 0, locale: other, fallbackLocale: false, select: { slug: true },
   })).slug : undefined;
+  const description = active?.description?.trim() || (en
+    ? "Explore Ertıp FUE punches, micromotors, implanters, forceps and medical chairs. Check specifications, choose options and request a quote for your clinic."
+    : "Ertıp FUE punch, mikromotor, implanter, penset ve medikal koltuklarını inceleyin. Ürün kodlarını ve ölçüleri karşılaştırıp kliniğiniz için teklif isteyin.");
+  const pageLabel = currentPage > 1 ? `${en ? "Page" : "Sayfa"} ${currentPage}` : "";
+  const languages = !query && (!active || alternateSlug)
+    ? { [locale]: canonical, [other]: categoryPath(other, alternateSlug, currentPage) }
+    : undefined;
   return {
-    title: heading + (currentPage > 1 ? ` · ${en ? "Page" : "Sayfa"} ${currentPage}` : ""),
-    description: categoryIntro(active?.description).lead || (en
-      ? "Explore Ertıp Medical devices, instruments and clinic equipment. View product codes, specifications and options, then request a quote."
-      : "Ertıp Medikal kataloğunda cihazları, el aletlerini ve klinik ekipmanlarını inceleyin. Ürün kodlarına ve teknik özelliklere ulaşın, teklif isteyin."),
-    alternates: {
-      canonical,
-      ...(!active || alternateSlug ? { languages: { [locale]: canonical, [other]: categoryPath(other, alternateSlug, currentPage) } } : {}),
-    },
+    ...publicMetadata({
+      locale,
+      title: pageLabel ? `${heading} · ${pageLabel}` : heading,
+      description: pageLabel ? `${pageLabel} · ${description}` : description,
+      alternates: { canonical, languages },
+      image: await cmsShareImage(locale),
+    }),
     ...(query || (categorySlug && !active) ? { robots: { index: false, follow: true } } : {}),
   };
 }
@@ -154,6 +167,8 @@ export default async function ProductsPage({ searchParams }: Props) {
   const activeCategory = categories.find(
     (category: any) => category.slug === categorySlug,
   );
+  if (categorySlug && !activeCategory) notFound();
+  if (currentPage > Math.max(1, Math.ceil(index.length / pageSize))) notFound();
   const intro = categoryIntro(query ? "" : activeCategory?.description);
   const categoryIds = categoryScope(categories, activeCategory);
   const cover = activeCategory?.showCatalogImage === true && !query ? await Promise.all([
@@ -177,7 +192,6 @@ export default async function ProductsPage({ searchParams }: Props) {
     whereClause.id = results.length ? { in: results.map(item => item.id) } : { equals: -1 };
   }
 
-  if (categorySlug && !activeCategory) whereClause.id = { equals: -1 };
   if (categoryIds.length > 0) {
     whereClause.category = { in: categoryIds };
   }
@@ -211,6 +225,8 @@ export default async function ProductsPage({ searchParams }: Props) {
     },
   });
 
+  if (currentPage > Math.max(1, totalPages)) notFound();
+
   const buildCatalogUrl = (urlParams: URLSearchParams) => {
     const queryString = urlParams.toString();
     return queryString ? `${catalogPath}?${queryString}` : catalogPath;
@@ -224,8 +240,30 @@ export default async function ProductsPage({ searchParams }: Props) {
     return buildCatalogUrl(urlParams);
   };
 
+  const catalogTitle = activeCategory?.catalogHeading?.trim() || activeCategory?.title || labels.heading;
+  const origin = serverEnv.publicSiteUrl;
   return (
     <div className="min-h-screen bg-background pb-16 pt-6 md:pb-20 md:pt-9">
+      {!query && <>
+        <JsonLd data={breadcrumbSchema(origin, locale, [
+          ...(activeCategory ? [{ label: labels.heading, href: catalogPath }] : []),
+          { label: catalogTitle },
+        ])} />
+        <JsonLd data={{
+          "@context": "https://schema.org", "@type": "CollectionPage",
+          url: new URL(categoryPath(locale, activeCategory?.slug, currentPage), origin).href,
+          name: catalogTitle, inLanguage: locale,
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: products.flatMap((row, index) => row.slug ? [{
+              "@type": "ListItem",
+              name: row.title,
+              position: (currentPage - 1) * pageSize + index + 1,
+              url: new URL(getProductsPath(locale, row.slug), origin).href,
+            }] : []),
+          },
+        }} />
+      </>}
       <div className="container mx-auto max-w-7xl px-4">
         {activeCategory ? (
           <div className={`mb-4 grid items-center gap-x-3 md:mb-7 md:gap-x-7 ${cover ? "grid-cols-[minmax(0,1fr)_min(30%,16rem)]" : "grid-cols-1"}`}>

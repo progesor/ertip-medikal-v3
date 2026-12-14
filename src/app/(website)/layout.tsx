@@ -1,3 +1,4 @@
+import { siteName } from "@/lib/seo/metadata";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { headers } from "next/headers";
 import { PreviewVitals } from "@/components/layout/PreviewVitals";
@@ -45,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(serverEnv.publicSiteUrl),
     title: {
       default: localized.title,
-      template: "%s | Ertıp Medikal",
+      template: `%s | ${siteName(locale)}`,
     },
     description: localized.description,
     icons: {
@@ -56,7 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: localized.openGraphLocale,
-      siteName: "Ertıp Medikal",
+      siteName: siteName(locale),
       images: [await cmsShareImage(locale)],
     },
     twitter: {

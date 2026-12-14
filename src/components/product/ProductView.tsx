@@ -8,7 +8,7 @@ import { CopySelection, ProductSupport } from "./SelectionActions";
 import { ProductMedia } from "./ProductMedia";
 import { VariantBrowser } from "./VariantBrowser";
 import { codeKey, codeMatches, dimensionLabel, resolveVariant, selectionParams, shareSelection } from "@/lib/catalog/selection";
-import { getProductsPath, getQuoteCartPath } from "@/lib/i18n/routing";
+import { getProductsPath, getQuoteCartPath, localizeInternalHref } from "@/lib/i18n/routing";
 import type { CatalogVariant } from "@/types/product-presentation";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -25,7 +25,7 @@ import {
   ShoppingCart,
   X,
 } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
@@ -875,6 +875,7 @@ export function ProductView({ product }: any) {
                 <div className="prose max-w-none [overflow-wrap:anywhere] md:prose-lg [&_table]:block [&_table]:overflow-x-auto prose-headings:text-text-main prose-p:text-text-muted prose-a:text-primary prose-strong:text-text-main prose-blockquote:border-primary prose-blockquote:text-text-main prose-li:text-text-muted prose-img:rounded-2xl prose-img:border prose-img:border-border prose-table:w-full prose-table:border-collapse prose-th:bg-surface-muted prose-th:p-4 prose-th:text-text-main prose-td:border-b prose-td:border-border prose-td:p-4 prose-td:text-text-muted prose-code:rounded-lg prose-code:bg-surface-muted prose-code:px-2.5 prose-code:py-1 prose-code:font-mono prose-code:text-sm prose-code:font-bold prose-code:text-text-muted prose-code:before:hidden prose-code:after:hidden hover:prose-a:text-primary/80">
                   {typeof product.description === "string" ? (
                     <ReactMarkdown
+                      urlTransform={(url, key) => defaultUrlTransform(key === "href" ? localizeInternalHref(url, locale) : url)}
                       remarkPlugins={[remarkGfm]}
                       rehypePlugins={[rehypeRaw, rehypeSanitize]}
                     >

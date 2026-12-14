@@ -68,10 +68,16 @@ function redirectToLocalizedPath(
   request: NextRequest,
   locale: SiteLocale,
   pathname: string,
+  status: 307 | 308 = 307,
 ) {
   const url = request.nextUrl.clone();
   url.pathname = toLocalizedPublicPath(locale, pathname);
-  return withLocaleCookie(NextResponse.redirect(url), locale);
+  const response = NextResponse.redirect(url, status);
+  if (status === 307) {
+    response.headers.set("Vary", "Accept-Language, Cookie");
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+  return withLocaleCookie(response, locale);
 }
 
 export function proxy(request: NextRequest) {
@@ -154,7 +160,7 @@ function routeRequest(request: NextRequest) {
 
   // Existing pre-M10 public URLs contain Turkish content. Keep old links
   // working while making the locale prefix canonical.
-  return redirectToLocalizedPath(request, "tr", pathname);
+  return redirectToLocalizedPath(request, "tr", pathname, 308);
 }
 
 export const config = {

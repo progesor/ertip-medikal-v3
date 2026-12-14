@@ -1,3 +1,6 @@
+import { cache } from "react";
+import type { SiteLocale } from "@/lib/i18n/config";
+import { publicMetadata } from "@/lib/seo/metadata";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { recordAlternates } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
@@ -16,50 +19,7 @@ type Args = {
   }>;
 };
 
-export async function generateMetadata({ params }: Args): Promise<Metadata> {
-  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  if (slug.toLowerCase() === "test") notFound();
-  const payload = await getPayload({ config: configPromise });
-
-  const { docs } = await payload.find({
-    collection: "pages",
-    locale,
-    fallbackLocale: false,
-    where: { slug: { equals: slug }, _status: { equals: "published" } },
-    limit: 1,
-  });
-
-  const page = docs[0];
-  if (!page) {
-    return { title: locale === "en" ? "Page Not Found" : "Sayfa Bulunamadı" };
-  }
-
-  const manualMeta = page.meta || {};
-  const finalTitle = manualMeta.title || page.title;
-  const finalDesc =
-    manualMeta.description ||
-    (locale === "en"
-      ? `Ertıp Medical corporate information: ${page.title}.`
-      : `Ertıp Medikal kurumsal bilgi: ${page.title}.`);
-  const ogImage = await cmsShareImage(locale, manualMeta.image);
-
-  return {
-    alternates: await recordAlternates(payload, "pages", locale, page.id, slug),
-    title: finalTitle,
-    description: finalDesc,
-    keywords: manualMeta.keywords || "",
-    openGraph: {
-      title: finalTitle,
-      description: finalDesc,
-      images: [ogImage],
-      type: "website",
-    },
-  };
-}
-
-export default async function DynamicPage({ params, searchParams }: Args) {
-  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  if (slug.toLowerCase() === "test") notFound();
+const loadPage = cache(async (locale: SiteLocale, slug: string) => {
   const payload = await getPayload({ config: configPromise });
 
   const { docs } = await payload.find({
@@ -75,6 +35,37 @@ export default async function DynamicPage({ params, searchParams }: Args) {
   });
 
   const page = docs[0];
+  return { payload, page };
+});
+
+export async function generateMetadata({ params }: Args): Promise<Metadata> {
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  if (slug.toLowerCase() === "test") notFound();
+  const { payload, page } = await loadPage(locale, slug);
+  if (!page) {
+    return { title: locale === "en" ? "Page Not Found" : "Sayfa Bulunamadı" };
+  }
+
+  const manualMeta = page.meta || {};
+  const finalTitle = manualMeta.title || page.title;
+  const finalDesc =
+    manualMeta.description ||
+    (locale === "en"
+      ? `Ertıp Medical corporate information: ${page.title}.`
+      : `Ertıp Medikal kurumsal bilgi: ${page.title}.`);
+  const ogImage = await cmsShareImage(locale, manualMeta.image);
+
+  return publicMetadata({
+    locale, title: finalTitle, description: finalDesc, image: ogImage,
+    alternates: await recordAlternates(payload, "pages", locale, page.id, slug),
+    keywords: manualMeta.keywords,
+  });
+}
+
+export default async function DynamicPage({ params, searchParams }: Args) {
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  if (slug.toLowerCase() === "test") notFound();
+  const { page } = await loadPage(locale, slug);
 
   if (!page) {
     return notFound();

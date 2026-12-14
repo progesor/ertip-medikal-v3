@@ -1,3 +1,10 @@
+import { JsonLd } from "@/components/seo/JsonLd";
+import { publicMetadata } from "@/lib/seo/metadata";
+import { homeSchema } from "@/lib/seo/structured-data";
+import { getSiteSettings } from "@/lib/i18n/publicFooter";
+import { serverEnv } from "@/lib/config/env";
+import { publicPhoto } from "@/lib/catalog/product-media";
+import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { alternates } from "@/lib/i18n/metadata";
 import { cache } from "react";
@@ -14,14 +21,14 @@ export const dynamic = "force-dynamic";
 
 const homeMetadata = {
   en: {
-    title: "Ertıp Medical | Innovative Medical Devices and Solutions",
+    title: "Ertıp Medical | Hair Transplant Instruments and Clinical Equipment",
     description:
-      "Explore Ertıp Medical's medical device portfolio, professional instruments and innovative clinical solutions.",
+      "Explore hair transplant instruments, FUE micromotors and clinic equipment from Ertıp Medical.",
   },
   tr: {
-    title: "Ertıp Medikal | Yenilikçi Medikal Cihazlar ve Çözümler",
+    title: "Ertıp Medikal | Saç Ekim Aletleri ve Klinik Ekipmanları",
     description:
-      "Ertıp Medikal ürün kataloğu, iğnesiz anestezi cihazları, mikro motorlar ve yenilikçi saç ekim teknolojileri.",
+      "Ertıp Medikal saç ekim aletlerini, FUE mikromotorlarını ve klinik ekipmanlarını inceleyin.",
   },
 } as const;
 
@@ -42,21 +49,14 @@ const loadHomePage = cache(async (locale: SiteLocale) => {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const page = await loadHomePage(locale);
-  const title = page?.meta?.title || page?.title || homeMetadata[locale].title;
-  const description = page?.meta?.description || homeMetadata[locale].description;
-
-  return {
-    title: { absolute: title },
+  return publicMetadata({
+    locale,
+    title: page?.meta?.title?.trim() || homeMetadata[locale].title,
+    description: page?.meta?.description?.trim() || homeMetadata[locale].description,
+    keywords: page?.meta?.keywords,
     alternates: alternates(locale, getHomePath),
-    keywords: page?.meta?.keywords || undefined,
-    description,
-    openGraph: {
-      title,
-      images: [await cmsShareImage(locale)],
-      description,
-      type: "website",
-    },
-  };
+    image: await cmsShareImage(locale),
+  });
 }
 
 export default async function HomePage() {
@@ -84,8 +84,16 @@ export default async function HomePage() {
     );
   }
 
+  const [settings, { ids }] = await Promise.all([
+    getSiteSettings(locale),
+    getProtectedMediaSnapshot(await getPayload({ config: configPromise })),
+  ]);
+  const logo = publicPhoto(settings.general?.siteLogo, ids)?.url;
   return (
     <div className="flex flex-col bg-background">
+      <JsonLd data={homeSchema(serverEnv.publicSiteUrl, locale, {
+        logo, contact: settings.contact, social: settings.socialMedia,
+      })} />
       <RenderBlocks blocks={homePage.layout} context={{ pageTitle: homePage.title, pageSlug: homePage.slug || "home", isHome: true }} />
     </div>
   );

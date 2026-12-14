@@ -1,3 +1,9 @@
+import { cache } from "react";
+import type { SiteLocale } from "@/lib/i18n/config";
+import { publicMetadata } from "@/lib/seo/metadata";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema } from "@/lib/seo/structured-data";
+import { categoryPath } from "@/lib/catalog/category-pages";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { getThemeSettings } from "@/lib/catalog/theme-settings";
 import { presentAttribute } from "@/lib/catalog/finish-swatch";
@@ -29,49 +35,7 @@ type Args = {
   }>;
 };
 
-export async function generateMetadata({ params }: Args): Promise<Metadata> {
-  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const payload = await getPayload({ config: configPromise });
-
-  const { docs } = await payload.find({
-    collection: "products",
-    locale,
-    fallbackLocale: false,
-    where: { slug: { equals: slug }, _status: { equals: "published" } },
-    limit: 1,
-  });
-
-  const product = docs[0];
-  if (!product) {
-    return { title: locale === "en" ? "Product Not Found" : "Ürün Bulunamadı" };
-  }
-
-  const manualMeta = product.meta || {};
-  const finalTitle = manualMeta.title || product.title;
-  const finalDesc =
-    manualMeta.description ||
-    product.shortDescription ||
-    (locale === "en"
-      ? `Detailed technical specifications and product images for ${product.title}.`
-      : `${product.title} hakkında detaylı teknik özellikler ve ürün görselleri.`);
-  const ogImage = await cmsShareImage(locale, manualMeta.image, product.mainImage);
-
-  return {
-    alternates: await recordAlternates(payload, "products", locale, product.id, slug),
-    title: finalTitle,
-    description: finalDesc,
-    keywords: manualMeta.keywords || "",
-    openGraph: {
-      title: finalTitle,
-      description: finalDesc,
-      images: [ogImage],
-      type: "article",
-    },
-  };
-}
-
-export default async function ProductDetailPage({ params }: Args) {
-  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+const loadProduct = cache(async (locale: SiteLocale, slug: string) => {
   const payload = await getPayload({ config: configPromise });
 
   const { docs } = await payload.find({
@@ -87,6 +51,36 @@ export default async function ProductDetailPage({ params }: Args) {
   });
 
   const product = docs[0];
+  return { payload, product };
+});
+
+export async function generateMetadata({ params }: Args): Promise<Metadata> {
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  const { payload, product } = await loadProduct(locale, slug);
+  if (!product) {
+    return { title: locale === "en" ? "Product Not Found" : "Ürün Bulunamadı" };
+  }
+
+  const manualMeta = product.meta || {};
+  const finalTitle = manualMeta.title || product.title;
+  const finalDesc =
+    manualMeta.description ||
+    product.shortDescription ||
+    (locale === "en"
+      ? `Detailed technical specifications and product images for ${product.title}.`
+      : `${product.title} hakkında detaylı teknik özellikler ve ürün görselleri.`);
+  const ogImage = await cmsShareImage(locale, manualMeta.image, product.mainImage);
+
+  return publicMetadata({
+    locale, title: finalTitle, description: finalDesc, image: ogImage,
+    alternates: await recordAlternates(payload, "products", locale, product.id, slug),
+    keywords: manualMeta.keywords,
+  });
+}
+
+export default async function ProductDetailPage({ params }: Args) {
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  const { payload, product } = await loadProduct(locale, slug);
 
   if (!product) {
     return notFound();
@@ -113,22 +107,13 @@ export default async function ProductDetailPage({ params }: Args) {
           inspect: "Detaylı İncele",
         };
   const catalogPath = getProductsPath(locale);
-  const primaryCategory = product.category?.[0];
+  const primaryCategory = product.category?.find(c => typeof c === "object" && c.slug && c.title);
   const breadcrumbItems = [
     { label: labels.catalog, href: catalogPath },
-    ...(primaryCategory
-      ? [
-          {
-            label:
-              typeof primaryCategory === "object"
-                ? primaryCategory.title
-                : labels.category,
-            href: `${catalogPath}?category=${
-              typeof primaryCategory === "object" ? primaryCategory.slug : ""
-            }`,
-          },
-        ]
-      : []),
+    ...(typeof primaryCategory === "object" && primaryCategory.slug ? [{
+      label: primaryCategory.title,
+      href: categoryPath(locale, primaryCategory.slug),
+    }] : []),
     { label: product.title },
   ];
 
@@ -172,11 +157,12 @@ export default async function ProductDetailPage({ params }: Args) {
       locale: alternateLocale,
       fallbackLocale: false,
       depth: 0,
+      select: { title: true, slug: true, _status: true },
     })
     .catch(() => null);
   const cartLocalizedIdentity = {
     [locale]: { title: product.title, slug: product.slug },
-    ...(alternateProduct?.title && alternateProduct?.slug
+    ...(alternateProduct?._status === "published" && alternateProduct.title && alternateProduct.slug
       ? {
           [alternateLocale]: {
             title: alternateProduct.title,
@@ -239,6 +225,7 @@ export default async function ProductDetailPage({ params }: Args) {
         <Breadcrumbs items={breadcrumbItems} locale={locale} />
       </div>
 
+      <JsonLd data={breadcrumbSchema(serverEnv.publicSiteUrl, locale, breadcrumbItems)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{
         __html: productSchema(product, new URL(getProductsPath(locale, slug), serverEnv.publicSiteUrl).href, ids),
       }} />

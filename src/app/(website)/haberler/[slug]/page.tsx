@@ -1,8 +1,14 @@
+import { cache } from "react";
+import type { SiteLocale } from "@/lib/i18n/config";
+import { publicMetadata, editorialTitle } from "@/lib/seo/metadata";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema, publisher } from "@/lib/seo/structured-data";
+import { serverEnv } from "@/lib/config/env";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { recordAlternates } from "@/lib/i18n/metadata";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { RichText } from "@payloadcms/richtext-lexical/react";
@@ -19,8 +25,7 @@ type Args = {
   }>;
 };
 
-export async function generateMetadata({ params }: Args): Promise<Metadata> {
-  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+const loadArticle = cache(async (locale: SiteLocale, slug: string) => {
   const payload = await getPayload({ config: configPromise });
 
   const { docs } = await payload.find({
@@ -28,22 +33,26 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     locale,
     fallbackLocale: false,
     where: {
-      or: [{ slug: { equals: slug } }, { id: { equals: slug } }],
+      or: [{ slug: { equals: slug } }, ...(/^[0-9]+$/.test(slug) ? [{ id: { equals: Number(slug) } }] : [])],
       _status: { equals: "published" },
     },
     limit: 1,
+    depth: 2,
   });
 
   const newsItem = docs[0];
+  return { payload, newsItem };
+});
+
+export async function generateMetadata({ params }: Args): Promise<Metadata> {
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  const { payload, newsItem } = await loadArticle(locale, slug);
   if (!newsItem) {
     return { title: locale === "en" ? "News Not Found" : "Haber Bulunamadı" };
   }
 
   const manualMeta = newsItem.meta || {};
-  const eventYear = newsItem.slug?.match(/-(19\d{2}|20\d{2})$/)?.[1];
-  const finalTitle = manualMeta.title || (eventYear && !newsItem.title.includes(eventYear)
-    ? `${newsItem.title} ${eventYear}`
-    : newsItem.title);
+  const finalTitle = editorialTitle(manualMeta.title?.trim() || newsItem.title, newsItem.slug);
   const finalDesc =
     manualMeta.description ||
     newsItem.excerpt ||
@@ -53,43 +62,23 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 
   const ogImage = await cmsShareImage(locale, manualMeta.image, newsItem.image);
 
-  return {
+  return publicMetadata({
+    locale, title: finalTitle, description: finalDesc, image: ogImage,
     alternates: await recordAlternates(payload, "news", locale, newsItem.id, newsItem.slug || slug),
-    title: finalTitle,
-    description: finalDesc,
-    keywords: manualMeta.keywords || "",
-    openGraph: {
-      title: finalTitle,
-      description: finalDesc,
-      images: [ogImage],
-      type: "article",
-      publishedTime: newsItem.publishedDate,
-    },
-  };
+    keywords: manualMeta.keywords,
+    article: { publishedTime: newsItem.publishedDate, modifiedTime: newsItem.updatedAt },
+  });
 }
 
 export default async function NewsDetailPage({ params }: Args) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const payload = await getPayload({ config: configPromise });
-
-  const { docs } = await payload.find({
-    collection: "news",
-    locale,
-    fallbackLocale: false,
-    where: {
-      or: [{ slug: { equals: slug } }, { id: { equals: slug } }],
-      _status: { equals: "published" },
-    },
-    limit: 1,
-    depth: 2,
-  });
-
-  const newsItem = docs[0];
+  const { newsItem } = await loadArticle(locale, slug);
 
   if (!newsItem) {
     return notFound();
   }
 
+  if (newsItem.slug && newsItem.slug !== slug) permanentRedirect(getNewsPath(locale, newsItem.slug));
   const labels =
     locale === "en"
       ? {
@@ -128,8 +117,22 @@ export default async function NewsDetailPage({ params }: Args) {
     });
   }
 
+  const origin = serverEnv.publicSiteUrl;
+  const url = new URL(getNewsPath(locale, newsItem.slug || slug), origin).href;
   return (
     <article className="pb-16 bg-background min-h-screen">
+      <JsonLd data={breadcrumbSchema(origin, locale, [
+        { label: locale === "en" ? "News and events" : "Haberler ve etkinlikler", href: getNewsPath(locale) },
+        { label: newsItem.title },
+      ])} />
+      <JsonLd data={{
+        "@context": "https://schema.org", "@type": "Article",
+        headline: newsItem.title, url, mainEntityOfPage: url, inLanguage: locale,
+        datePublished: newsItem.publishedDate, dateModified: newsItem.updatedAt,
+        description: newsItem.excerpt || undefined,
+        image: imageUrl ? new URL(imageUrl, origin).href : undefined,
+        publisher: publisher(origin, locale),
+      }} />
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         <Link
           href={getNewsPath(locale)}

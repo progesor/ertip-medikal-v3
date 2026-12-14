@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/seo/metadata";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { alternates } from "@/lib/i18n/metadata";
 import { getNewsPath } from "@/lib/i18n/routing";
@@ -29,12 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = page?.meta?.description?.trim() || (locale === "en"
     ? "Explore Ertıp Medical’s product news and announcements, along with the exhibitions and hair transplant congresses we have attended."
     : "Ertıp Medikal’in ürün haberlerini ve duyurularını okuyun. Katıldığımız saç ekimi kongrelerini ve fuarları inceleyin.");
-  return {
+  return publicMetadata({
+    locale, title, description, keywords: page?.meta?.keywords,
     alternates: alternates(locale, getNewsPath),
-    title,
-    description,
-    openGraph: { title, description, type: "website", images: [await cmsShareImage(locale, page?.meta?.image)] },
-  };
+    image: await cmsShareImage(locale, page?.meta?.image),
+  });
 }
 
 export default async function NewsPage() {
