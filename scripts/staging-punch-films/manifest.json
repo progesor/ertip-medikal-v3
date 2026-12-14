@@ -1,0 +1,196 @@
+{
+  "files": {
+    "ertip-film-punch-star-r02.mp4": "films/punches/110-094-s-303-v1.mp4",
+    "ertip-film-punch-star-r02-vertical.mp4": "films/punches/110-094-s-303-v1-vertical.mp4",
+    "ertip-film-punch-star-r02-poster.jpg": "films/punches/110-094-s-303-v1.jpg",
+    "ertip-vitrin-star-r02.webp": "ertip-vitrin-star-r02.webp",
+    "ertip-film-punch-smooth-r02.mp4": "films/punches/110-094-303-v1.mp4",
+    "ertip-film-punch-smooth-r02-vertical.mp4": "films/punches/110-094-303-v1-vertical.mp4",
+    "ertip-film-punch-smooth-r02-poster.jpg": "films/punches/110-094-303-v1.jpg",
+    "ertip-vitrin-smooth-r02.webp": "ertip-vitrin-smooth-r02.webp",
+    "ertip-film-punch-xs-r02.mp4": "films/xs.mp4",
+    "ertip-film-punch-xs-r02-vertical.mp4": "films/xs-vertical.mp4",
+    "ertip-film-punch-xs-r02-poster.jpg": "films/xs.jpg",
+    "ertip-vitrin-xs-r02.webp": "ertip-vitrin-xs-r02.webp",
+    "ertip-film-punch-xss-r02.mp4": "films/punches/110-094-xss-303-v1.mp4",
+    "ertip-film-punch-xss-r02-vertical.mp4": "films/punches/110-094-xss-303-v1-vertical.mp4",
+    "ertip-film-punch-xss-r02-poster.jpg": "films/punches/110-094-xss-303-v1.jpg",
+    "ertip-vitrin-xss-r02.webp": "ertip-vitrin-xss-r02.webp",
+    "ertip-film-punch-slotted-r02.mp4": "films/slotted.mp4",
+    "ertip-film-punch-slotted-r02-vertical.mp4": "films/slotted-vertical.mp4",
+    "ertip-film-punch-slotted-r02-poster.jpg": "films/slotted.jpg",
+    "ertip-vitrin-slotted-r02.webp": "ertip-vitrin-slotted-r02.webp",
+    "ertip-film-punch-hybrid-r02.mp4": "films/punches/hybrid.mp4",
+    "ertip-film-punch-hybrid-r02-vertical.mp4": "films/punches/hybrid-vertical.mp4",
+    "ertip-film-punch-hybrid-r02-poster.jpg": "films/punches/hybrid.jpg",
+    "ertip-vitrin-hybrid-r02.webp": "ertip-vitrin-hybrid-r02.webp",
+    "ertip-film-punch-manual-smooth-r02.mp4": "films/punches/310-900-304-v1.mp4",
+    "ertip-film-punch-manual-smooth-r02-vertical.mp4": "films/punches/310-900-304-v1-vertical.mp4",
+    "ertip-film-punch-manual-smooth-r02-poster.jpg": "films/punches/310-900-304-v1.jpg",
+    "ertip-film-punch-manual-star-r02.mp4": "films/punches/310-900-s-304-v1.mp4",
+    "ertip-film-punch-manual-star-r02-vertical.mp4": "films/punches/310-900-s-304-v1-vertical.mp4",
+    "ertip-film-punch-manual-star-r02-poster.jpg": "films/punches/310-900-s-304-v1.jpg",
+    "ertip-film-punch-manual-v-r02.mp4": "films/punches/310-900-b-304-v1.mp4",
+    "ertip-film-punch-manual-v-r02-vertical.mp4": "films/punches/310-900-b-304-v1-vertical.mp4",
+    "ertip-film-punch-manual-v-r02-poster.jpg": "films/punches/310-900-b-304-v1.jpg",
+    "ertip-film-punch-versi-r02.mp4": "films/punches/180-004-v1.mp4",
+    "ertip-film-punch-versi-r02-vertical.mp4": "films/punches/180-004-v1-vertical.mp4",
+    "ertip-film-punch-versi-r02-poster.jpg": "films/punches/180-004-v1.jpg"
+  },
+  "items": [
+    {
+      "slug": "serrated-motorized-fue-punch",
+      "from": {
+        "promoFilm": "ertip-film-110-094-s-303-v1.mp4",
+        "promoFilmMobile": "ertip-film-110-094-s-303-v1-vertical.mp4",
+        "promoFilmPoster": "ertip-film-110-094-s-303-v1-poster.jpg",
+        "mainImage": "ertip-studio-02-punch-common-main-v5.webp"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-star-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-star-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-star-r02-poster.jpg",
+        "mainImage": "ertip-vitrin-star-r02.webp"
+      },
+      "seconds": 18
+    },
+    {
+      "slug": "smooth-edged-motorized-fue-punch",
+      "from": {
+        "promoFilm": "ertip-film-110-094-303-v1.mp4",
+        "promoFilmMobile": "ertip-film-110-094-303-v1-vertical.mp4",
+        "promoFilmPoster": "ertip-film-110-094-303-v1-poster.jpg",
+        "mainImage": "ertip-studio-02-punch-common-main-v5.webp"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-smooth-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-smooth-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-smooth-r02-poster.jpg",
+        "mainImage": "ertip-vitrin-smooth-r02.webp"
+      },
+      "seconds": 18
+    },
+    {
+      "slug": "xs-extra-safe-motorized-fue-punch",
+      "from": {
+        "promoFilm": "ertip-film-xs.mp4",
+        "promoFilmMobile": "ertip-film-xs-vertical.mp4",
+        "promoFilmPoster": "ertip-film-xs-poster.jpg",
+        "mainImage": "ertip-studio-48-xs-main-v2.webp"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-xs-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-xs-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-xs-r02-poster.jpg",
+        "mainImage": "ertip-vitrin-xs-r02.webp"
+      },
+      "seconds": 16
+    },
+    {
+      "slug": "xss-serrated-motorized-fue-punch",
+      "from": {
+        "promoFilm": "ertip-film-110-094-xss-303-v1.mp4",
+        "promoFilmMobile": "ertip-film-110-094-xss-303-v1-vertical.mp4",
+        "promoFilmPoster": "ertip-film-110-094-xss-303-v1-poster.jpg",
+        "mainImage": "ertip-studio-56-xss-main-v2.webp"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-xss-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-xss-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-xss-r02-poster.jpg",
+        "mainImage": "ertip-vitrin-xss-r02.webp"
+      },
+      "seconds": 18
+    },
+    {
+      "slug": "slotted-motorized-fue-punch-for-long-hair",
+      "from": {
+        "promoFilm": "ertip-film-slotted.mp4",
+        "promoFilmMobile": "ertip-film-slotted-vertical.mp4",
+        "promoFilmPoster": "ertip-film-slotted-poster.jpg",
+        "mainImage": "ertip-studio-119-slotted-main-v2.webp"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-slotted-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-slotted-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-slotted-r02-poster.jpg",
+        "mainImage": "ertip-vitrin-slotted-r02.webp"
+      },
+      "seconds": 16
+    },
+    {
+      "slug": "hybrid-motorized-fue-punch-for-long-hair",
+      "from": {
+        "promoFilm": "ertip-long-hair-hybrid-v1-desktop.mp4",
+        "promoFilmMobile": "ertip-long-hair-hybrid-v1-mobile.mp4",
+        "promoFilmPoster": "ertip-long-hair-hybrid-v1-poster.webp",
+        "mainImage": "ertip-long-hair-hybrid-v2-main.webp",
+        "catalogImage": "ertip-punch-card-hybrid-v1.webp"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-hybrid-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-hybrid-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-hybrid-r02-poster.jpg",
+        "mainImage": "ertip-vitrin-hybrid-r02.webp",
+        "catalogImage": "ertip-vitrin-hybrid-r02.webp"
+      },
+      "seconds": 24
+    },
+    {
+      "slug": "smooth-edged-manual-fue-punch",
+      "from": {
+        "promoFilm": "ertip-film-310-900-304-v1.mp4",
+        "promoFilmMobile": "ertip-film-310-900-304-v1-vertical.mp4",
+        "promoFilmPoster": "ertip-film-310-900-304-v1-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-manual-smooth-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-manual-smooth-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-manual-smooth-r02-poster.jpg"
+      },
+      "seconds": 18
+    },
+    {
+      "slug": "star-tipped-manual-fue-punch",
+      "from": {
+        "promoFilm": "ertip-film-310-900-s-304-v1.mp4",
+        "promoFilmMobile": "ertip-film-310-900-s-304-v1-vertical.mp4",
+        "promoFilmPoster": "ertip-film-310-900-s-304-v1-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-manual-star-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-manual-star-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-manual-star-r02-poster.jpg"
+      },
+      "seconds": 18
+    },
+    {
+      "slug": "v-tipped-manual-beard-fue-punch",
+      "from": {
+        "promoFilm": "ertip-film-310-900-b-304-v1.mp4",
+        "promoFilmMobile": "ertip-film-310-900-b-304-v1-vertical.mp4",
+        "promoFilmPoster": "ertip-film-310-900-b-304-v1-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-manual-v-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-manual-v-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-manual-v-r02-poster.jpg"
+      },
+      "seconds": 18
+    },
+    {
+      "slug": "versi-manual-punch-holder",
+      "from": {
+        "promoFilm": "ertip-film-180-004-v1.mp4",
+        "promoFilmMobile": "ertip-film-180-004-v1-vertical.mp4",
+        "promoFilmPoster": "ertip-film-180-004-v1-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-punch-versi-r02.mp4",
+        "promoFilmMobile": "ertip-film-punch-versi-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-punch-versi-r02-poster.jpg"
+      },
+      "seconds": 18
+    }
+  ]
+}
