@@ -1,291 +1,208 @@
-import { isSiteLocale } from "@/lib/i18n/config";
-import Link from "next/link";
+import { Gutter } from "@payloadcms/ui";
 import Image from "next/image";
-import { ContentReviewShortcuts } from "./ProductContentReview";
-import {
-  ArrowRight,
-  Archive,
-  Database,
-  FileText,
-  FolderTree,
-  Plug,
-  ImageIcon,
-  MessageSquareText,
-  Package,
-  PackagePlus,
-  Settings2,
-  ShoppingCart,
-} from "lucide-react";
-import { isAdmin } from "@/access/roles";
+import Link from "next/link";
 import type { ServerProps } from "payload";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  BookOpen,
+  ChevronRight,
+  ClipboardCheck,
+  FolderTree,
+  Image as Picture,
+  LayoutTemplate,
+  MessageSquare,
+  Newspaper,
+  Package,
+  Plus,
+  ShoppingBag,
+  Upload,
+} from "lucide-react";
+import { workspaceAccess } from "@/access/workspace";
+import { isSiteLocale, localeInfo } from "@/lib/i18n/config";
+import { thumbnail } from "./mediaPreview";
 
-const quickActions = [
-  { href: "/admin/collections/products/disa-aktar", label: "Ürün bilgi bankası", description: "Ürün bilgilerini ve görselleri dışarı aktarın", icon: Database, adminOnly: true },
-  { href: "/admin/collections/catalogs/studio", label: "Katalog Stüdyosu", description: "Ürünlerden katalog ve broşür hazırlayın", icon: FileText },
-  {
-    href: "/admin/collections/users/yedekler",
-    label: "Yedekleme ve taşıma",
-    description: "Siteyi yedekle, indir veya geri yükle",
-    icon: Archive,
-    adminOnly: true,
-  },
-  {
-    href: "/admin/collections/products",
-    label: "Ürünleri yönet",
-    description: "Ara, filtrele ve mevcut ürünleri düzenle",
-    icon: Package,
-  },
-  {
-    href: "/admin/collections/pages",
-    label: "Sayfaları düzenle",
-    description: "Sitede yayımlanan metinler ve görseller",
-    icon: FileText,
-  },
-  {
-    href: "/admin/globals/site-settings",
-    label: "Site ayarları",
-    description: "Logo, başlık ve iletişim seçenekleri",
-    icon: Settings2,
-  },
-  {
-    href: "/admin/collections/payload-mcp-api-keys",
-    label: "MCP bağlantıları",
-    description: "Bağlı uygulamalar ve erişim izinleri",
-    icon: Plug,
-    adminOnly: true,
-  },
-];
+const collections = [
+  { slug: "products", label: "Ürünler", icon: Package },
+  { slug: "categories", label: "Kategoriler", icon: FolderTree },
+  { slug: "pages", label: "Sayfalar", icon: LayoutTemplate },
+  { slug: "media", label: "Medya dosyaları", icon: Picture },
+] as const;
+const inbox = [
+  { slug: "quote-requests", label: "Yeni teklif talebi", value: "new", icon: ShoppingBag },
+  { slug: "inquiries", label: "Okunmamış mesaj", value: "unread", icon: MessageSquare },
+] as const;
+const docTypes = {
+  products: ["Ürün", Package],
+  pages: ["Sayfa", LayoutTemplate],
+  news: ["Haber", Newspaper],
+} as const;
+const date = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Europe/Istanbul",
+});
 
-function getProductImage(product: Record<string, any>) {
-  const image = product.mainImage;
-
-  if (!image || typeof image !== "object") return null;
-
-  return image.sizes?.thumbnail?.url || image.url || null;
-}
-
-export default async function AdminDashboard({
-  payload,
-  user,
-  locale,
-}: ServerProps) {
+export default async function AdminDashboard(props: ServerProps) {
+  const { payload, user } = props;
   if (user?.collection !== "users") return null;
-  const access = { user, overrideAccess: false } as const;
-  const showRequests = isAdmin(user);
-  const [
-    products,
-    categories,
-    media,
-    pages,
-    inquiries,
-    quoteRequests,
-    recentProducts,
-  ] = await Promise.all([
-    payload.count({ ...access, collection: "products" }),
-    payload.count({ ...access, collection: "categories" }),
-    payload.count({ ...access, collection: "media" }),
-    payload.count({ ...access, collection: "pages" }),
-    showRequests
-      ? payload.count({
-          ...access,
-          collection: "inquiries",
-          where: { status: { equals: "unread" } },
-        })
-      : null,
-    showRequests
-      ? payload.count({
-          ...access,
-          collection: "quote-requests",
-          where: { status: { equals: "new" } },
-        })
-      : null,
-    payload.find({
-      ...access,
-      locale: locale?.code && isSiteLocale(locale.code) ? locale.code : "tr",
-      draft: true,
-      select: { title: true, mainImage: true, updatedAt: true, _status: true },
-      collection: "products",
-      depth: 1,
-      limit: 5,
-      sort: "-updatedAt",
-    }),
+  const { canRead, canCreate, studio, review } = workspaceAccess(props);
+  const code = props.locale?.code;
+  const locale = code && isSiteLocale(code) ? code : "tr";
+  const scope = { user, locale, overrideAccess: false } as const;
+  const path = (slug: string) => "/admin/collections/" + slug + "?locale=" + locale;
+  const actions = [
+    { allow: canCreate("pages"), name: "Yeni sayfa", slug: "pages/create", icon: LayoutTemplate },
+    { allow: canCreate("media"), name: "Dosya yükle", slug: "media/create", icon: Upload },
+    { allow: canCreate("news"), name: "Haber ekle", slug: "news/create", icon: Newspaper },
+    {
+      allow: review,
+      name: "Eksik ürün bilgileri",
+      slug: "products/icerik-kontrolu",
+      icon: ClipboardCheck,
+    },
+    { allow: studio, name: "Katalog oluştur", slug: "catalogs/studio", icon: BookOpen },
+  ].filter((a) => a.allow);
+  const [totals, messages, edited] = await Promise.all([
+    Promise.all(
+      collections
+        .filter((c) => canRead(c.slug))
+        .map(async (c) => ({
+          ...c,
+          count: (await payload.count({ ...scope, collection: c.slug })).totalDocs,
+        })),
+    ),
+    Promise.all(
+      inbox
+        .filter((c) => canRead(c.slug))
+        .map(async (c) => ({
+          ...c,
+          count: (
+            await payload.count({
+              ...scope,
+              collection: c.slug,
+              where: { status: { equals: c.value } },
+            })
+          ).totalDocs,
+        })),
+    ),
+    Promise.all(
+      (["products", "pages", "news"] as const).filter(canRead).map(async (slug) => {
+        const { docs } = await payload.find({
+          ...scope,
+          collection: slug,
+          depth: 1,
+          draft: true,
+          limit: 6,
+          sort: "-updatedAt",
+          select: {
+            title: true,
+            updatedAt: true,
+            _status: true,
+            ...(slug === "products" ? { mainImage: true } : slug === "news" ? { image: true } : {}),
+          },
+        });
+        return docs.map((doc) => ({
+          slug,
+          ...doc,
+          photo: thumbnail("mainImage" in doc ? doc.mainImage : "image" in doc ? doc.image : null),
+        }));
+      }),
+    ),
   ]);
-
-  const displayName =
-    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
-    user?.email ||
-    "Yönetici";
-
-  const stats = [
-    {
-      label: "Toplam ürün",
-      href: "/admin/collections/products",
-      value: products.totalDocs,
-      icon: Package,
-    },
-    {
-      label: "Kategori",
-      href: "/admin/collections/categories",
-      value: categories.totalDocs,
-      icon: FolderTree,
-    },
-    {
-      label: "Medya dosyası",
-      href: "/admin/collections/media",
-      value: media.totalDocs,
-      icon: ImageIcon,
-    },
-    {
-      label: "İçerik sayfası",
-      href: "/admin/collections/pages",
-      value: pages.totalDocs,
-      icon: FileText,
-    },
-  ];
-
+  const recent = edited
+    .flat()
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, 6);
   return (
-    <div className="ertip-dashboard">
-      <section className="ertip-dashboard__hero">
+    <Gutter className="ep-home">
+      <header className="ep-heading">
         <div>
-          <span className="ertip-dashboard__eyebrow">Yönetim merkezi</span>
-          <h1>Hoş geldiniz, {displayName}</h1>
-          <p>
-            Ürün kataloğunu, içerikleri ve müşteri taleplerini tek noktadan
-            yönetin.
-          </p>
+          <span className="ep-kicker">Genel bakış · {localeInfo[locale].label}</span>
+          <h1>{user.firstName ? "Merhaba, " + user.firstName : "Hoş geldiniz"}</h1>
         </div>
-        <Link
-          className="ertip-dashboard__primary-action"
-          href="/admin/collections/products/create"
-        >
-          <PackagePlus size={18} />
-          Yeni ürün ekle
-        </Link>
-      </section>
-
-      {quoteRequests && inquiries && (
-        <section
-          className="ertip-dashboard__attention"
-          aria-label="Bekleyen işler"
-        >
-          <Link href="/admin/collections/quote-requests?where[status][equals]=new">
-            <ShoppingCart size={20} />
-            <span>
-              <strong>{quoteRequests.totalDocs}</strong>
-              Yeni teklif talebi
-            </span>
-            <ArrowRight size={17} />
+        {canCreate("products") && (
+          <Link href={path("products/create")} className="ep-primary">
+            <Plus size={18} />
+            Yeni ürün ekle
           </Link>
-          <Link href="/admin/collections/inquiries?where[status][equals]=unread">
-            <MessageSquareText size={20} />
+        )}
+      </header>
+      <section className="ep-totals" aria-label="İçerik özeti">
+        {totals.map(({ slug, label, count, icon: Icon }) => (
+          <Link key={slug} href={path(slug)} prefetch={false}>
+            <span className="ep-symbol">
+              <Icon size={21} />
+            </span>
             <span>
-              <strong>{inquiries.totalDocs}</strong>
-              Yeni iletişim mesajı
+              <small>{label}</small>
+              <b>{count.toLocaleString("tr-TR")}</b>
             </span>
-            <ArrowRight size={17} />
-          </Link>
-        </section>
-      )}
-
-      <section className="ertip-dashboard__stats" aria-label="İçerik özeti">
-        {stats.map(({ icon: Icon, label, value, href }) => (
-          <Link href={href} key={label}>
-            <span className="ertip-dashboard__stat-icon">
-              <Icon size={19} />
-            </span>
-            <div>
-              <strong>{value}</strong>
-              <span>{label}</span>
-            </div>
+            <ArrowUpRight size={16} />
           </Link>
         ))}
       </section>
-
-      <ContentReviewShortcuts />
-
-      <div className="ertip-dashboard__columns">
-        <section className="ertip-dashboard__panel">
-          <div className="ertip-dashboard__panel-heading">
-            <div>
-              <h2>Son çalışılan ürünler</h2>
-            </div>
-            <Link href="/admin/collections/products">Tümünü gör</Link>
-          </div>
-
-          <div className="ertip-dashboard__product-list">
-            {recentProducts.docs.length === 0 && (
-              <div className="ertip-dashboard__empty">
-                <Package size={28} aria-hidden="true" />
-                <p>İlk ürününüzü eklediğinizde burada görünecek.</p>
-              </div>
+      <div className="ep-columns">
+        {edited.length > 0 && (
+          <section className="ep-panel ep-recent">
+            <h2>Son düzenlenenler</h2>
+            {recent.length === 0 && (
+              <p>Kaydettiğiniz ürün, sayfa ve haberleri burada bulabilirsiniz.</p>
             )}
-            {recentProducts.docs.map((product) => {
-              const imageUrl = getProductImage(product);
-
+            {recent.map(({ slug, id, title, updatedAt, _status, photo }) => {
+              const [label, Icon] = docTypes[slug];
               return (
-                <Link
-                  href={`/admin/collections/products/${product.id}`}
-                  key={product.id}
-                >
-                  <span className="ertip-dashboard__product-image">
-                    {imageUrl ? (
-                      <Image
-                        src={imageUrl}
-                        alt=""
-                        width={44}
-                        height={44}
-                        unoptimized
-                      />
+                <Link href={path(slug + "/" + id)} prefetch={false} key={slug + id}>
+                  <span className="ep-photo">
+                    {photo ? (
+                      <Image src={photo} width={52} height={52} alt="" unoptimized />
                     ) : (
-                      <Package size={20} />
+                      <Icon size={20} />
                     )}
                   </span>
-                  <span className="ertip-dashboard__product-copy">
-                    <strong>{product.title}</strong>
+                  <span className="ep-title">
+                    <strong>{title || "Başlık girilmedi"}</strong>
                     <small>
-                      {new Intl.DateTimeFormat("tr-TR", {
-                        dateStyle: "medium",
-                        timeZone: "Europe/Istanbul",
-                      }).format(new Date(product.updatedAt))}
+                      {label} · {date.format(new Date(updatedAt))}
                     </small>
                   </span>
-                  <span
-                    className={`ertip-dashboard__status ertip-dashboard__status--${product._status || "draft"}`}
-                  >
-                    {product._status === "published" ? "Yayında" : "Taslak"}
+                  <span className="ep-state" data-published={_status === "published"}>
+                    {_status === "published" ? "Yayında" : "Taslak"}
                   </span>
-                  <ArrowRight size={16} />
+                  <ChevronRight size={16} />
                 </Link>
               );
             })}
-          </div>
-        </section>
-
-        <section className="ertip-dashboard__panel">
-          <div className="ertip-dashboard__panel-heading">
-            <div>
-              <h2>Hızlı işlemler</h2>
-            </div>
-          </div>
-
-          <div className="ertip-dashboard__quick-actions">
-            {quickActions
-              .filter((action) => !action.adminOnly || isAdmin(user))
-              .map(({ description, href, icon: Icon, label }) => (
-                <Link href={href} key={href}>
-                  <span>
-                    <Icon size={19} />
-                  </span>
-                  <div>
-                    <strong>{label}</strong>
-                    <small>{description}</small>
-                  </div>
-                  <ArrowRight size={16} />
+          </section>
+        )}
+        <aside>
+          {messages.length > 0 && (
+            <section className="ep-panel ep-inbox">
+              <h2>Gelen kutusu</h2>
+              {messages.map(({ label, slug, count, value, icon: Icon }) => (
+                <Link key={slug} href={path(slug) + "&where[status][equals]=" + value} prefetch={false}>
+                  <Icon size={18} />
+                  {label}
+                  <strong>{count}</strong>
                 </Link>
               ))}
-          </div>
-        </section>
+            </section>
+          )}
+          {actions.length > 0 && (
+            <section className="ep-panel ep-shortcuts">
+              <h2>Hızlı işlemler</h2>
+              {actions.map(({ name, icon: Icon, slug }) => (
+                <Link href={path(slug)} key={slug} prefetch={false}>
+                  <Icon size={17} />
+                  {name}
+                  <ArrowRight size={15} />
+                </Link>
+              ))}
+            </section>
+          )}
+        </aside>
       </div>
-    </div>
+    </Gutter>
   );
 }

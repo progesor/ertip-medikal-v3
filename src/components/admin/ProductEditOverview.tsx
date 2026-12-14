@@ -1,91 +1,116 @@
 "use client";
 
-import { isSiteLocale } from "@/lib/i18n/config";
-import { Boxes, Image as ImageIcon, Layers3, PackageCheck } from "lucide-react";
-import Link from "next/link";
-import { ProductWorkspaceStudio } from "./ProductWorkspaceStudio";
-import { getProductsPath } from "@/lib/i18n/routing";
+import { useRef } from "react";
 import { useDocumentInfo, useFormFields, useLocale } from "@payloadcms/ui";
-
-type FormField = {
-  rows?: unknown[];
-  value?: unknown;
-};
-
-const valueAsText = (value: unknown, fallback = "Henüz girilmedi") => {
-  if (typeof value === "string" && value.trim()) return value;
-  if (typeof value === "number") return String(value);
-  if (typeof value === "boolean") return value ? "Evet" : "Hayır";
-  return fallback;
-};
-
-const rowCount = (field?: FormField) => {
-  if (Array.isArray(field?.rows)) return field.rows.length;
-  if (Array.isArray(field?.value)) return field.value.length;
-  return 0;
-};
+import { CheckCircle2, CircleDashed, ExternalLink, Package } from "lucide-react";
+import Image from "next/image";
+import { isSiteLocale, localeInfo } from "@/lib/i18n/config";
+import { getProductsPath } from "@/lib/i18n/routing";
+import { useMediaThumbnails } from "./useMediaThumbnails";
 
 export function ProductEditOverview() {
-  const locale = useLocale();
-  const { hasPublishedDoc, id, versionCount } = useDocumentInfo();
-
-  const summary = useFormFields(([fields]) => {
-    const getField = (path: string) => fields[path] as FormField | undefined;
-
+  const panel = useRef<HTMLElement>(null);
+  const { code } = useLocale();
+  const locale = isSiteLocale(code) ? code : "tr";
+  const { versionCount, hasPublishedDoc } = useDocumentInfo();
+  const info = useFormFields(([fields]) => {
+    const text = (name: string) => String(fields[name]?.value || "").trim();
+    const count = (name: string) => {
+      const field = fields[name];
+      return field?.rows?.length ?? (Array.isArray(field?.value) ? field.value.length : 0);
+    };
     return {
-      categoryCount: rowCount(getField("category")),
-      galleryCount: rowCount(getField("gallery")),
-      isFeatured: valueAsText(getField("isFeatured")?.value, "Hayır"),
-      publicDocCount: rowCount(getField("publicDocs")),
-      protectedDocCount: rowCount(getField("protectedDocs")),
-      sku: valueAsText(getField("sku")?.value),
-      slug: valueAsText(getField("slug")?.value, ""),
-      variantCount: rowCount(getField("variants")),
+      title: text("title"),
+      slug: text("slug"),
+      sku: text("sku"),
+      image: fields.mainImage?.value,
+      categories: count("category"),
+      summary: text("shortDescription"),
+      description: text("description"),
+      gallery: count("gallery"),
+      variants: count("variants"),
+      docs: count("publicDocs") + count("protectedDocs"),
+      featured: fields.isFeatured?.value === true,
     };
   });
-
-  const publicUrl =
-    summary.slug && hasPublishedDoc ? getProductsPath(locale?.code && isSiteLocale(locale.code) ? locale.code : "tr", summary.slug) : "";
-
-  const docCount = summary.publicDocCount + summary.protectedDocCount;
-
+  const photo = useMediaThumbnails([info.image])(info.image);
+  const checks = [
+    { label: "Ürün adı", ready: !!info.title, tab: "Genel", selector: "#field-title" },
+    { label: "Kategori", ready: info.categories > 0, tab: "", selector: "#field-category" },
+    { label: "Ana görsel", ready: !!info.image, tab: "Görseller", selector: "#field-mainImage" },
+    {
+      label: "Kısa açıklama",
+      ready: !!info.summary,
+      tab: "Genel",
+      selector: "#field-shortDescription",
+    },
+    {
+      label: "Detaylı açıklama",
+      ready: !!info.description,
+      tab: "Genel",
+      selector: ".ertip-description",
+    },
+  ];
+  function jump({ tab, selector }: (typeof checks)[number]) {
+    const root = panel.current?.closest("form");
+    if (!root) return;
+    const button = Array.from(root.querySelectorAll<HTMLButtonElement>(".tabs-field__tab-button")).find(
+      (el) => el.firstChild?.textContent === tab,
+    );
+    if (tab && button && !button.classList.contains("tabs-field__tab-button--active")) button.click();
+    requestAnimationFrame(() => {
+      const field = root.querySelector<HTMLElement>(selector) || button;
+      if (!field) return;
+      const focus = field.matches("textarea,input,button")
+        ? field
+        : field.querySelector<HTMLElement>("textarea,input:not([type=hidden]),button");
+      focus?.focus({ preventScroll: true });
+      field.scrollIntoView({ block: "center" });
+    });
+  }
   return (
-    <details className="ertip-detail">
-      <summary>Ürün bilgileri ve teknik ayrıntılar</summary>
-      {publicUrl && <Link href={publicUrl}>Ürünü sitede görüntüle</Link>}
-      <div className="ertip-product-overview__stats">
-        <span>
-          <PackageCheck size={17} />
-          <strong>{summary.sku}</strong>
-          <small>Ana SKU</small>
+    <section className="ep-product" ref={panel} aria-label="Ürün özeti">
+      <div className="ep-product-head">
+        <span className="ep-photo">
+          {photo ? (
+            <Image src={photo} width={96} height={80} unoptimized alt="" />
+          ) : (
+            <Package size={28} />
+          )}
         </span>
-        <span>
-          <Boxes size={17} />
-          <strong>
-            {summary.variantCount} / {summary.categoryCount}
-          </strong>
-          <small>Varyant / kategori</small>
-        </span>
-        <span>
-          <ImageIcon size={17} />
-          <strong>
-            {summary.galleryCount} / {docCount}
-          </strong>
-          <small>Galeri / doküman</small>
-        </span>
-        <span>
-          <Layers3 size={17} />
-          <strong>{summary.isFeatured}</strong>
-          <small>Öne çıkar</small>
-        </span>
+        <div>
+          <small>
+            {[
+              localeInfo[locale].label,
+              info.sku,
+              info.featured && "Öne çıkan",
+              versionCount ? versionCount + " sürüm" : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+          <h2>{info.title || "Yeni ürün"}</h2>
+          <small>
+            {info.variants} varyant · {info.gallery} galeri görseli · {info.docs} belge
+          </small>
+        </div>
+        {hasPublishedDoc && info.slug && (
+          <a target="_blank" rel="noreferrer" href={getProductsPath(locale, info.slug)}>
+            Sitede aç <ExternalLink size={14} />
+          </a>
+        )}
       </div>
-
-      <ProductWorkspaceStudio />
-      <div className="ertip-product-overview__footer">
-        <span>ID: {id || "Yeni kayıt"}</span>
-        <span>Versiyon: {versionCount || 0}</span>
-        <span>Durum: {hasPublishedDoc ? "Yayında" : "Taslak"}</span>
+      <div className="ep-checks">
+        <strong>
+          İçerik kontrolü {checks.filter((c) => c.ready).length}/{checks.length}
+        </strong>
+        {checks.map((item) => (
+          <button key={item.label} type="button" onClick={() => jump(item)} data-ready={item.ready}>
+            {item.ready ? <CheckCircle2 size={15} /> : <CircleDashed size={15} />}
+            {item.label}
+          </button>
+        ))}
       </div>
-    </details>
+    </section>
   );
 }

@@ -1,3 +1,4 @@
+import { withPreview } from "@/lib/admin/blockLibrary";
 import { VisualGuideBlock } from "@/blocks/VisualGuideBlock";
 import { SceneBlock, ProductStageBlock, GuideBlock } from "@/blocks/ShowcaseBlocks";
 import type { CollectionConfig } from "payload";
@@ -30,6 +31,7 @@ export const Pages: CollectionConfig = {
   slug: "pages",
   labels: { singular: "Sayfa", plural: "Sayfalar" },
   admin: {
+    hideAPIURL: true,
     useAsTitle: "title",
     group: "İçerik Yönetimi",
     defaultColumns: ["title", "_status", "updatedAt"],
@@ -67,6 +69,7 @@ export const Pages: CollectionConfig = {
               type: "blocks",
               label: "Sayfa bölümleri",
               labels: { singular: "Bölüm", plural: "Bölümler" },
+              admin: { initCollapsed: true },
               minRows: 1,
               blocks: [
                 HeroBlock,
@@ -95,7 +98,7 @@ export const Pages: CollectionConfig = {
                 CTABlock,
                 ContactFormBlock,
                 NewsFeedBlock,
-              ],
+              ].map(withPreview),
             },
           ],
         },
@@ -119,7 +122,7 @@ export const Pages: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "Her iki dilde aynı bölümleri ve içerikleri korur. Kurumsal görünüm bölüm düzenlerini birlikte değiştirir. İstanbul çizimi yalnızca kapakta görsel seçilmediğinde gösterilir. Önceki bölüm ayarlarına dönmek için Standart’ı seçin.",
+          "Tüm dillerde aynı bölümleri ve içerikleri korur. Kurumsal görünüm bölüm düzenlerini birlikte değiştirir. İstanbul çizimi yalnızca kapakta görsel seçilmediğinde gösterilir. Önceki bölüm ayarlarına dönmek için Standart’ı seçin.",
       },
     },
     {

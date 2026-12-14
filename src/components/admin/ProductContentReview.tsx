@@ -1,13 +1,6 @@
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  ClipboardList,
-  ImageOff,
-  Languages,
-  ScanBarcode,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, ClipboardList } from "lucide-react";
+import { isSiteLocale } from "@/lib/i18n/config";
 import type { AdminViewServerProps } from "payload";
 import {
   filterLabels,
@@ -18,18 +11,7 @@ import {
   type ReviewFilter,
 } from "@/lib/catalog/contentReview";
 
-const icons = {
-  image: ImageOff,
-  tr: Languages,
-  en: Languages,
-  sku: ScanBarcode,
-};
-
-function reviewUrl(
-  filter: ReviewFilter,
-  before?: number | null,
-  after?: number | null,
-) {
+function reviewUrl(filter: ReviewFilter, before?: number | null, after?: number | null) {
   const query = new URLSearchParams();
   if (filter !== "all") query.set("filter", filter);
   if (before) query.set("before", String(before));
@@ -37,51 +19,20 @@ function reviewUrl(
   return query.size ? `${reviewPath}?${query}` : reviewPath;
 }
 
-export function ContentReviewShortcuts() {
-  return (
-    <section className="ertip-dashboard__panel ertip-review-shortcuts">
-      <div className="ertip-dashboard__panel-heading">
-        <h2>İçerik kontrolü</h2>
-        <Link prefetch={false} href={reviewPath}>
-          Eksik ürünleri gör <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </div>
-      <div className="ertip-review-links">
-        {reviewFilters
-          .filter((key) => key !== "all")
-          .map((key) => {
-            const Icon = icons[key];
-            return (
-              <Link prefetch={false} key={key} href={reviewUrl(key)}>
-                <Icon size={17} aria-hidden="true" />
-                {filterLabels[key]}
-              </Link>
-            );
-          })}
-      </div>
-    </section>
-  );
-}
-
 function cursorId(value: string | string[] | undefined) {
   const n = typeof value === "string" ? Number(value) : NaN;
   return Number.isSafeInteger(n) && n > 0 ? n : undefined;
 }
 
-export async function ProductContentReview({
-  initPageResult,
-  searchParams,
-}: AdminViewServerProps) {
-  const filter =
-    reviewFilters.find((key) => key === searchParams?.filter) ?? "all";
+export async function ProductContentReview({ initPageResult, searchParams }: AdminViewServerProps) {
+  const filter = reviewFilters.find((key) => key === searchParams?.filter) ?? "all";
   const before = cursorId(searchParams?.before);
   const after = before ? undefined : cursorId(searchParams?.after);
-  const { products, nextAfter, previousBefore } =
-    await listProductContentIssues(initPageResult.req, {
-      filter,
-      before,
-      after,
-    });
+  const { products, nextAfter, previousBefore } = await listProductContentIssues(initPageResult.req, {
+    filter,
+    before,
+    after,
+  });
   return (
     <main className="ertip-review">
       <Link className="ertip-review-back" href="/admin">
@@ -92,15 +43,12 @@ export async function ProductContentReview({
         <div>
           <h1>İçerik kontrolü</h1>
           <p>
-            Ürünlerin son kaydedilen sürümündeki eksikleri tamamlayın. Her dil
-            kendi metniyle kontrol edilir.
+            Ürünlerin son kaydedilen sürümündeki eksikleri tamamlayın. Her dil kendi metniyle kontrol
+            edilir.
           </p>
         </div>
       </header>
-      <nav
-        className="ertip-review-links"
-        aria-label="Eksik türüne göre filtrele"
-      >
+      <nav className="ertip-review-links" aria-label="Eksik türüne göre filtrele">
         {reviewFilters.map((key) => (
           <Link
             key={key}
@@ -122,32 +70,23 @@ export async function ProductContentReview({
                   <Link prefetch={false} href={href}>
                     {product.title}
                   </Link>
-                  <small>
-                    {product.status === "published" ? "Yayında" : "Taslak"}
-                  </small>
+                  <small>{product.status === "published" ? "Yayında" : "Taslak"}</small>
                 </div>
                 <ul className="ertip-review-issues">
                   {product.issues.map((issue) => {
-                    const locale =
-                      issue === "tr" || issue === "en" ? issue : null;
+                    const locale = isSiteLocale(issue) ? issue : null;
                     const label = locale
-                      ? (locale === "tr" ? "Türkçe" : "İngilizce") +
+                      ? filterLabels[locale] +
                         " · " +
-                        product.missingText[locale]
-                          .map((f) => textLabels[f])
-                          .join(", ")
+                        product.missingText[locale].map((f) => textLabels[f]).join(", ")
                       : issue === "image"
                         ? "Ana görsel eksik"
                         : product.missingProductSku
                           ? "Ürün kodu eksik"
-                          : product.missingVariantSkus +
-                            " aktif varyantın kodu eksik";
+                          : product.missingVariantSkus + " aktif varyantın kodu eksik";
                     return (
                       <li key={issue}>
-                        <Link
-                          prefetch={false}
-                          href={locale ? href + "?locale=" + locale : href}
-                        >
+                        <Link prefetch={false} href={locale ? href + "?locale=" + locale : href}>
                           {label}
                         </Link>
                       </li>
@@ -161,11 +100,7 @@ export async function ProductContentReview({
       ) : (
         <div className="ertip-module ertip-review-empty">
           <CheckCircle2 size={24} aria-hidden="true" />
-          <h2>
-            {before || after
-              ? "Bu sayfada ürün kalmadı"
-              : "Eksik ürün bulunmadı"}
-          </h2>
+          <h2>{before || after ? "Bu sayfada ürün kalmadı" : "Eksik ürün bulunmadı"}</h2>
           <p>
             {before || after
               ? "Güncel sonuçları görmek için ilk sayfaya dönün."

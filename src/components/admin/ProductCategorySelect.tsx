@@ -37,10 +37,6 @@ export function ProductCategorySelect({
           ))}
         </select>
       </label>
-      <small>
-        Katalog sırasını değiştirmek için ürünleri satır başındaki tutamaçtan
-        sürükleyin.
-      </small>
     </div>
   );
 }

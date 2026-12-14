@@ -240,15 +240,15 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     dateFormat: "dd.MM.yyyy HH:mm",
+    meta: { titleSuffix: " · Ertıp Medikal" },
     importMap: {
       baseDir: path.resolve(dirname),
     },
     components: {
       actions: ["/components/admin/AdminThemeToggle#AdminThemeToggle"],
       beforeLogin: ["/components/admin/AdminBrand#AdminLoginHeading"],
-      beforeNavLinks: ["/components/admin/AdminBrand#AdminNavHome"],
-      beforeDashboard: ["/components/admin/AdminDashboard#default"],
-      afterNavLinks: ["/components/admin/AdminBrand#AdminNavFooter"],
+      Nav: "/components/admin/WorkspaceNav#WorkspaceNav",
+      views: { dashboard: { Component: "/components/admin/AdminDashboard#default" } },
       graphics: {
         Icon: "/components/admin/AdminBrand#AdminIcon",
         Logo: "/components/admin/AdminBrand#AdminLogo",

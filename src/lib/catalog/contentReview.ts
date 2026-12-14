@@ -1,9 +1,10 @@
 import type { PayloadRequest } from "payload";
 import { Forbidden } from "payload";
+import { siteLocales, type SiteLocale } from "@/lib/i18n/config";
 import { isContentManager } from "@/access/roles";
 
 export const reviewPath = "/admin/collections/products/icerik-kontrolu";
-export const reviewFilters = ["all", "image", "tr", "en", "sku"] as const;
+export const reviewFilters = ["all", "image", ...siteLocales, "sku"] as const;
 export type ReviewFilter = (typeof reviewFilters)[number];
 
 export const filterLabels: Record<ReviewFilter, string> = {
@@ -11,6 +12,8 @@ export const filterLabels: Record<ReviewFilter, string> = {
   image: "Ana görsel",
   tr: "Türkçe metin",
   en: "İngilizce metin",
+  "pt-br": "Portekizce metin",
+  es: "İspanyolca metin",
   sku: "Katalog kodu (SKU)",
 };
 const textFields = ["title", "shortDescription", "description"] as const;
@@ -20,7 +23,7 @@ export const textLabels = {
   description: "Detaylı açıklama",
 };
 
-function localizedText(value: unknown, locale: "tr" | "en") {
+function localizedText(value: unknown, locale: SiteLocale) {
   if (!value || typeof value !== "object") return "";
   const text = (value as Record<string, unknown>)[locale];
   return typeof text === "string" ? text.trim() : "";
@@ -49,14 +52,15 @@ type ReviewSource = {
 function inspect(product: ReviewSource) {
   const issues: Exclude<ReviewFilter, "all">[] = [];
   if (!product.mainImage) issues.push("image");
-  const missingText = (locale: "tr" | "en") =>
+  const missingText = (locale: SiteLocale) =>
     textFields.filter(
       (field) => !hasText(localizedText(product[field], locale)),
     );
-  const tr = missingText("tr");
-  const en = missingText("en");
-  if (tr.length) issues.push("tr");
-  if (en.length) issues.push("en");
+  const missing = {} as Record<SiteLocale, ReturnType<typeof missingText>>;
+  for (const locale of siteLocales) {
+    missing[locale] = missingText(locale);
+    if (missing[locale].length) issues.push(locale);
+  }
   const variants = product.variants ?? [];
   const missingVariantSkus = variants.filter(
     (v) => v.isActive !== false && !v.sku?.trim(),
@@ -71,7 +75,7 @@ function inspect(product: ReviewSource) {
       `Adsız ürün #${product.id}`,
     status: product._status,
     issues,
-    missingText: { tr, en },
+    missingText: missing,
     missingVariantSkus,
     missingProductSku,
   };

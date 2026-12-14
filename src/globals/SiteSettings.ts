@@ -167,7 +167,7 @@ export const SiteSettings: GlobalConfig = {
               label: "İletişim Bilgileri",
               type: "group",
               admin: {
-                description: "Bu bilgiler seçili içerik diline özeldir. Türkçe ve İngilizce için ayrı telefon, e-posta ve adres kaydedebilirsiniz.",
+                description: "Bu bilgiler seçili içerik diline özeldir. Her dil için ayrı telefon, e-posta ve adres kaydedebilirsiniz.",
               },
               fields: [
                 { name: "email", type: "email", localized: true, label: "E-Posta Adresi" },

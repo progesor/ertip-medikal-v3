@@ -13,7 +13,7 @@ export const optionGalleryFields: Field[] = [
     name: "useOptionGalleries", type: "checkbox", defaultValue: false,
     label: "Seçilen özelliklere göre galeriyi değiştir",
     admin: {
-      description: "Varyantlar ve Stok sekmesindeki bir veya iki özelliğe fotoğraf bağlayın. Kapatınca eşleştirmeler saklanır ve standart galeri kullanılır.",
+      description: "Seçenekler sekmesindeki bir veya iki özelliğe fotoğraf bağlayın. Kapatınca eşleştirmeler saklanır ve standart galeri kullanılır.",
     },
   },
   {

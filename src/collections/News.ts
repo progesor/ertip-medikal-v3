@@ -6,6 +6,7 @@ export const News: CollectionConfig = {
   slug: "news",
   labels: { singular: "Haber / Duyuru", plural: "Haberler ve Duyurular" },
   admin: {
+    hideAPIURL: true,
     useAsTitle: "title",
     group: "İçerik Yönetimi",
     defaultColumns: ["title", "category", "publishedDate", "_status"],

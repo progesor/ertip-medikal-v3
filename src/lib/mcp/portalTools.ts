@@ -116,7 +116,7 @@ export const portalTools: Tool[] = [
   {
     name: "listProductContentIssues",
     description:
-      "Paneldeki eksik ürün listesini okur. Ana görsel, Türkçe veya İngilizce başlık ve açıklamalar, ürün veya aktif varyant SKU eksiklerine göre filtrelenebilir.",
+      "Paneldeki eksik ürün listesini okur. Ana görsel, site dillerindeki başlık ve açıklamalar, ürün veya aktif varyant SKU eksiklerine göre filtrelenebilir.",
     parameters: reviewPage.shape,
     async handler(args, req) {
       const page = reviewPage.parse(args);

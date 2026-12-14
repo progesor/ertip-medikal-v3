@@ -1,15 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Images, Package, Pencil } from "lucide-react";
+import { ProductTablePhoto } from "./ProductTablePhoto";
+import { mediaId, thumbnail } from "./mediaPreview";
+import { Images, Pencil } from "lucide-react";
 import type { DefaultServerCellComponentProps } from "payload";
-
-function getThumbnail(rowData: Record<string, any>) {
-  const image = rowData.mainImage;
-
-  if (!image || typeof image !== "object") return null;
-
-  return image.sizes?.thumbnail?.url || image.url || null;
-}
 
 export function ProductTitleCell({
   cellData,
@@ -17,20 +10,13 @@ export function ProductTitleCell({
   linkURL,
   rowData,
 }: DefaultServerCellComponentProps) {
-  const thumbnail = getThumbnail(rowData);
+  const source = rowData.mainImage;
   const editURL =
-    linkURL ||
-    (rowData.id
-      ? `/admin/collections/${collectionSlug}/${rowData.id}`
-      : undefined);
+    linkURL || (rowData.id ? `/admin/collections/${collectionSlug}/${rowData.id}` : undefined);
   const content = (
     <>
       <span className="ertip-product-cell__image">
-        {thumbnail ? (
-          <Image src={thumbnail} alt="" width={42} height={42} unoptimized />
-        ) : (
-          <Package size={18} aria-hidden="true" />
-        )}
+        <ProductTablePhoto src={thumbnail(source)} id={mediaId(source)} />
       </span>
       <span className="ertip-product-cell__content">
         <strong>{String(cellData || "İsimsiz ürün")}</strong>
@@ -57,16 +43,11 @@ export function ProductTitleCell({
   );
 }
 
-export function VariantSummaryCell({
-  cellData,
-}: DefaultServerCellComponentProps) {
+export function VariantSummaryCell({ cellData }: DefaultServerCellComponentProps) {
   const variants = Array.isArray(cellData) ? cellData : [];
-  const activeCount = variants.filter(
-    (variant) => variant?.isActive !== false,
-  ).length;
+  const activeCount = variants.filter((variant) => variant?.isActive !== false).length;
   const imageGroups = variants.filter(
-    (variant) =>
-      Array.isArray(variant?.variantImages) && variant.variantImages.length > 0,
+    (variant) => Array.isArray(variant?.variantImages) && variant.variantImages.length > 0,
   ).length;
 
   if (variants.length === 0) {

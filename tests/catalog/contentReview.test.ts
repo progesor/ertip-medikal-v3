@@ -3,11 +3,11 @@ import { test } from "node:test";
 import type { PayloadRequest } from "payload";
 import { listProductContentIssues } from "../../src/lib/catalog/contentReview";
 
-const both = { tr: "Türkçe metin", en: "English text" };
+const translations = { tr: "Türkçe metin", en: "English text", "pt-br": "Texto", es: "Texto" };
 const complete = {
-  title: both,
-  shortDescription: both,
-  description: both,
+  title: translations,
+  shortDescription: translations,
+  description: translations,
   sku: "ABC",
   mainImage: 1,
 };
@@ -62,8 +62,8 @@ test("a missing locale stays missing and only active variant SKUs are required",
     {
       ...complete,
       id: 2,
-      title: { tr: "Ürün" },
-      description: { tr: "Detay", en: "<p>&nbsp;</p>" },
+      title: { ...translations, en: "", tr: "Ürün" },
+      description: { ...translations, tr: "Detay", en: "<p>&nbsp;</p>" },
       variants: [{ sku: "   " }, { isActive: false }],
     },
     { ...complete, id: 3, mainImage: null, sku: " " },
@@ -79,6 +79,24 @@ test("a missing locale stays missing and only active variant SKUs are required",
   assert.equal(products[0].missingProductSku, true);
   assert.equal(products[1].missingVariantSkus, 1);
   assert.deepEqual(products[1].missingText.en, ["title", "description"]);
+});
+
+test("Brazilian Portuguese and Spanish gaps open separately without fallback", async () => {
+  const { req } = catalog([
+    { ...complete, id: 1, description: { ...translations, "pt-br": "" } },
+    { ...complete, id: 2, title: { ...translations, es: "<p></p>" } },
+  ]);
+  for (const [filter, id, field] of [
+    ["pt-br", 1, "description"],
+    ["es", 2, "title"],
+  ] as const) {
+    const { products } = await listProductContentIssues(req, { filter });
+    assert.deepEqual(
+      products.map((p) => p.id),
+      [id],
+    );
+    assert.deepEqual(products[0].missingText[filter], [field]);
+  }
 });
 
 test("filtered pages cross batches of complete products in both directions", async () => {

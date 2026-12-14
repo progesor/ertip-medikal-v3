@@ -54,13 +54,12 @@ import { EnglishContentBootstrapControl as EnglishContentBootstrapControl_12b509
 import { MenuPreview as MenuPreview_fd464815ad8abd1916e4a0775908f504 } from '../../../components/admin/MenuPreview'
 import { default as default_241328c85efc932e9142e9a487516caf } from '@/components/admin/ThemePreview'
 import { ImageOptimizationControl as ImageOptimizationControl_4a8fdaca49089913df1bffbea4778896 } from '../../../components/admin/ImageOptimizationControl'
+import { WorkspaceNav as WorkspaceNav_b4159176c39855c62595629f6c4a4d8d } from '../../../components/admin/WorkspaceNav'
 import { AdminIcon as AdminIcon_db845eae23ef682757f9df5d4893ae70 } from '../../../components/admin/AdminBrand'
 import { AdminLogo as AdminLogo_db845eae23ef682757f9df5d4893ae70 } from '../../../components/admin/AdminBrand'
 import { AdminThemeToggle as AdminThemeToggle_76c08a41278771af08b36660b31245ac } from '../../../components/admin/AdminThemeToggle'
-import { AdminNavFooter as AdminNavFooter_db845eae23ef682757f9df5d4893ae70 } from '../../../components/admin/AdminBrand'
-import { default as default_0171ae121c3d9523aafb7bdbec1300c5 } from '../../../components/admin/AdminDashboard'
 import { AdminLoginHeading as AdminLoginHeading_db845eae23ef682757f9df5d4893ae70 } from '../../../components/admin/AdminBrand'
-import { AdminNavHome as AdminNavHome_db845eae23ef682757f9df5d4893ae70 } from '../../../components/admin/AdminBrand'
+import { default as default_0171ae121c3d9523aafb7bdbec1300c5 } from '../../../components/admin/AdminDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -121,12 +120,11 @@ export const importMap = {
   "/components/admin/MenuPreview#MenuPreview": MenuPreview_fd464815ad8abd1916e4a0775908f504,
   "@/components/admin/ThemePreview#default": default_241328c85efc932e9142e9a487516caf,
   "/components/admin/ImageOptimizationControl#ImageOptimizationControl": ImageOptimizationControl_4a8fdaca49089913df1bffbea4778896,
+  "/components/admin/WorkspaceNav#WorkspaceNav": WorkspaceNav_b4159176c39855c62595629f6c4a4d8d,
   "/components/admin/AdminBrand#AdminIcon": AdminIcon_db845eae23ef682757f9df5d4893ae70,
   "/components/admin/AdminBrand#AdminLogo": AdminLogo_db845eae23ef682757f9df5d4893ae70,
   "/components/admin/AdminThemeToggle#AdminThemeToggle": AdminThemeToggle_76c08a41278771af08b36660b31245ac,
-  "/components/admin/AdminBrand#AdminNavFooter": AdminNavFooter_db845eae23ef682757f9df5d4893ae70,
-  "/components/admin/AdminDashboard#default": default_0171ae121c3d9523aafb7bdbec1300c5,
   "/components/admin/AdminBrand#AdminLoginHeading": AdminLoginHeading_db845eae23ef682757f9df5d4893ae70,
-  "/components/admin/AdminBrand#AdminNavHome": AdminNavHome_db845eae23ef682757f9df5d4893ae70,
+  "/components/admin/AdminDashboard#default": default_0171ae121c3d9523aafb7bdbec1300c5,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

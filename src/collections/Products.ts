@@ -29,6 +29,7 @@ export const Products: CollectionConfig = {
   defaultSort: "_order",
   labels: { singular: "Ürün", plural: "Ürünler" },
   admin: {
+    hideAPIURL: true,
     useAsTitle: "title",
     group: "Ürün Yönetimi",
     components: {
@@ -181,7 +182,7 @@ export const Products: CollectionConfig = {
       type: "tabs",
       tabs: [
         {
-          label: "Genel Bilgiler",
+          label: "Genel",
           fields: [
             {
               name: "title",
@@ -197,13 +198,14 @@ export const Products: CollectionConfig = {
             {
               name: "shortDescription",
               type: "textarea",
-              label: "Kısa Özet",
+              label: "Kısa açıklama",
+              admin: { description: "Ürünü bir veya iki cümleyle tanıtın. En fazla 300 karakter." },
               maxLength: 300,
             },
             {
               name: "description",
               type: "code",
-              label: "Detaylı Açıklama",
+              label: "Detaylı açıklama",
               admin: {
                 components: {
                   Field: "/components/admin/MarkdownEditor#MarkdownEditor",
@@ -245,14 +247,15 @@ export const Products: CollectionConfig = {
           ],
         },
         {
-          label: "Görseller ve Medya",
+          label: "Görseller",
           fields: [
             {
               name: "mainImage",
               type: "upload",
               relationTo: "media",
               required: true,
-              label: "Ana Görsel",
+              label: "Ana görsel",
+              admin: { description: "Ürün sayfasında ilk görünen fotoğrafı seçin." },
             },
             catalogImageField,
             {
@@ -275,7 +278,7 @@ export const Products: CollectionConfig = {
               name: "gallery",
               type: "array",
               labels: { singular: "Görsel", plural: "Görseller" },
-              label: "Ürün Galerisi",
+              label: "Ürün galerisi",
               admin: {
                 initCollapsed: true,
                 components: {
@@ -292,45 +295,17 @@ export const Products: CollectionConfig = {
                 },
               ],
             },
-          ],
-        },
-        { label: "Görsel eşleştirme", fields: optionGalleryFields },
-        {
-          label: "Video ve detaylar",
-          fields: [
-            ...presentationFields,
             {
-              name: "videoUrl",
-              type: "text",
-              label: "Tanıtım Videosu (YouTube Linki)",
-            },
-          ],
-        },
-        { label: "Teknik çizimler", fields: [productVisualGuides] },
-        {
-          label: "Aksesuarlar",
-          fields: [
-            {
-              name: "showAccessories", type: "checkbox", defaultValue: false,
-              label: "Ürün sayfasında aksesuarları göster",
-            },
-            {
-              name: "accessoryTitle", type: "text", localized: true, label: "Bölüm başlığı",
-              admin: { description: "Boş bırakılırsa diline göre “Uyumlu aksesuarlar” başlığı kullanılır." },
-            },
-            {
-              name: "accessories", type: "relationship", relationTo: "products", hasMany: true,
-              label: "Uyumlu ürünler",
-              admin: { description: "Aksesuarları gösterilecek sırayla seçin. Yalnızca yayındaki ürünler görünür." },
-              filterOptions: ({ id }) => ({
-                _status: { equals: "published" },
-                ...(id ? { id: { not_equals: id } } : {}),
-              }),
+              type: "collapsible",
+              label: "Seçeneklere özel görseller",
+              admin: { initCollapsed: true },
+              fields: optionGalleryFields,
             },
           ],
         },
         {
-          label: "Varyantlar ve Stok",
+          label: "Seçenekler",
+          description: "Tek seçenekli üründe yalnızca ürün kodunu girin. Farklı ölçü veya renkler için seçenek ekleyin.",
           fields: [
             {
               name: "sku",
@@ -359,7 +334,7 @@ export const Products: CollectionConfig = {
               name: "attributes",
               type: "array",
               labels: { singular: "Özellik", plural: "Özellikler" },
-              label: "Ürün Özellikleri (Çap, Uzunluk vb.)",
+              label: "Seçenekler (çap, uzunluk, renk vb.)",
               admin: {
                 initCollapsed: true,
                 description:
@@ -411,7 +386,7 @@ export const Products: CollectionConfig = {
             {
               name: "triggerVariantGeneration",
               type: "checkbox",
-              label: "⚡ Varyantları ve SKU Kodlarını Otomatik Oluştur",
+              label: "Seçeneklerden varyant ve ürün kodu oluştur",
               admin: {
                 description:
                   "Bunu işaretleyip kaydettiğinizde, yukarıdaki özelliklerin tüm kombinasyonları hesaplanır, özel kurallara göre SKU kodları oluşturulur ve aşağıdaki listeye otomatik eklenir.",
@@ -420,7 +395,7 @@ export const Products: CollectionConfig = {
             {
               name: "inheritVariantImagesFromPrevious",
               type: "checkbox",
-              label: "Görselsiz Varyantlar Üstteki Görselleri Kullansın",
+              label: "Görseli olmayan seçenek üstteki görselleri kullansın",
               defaultValue: true,
               admin: {
                 description:
@@ -430,7 +405,7 @@ export const Products: CollectionConfig = {
             {
               name: "hideMainImageWhenVariantSelected",
               type: "checkbox",
-              label: "Varyant Görseli Varken Ana Ürün Görselini Gizle",
+              label: "Varyant görseli varsa ana görseli gizle",
               defaultValue: true,
               admin: {
                 description:
@@ -441,7 +416,7 @@ export const Products: CollectionConfig = {
               name: "variants",
               type: "array",
               labels: { singular: "Varyant", plural: "Varyantlar" },
-              label: "Üretilen Varyantlar",
+              label: "Ürün varyantları",
               admin: {
                 initCollapsed: true,
                 description:
@@ -500,129 +475,161 @@ export const Products: CollectionConfig = {
           ],
         },
         {
-          label: "Lojistik & Ölçüler",
+          label: "Sunum",
+          description: "Ürün sayfasına video, yakın çekim, teknik çizim veya aksesuar ekleyin.",
           fields: [
+            ...presentationFields,
             {
-              name: "logisticDisplayPosition",
-              type: "select",
-              label: "Lojistik Bilgi Yerleşimi",
-              defaultValue: "below",
-              options: [
-                { label: "Açıklamanın Altında (Geniş Tablo)", value: "below" },
-                {
-                  label: "Yan panelde (özet kartlar)",
-                  value: "sidebar",
-                },
-                { label: "Her İki Yerde de Göster", value: "both" },
-              ],
-              admin: {
-                description:
-                  "Teknik ve lojistik verilerin ürün sayfasındaki konumunu belirler.",
-              },
+              name: "videoUrl",
+              type: "text",
+              label: "Tanıtım Videosu (YouTube Linki)",
+            },
+            productVisualGuides,
+            {
+              name: "showAccessories", type: "checkbox", defaultValue: false,
+              label: "Ürün sayfasında aksesuarları göster",
             },
             {
-              type: "row",
-              fields: [
-                {
-                  name: "width",
-                  type: "text",
-                  label: "Net Genişlik (mm)",
-                  admin: { width: "25%" },
-                },
-                {
-                  name: "height",
-                  type: "text",
-                  label: "Net Yükseklik (mm)",
-                  admin: { width: "25%" },
-                },
-                {
-                  name: "depth",
-                  type: "text",
-                  label: "Net Derinlik (mm)",
-                  admin: { width: "25%" },
-                },
-                {
-                  name: "weight",
-                  type: "text",
-                  label: "Net Ağırlık (gr)",
-                  admin: { width: "25%" },
-                },
-              ],
+              name: "accessoryTitle", type: "text", localized: true, label: "Bölüm başlığı",
+              admin: { description: "Boş bırakılırsa diline göre “Uyumlu aksesuarlar” başlığı kullanılır." },
             },
             {
-              name: "packaging",
-              type: "array",
-              labels: { singular: "Paket", plural: "Paketler" },
-              label: "Ambalaj ve Paketleme Seçenekleri",
-              admin: {
-                initCollapsed: true,
-                description:
-                  "Ürünün farklı paketleme formlarını (Örn: Tekli Kutu, 50’li Ana Koli) buraya ekleyebilirsiniz.",
-                components: {
-                  RowLabel:
-                    "/components/admin/ArrayRowLabels#PackagingRowLabel",
-                },
-              },
-              fields: [
-                {
-                  type: "row",
-                  fields: [
-                    {
-                      name: "packageLabel",
-                      type: "text",
-                      label: "Paket Tipi (Örn: Master Carton)",
-                      required: true,
-                      admin: { width: "40%" },
-                    },
-                    {
-                      name: "quantity",
-                      type: "number",
-                      label: "İçindeki Adet",
-                      admin: { width: "20%" },
-                    },
-                    {
-                      name: "grossWeight",
-                      type: "text",
-                      label: "Brüt Ağırlık (kg)",
-                      admin: { width: "40%" },
-                    },
-                  ],
-                },
-                {
-                  type: "row",
-                  fields: [
-                    {
-                      name: "p_width",
-                      type: "text",
-                      label: "Ambalaj Genişlik (cm)",
-                      admin: { width: "33%" },
-                    },
-                    {
-                      name: "p_height",
-                      type: "text",
-                      label: "Ambalaj Yükseklik (cm)",
-                      admin: { width: "33%" },
-                    },
-                    {
-                      name: "p_depth",
-                      type: "text",
-                      label: "Ambalaj Derinlik (cm)",
-                      admin: { width: "34%" },
-                    },
-                  ],
-                },
-              ],
+              name: "accessories", type: "relationship", relationTo: "products", hasMany: true,
+              label: "Uyumlu ürünler",
+              admin: { description: "Aksesuarları gösterilecek sırayla seçin. Yalnızca yayındaki ürünler görünür." },
+              filterOptions: ({ id }) => ({
+                _status: { equals: "published" },
+                ...(id ? { id: { not_equals: id } } : {}),
+              }),
             },
           ],
         },
         {
-          label: "Dokümanlar & Kılavuzlar",
+          label: "Belgeler ve ölçüler",
           fields: [
+            {
+              type: "collapsible",
+              label: "Ölçüler ve ambalaj",
+              admin: { initCollapsed: true },
+              fields: [
+                {
+                  name: "logisticDisplayPosition",
+                  type: "select",
+                  label: "Lojistik Bilgi Yerleşimi",
+                  defaultValue: "below",
+                  options: [
+                    { label: "Açıklamanın Altında (Geniş Tablo)", value: "below" },
+                    {
+                      label: "Yan panelde (özet kartlar)",
+                      value: "sidebar",
+                    },
+                    { label: "Her İki Yerde de Göster", value: "both" },
+                  ],
+                  admin: {
+                    description:
+                      "Teknik ve lojistik verilerin ürün sayfasındaki konumunu belirler.",
+                  },
+                },
+                {
+                  type: "row",
+                  fields: [
+                    {
+                      name: "width",
+                      type: "text",
+                      label: "Net Genişlik (mm)",
+                      admin: { width: "25%" },
+                    },
+                    {
+                      name: "height",
+                      type: "text",
+                      label: "Net Yükseklik (mm)",
+                      admin: { width: "25%" },
+                    },
+                    {
+                      name: "depth",
+                      type: "text",
+                      label: "Net Derinlik (mm)",
+                      admin: { width: "25%" },
+                    },
+                    {
+                      name: "weight",
+                      type: "text",
+                      label: "Net Ağırlık (gr)",
+                      admin: { width: "25%" },
+                    },
+                  ],
+                },
+                {
+                  name: "packaging",
+                  type: "array",
+                  labels: { singular: "Paket", plural: "Paketler" },
+                  label: "Ambalaj ve Paketleme Seçenekleri",
+                  admin: {
+                    initCollapsed: true,
+                    description:
+                      "Ürünün farklı paketleme formlarını (Örn: Tekli Kutu, 50’li Ana Koli) buraya ekleyebilirsiniz.",
+                    components: {
+                      RowLabel:
+                        "/components/admin/ArrayRowLabels#PackagingRowLabel",
+                    },
+                  },
+                  fields: [
+                    {
+                      type: "row",
+                      fields: [
+                        {
+                          name: "packageLabel",
+                          type: "text",
+                          label: "Paket Tipi (Örn: Master Carton)",
+                          required: true,
+                          admin: { width: "40%" },
+                        },
+                        {
+                          name: "quantity",
+                          type: "number",
+                          label: "İçindeki Adet",
+                          admin: { width: "20%" },
+                        },
+                        {
+                          name: "grossWeight",
+                          type: "text",
+                          label: "Brüt Ağırlık (kg)",
+                          admin: { width: "40%" },
+                        },
+                      ],
+                    },
+                    {
+                      type: "row",
+                      fields: [
+                        {
+                          name: "p_width",
+                          type: "text",
+                          label: "Ambalaj Genişlik (cm)",
+                          admin: { width: "33%" },
+                        },
+                        {
+                          name: "p_height",
+                          type: "text",
+                          label: "Ambalaj Yükseklik (cm)",
+                          admin: { width: "33%" },
+                        },
+                        {
+                          name: "p_depth",
+                          type: "text",
+                          label: "Ambalaj Derinlik (cm)",
+                          admin: { width: "34%" },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
             {
               name: "publicDocs",
               type: "array",
               labels: { singular: "Belge", plural: "Belgeler" },
-              label: "Halka Açık Belgeler (Katalog, Broşür vb.)",
+              label: "Herkese açık belgeler",
               admin: {
                 initCollapsed: true,
                 components: {
@@ -648,7 +655,7 @@ export const Products: CollectionConfig = {
               name: "protectedDocs",
               type: "array",
               labels: { singular: "Kılavuz", plural: "Kılavuzlar" },
-              label: "Korumalı Belgeler (Kullanma Kılavuzu)",
+              label: "Erişim kodu gerektiren belgeler",
               admin: {
                 initCollapsed: true,
                 components: {
@@ -730,7 +737,7 @@ export const Products: CollectionConfig = {
       type: "relationship",
       relationTo: "products",
       hasMany: true,
-      label: "İlişkili / Benzer Ürünler",
+      label: "Benzer ürünler",
       admin: { position: "sidebar" },
     },
     {

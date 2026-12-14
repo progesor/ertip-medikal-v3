@@ -39,6 +39,7 @@ export const Media: CollectionConfig = {
   slug: "media",
   labels: { singular: "Medya", plural: "Medya kütüphanesi" },
   admin: {
+    hideAPIURL: true,
     components: {
       beforeListTable: [
         "/components/admin/MediaUsagePanel#MediaUsagePanel",

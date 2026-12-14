@@ -5,6 +5,7 @@ export const Categories: CollectionConfig = {
   defaultSort: ["displayOrder", "id"],
   labels: { singular: "Kategori", plural: "Kategoriler" },
   admin: {
+    hideAPIURL: true,
     components: { beforeListTable: ["/components/admin/CollectionViewControls#CollectionViewControls"] },
     useAsTitle: "title",
     defaultColumns: ["title", "parent", "displayOrder"],
@@ -64,7 +65,7 @@ export const Categories: CollectionConfig = {
       defaultValue: false,
       label: "Ürünler sayfasında kategori görselini göster",
       admin: {
-        description: "Bu kategorinin başlığının yanında gösterir. İki dilde de geçerlidir. Menü ve vitrin görsellerini etkilemez.",
+        description: "Bu kategorinin başlığının yanında gösterir. Tüm dillerde geçerlidir. Menü ve vitrin görsellerini etkilemez.",
       },
     },
     {
@@ -72,7 +73,7 @@ export const Categories: CollectionConfig = {
       fields: [
         {
           name: "menuOrder", type: "number", min: 1, label: "Menü sırası",
-          admin: { step: 1, description: "Görünmesi için 1 ve üzeri bir sıra girin. Gizlemek için boş bırakın. İki dil için ortaktır." },
+          admin: { step: 1, description: "Görünmesi için 1 ve üzeri bir sıra girin. Gizlemek için boş bırakın. Tüm diller için ortaktır." },
         },
         { name: "menuLabel", type: "text", localized: true, label: "Kısa menü adı (isteğe bağlı)" },
         { name: "menuCaption", type: "text", localized: true, label: "Menü açıklaması (isteğe bağlı)" },

@@ -294,6 +294,9 @@ export interface Product {
   id: number;
   _order?: string | null;
   title: string;
+  /**
+   * Ürünü bir veya iki cümleyle tanıtın. En fazla 300 karakter.
+   */
   shortDescription?: string | null;
   /**
    * Buraya Markdown (## Başlık, | Tablo |) veya doğrudan HTML (<p><strong>...</strong></p>) yapıştırabilirsiniz.
@@ -306,6 +309,9 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Ürün sayfasında ilk görünen fotoğrafı seçin.
+   */
   mainImage: number | Media;
   /**
    * Liste ve öneri kartları için 3:2 yatay görsel seçin. Ürün galerisini değiştirmez. Boşsa varsayılan görsel kullanılır.
@@ -322,7 +328,7 @@ export interface Product {
       }[]
     | null;
   /**
-   * Varyantlar ve Stok sekmesindeki bir veya iki özelliğe fotoğraf bağlayın. Kapatınca eşleştirmeler saklanır ve standart galeri kullanılır.
+   * Seçenekler sekmesindeki bir veya iki özelliğe fotoğraf bağlayın. Kapatınca eşleştirmeler saklanır ve standart galeri kullanılır.
    */
   useOptionGalleries?: boolean | null;
   galleryAttribute?: string | null;
@@ -363,106 +369,6 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Tüm dillerdeki filmleri açar veya gizler. Kapatınca dosyalar korunur.
-   */
-  showProductFilm?: boolean | null;
-  /**
-   * Kendi filmi olmayan dillerde gösterilir. Her dil için ayrı film ekleyecekseniz boş bırakabilirsiniz.
-   */
-  promoFilm?: (number | null) | Media;
-  /**
-   * Boş bırakılırsa telefonda da ana film oynatılır.
-   */
-  promoFilmMobile?: (number | null) | Media;
-  promoFilmPoster?: (number | null) | Media;
-  /**
-   * Yönetim panelinde seçili dil için ayrı bir film ekleyin. Yatay filmi kaldırırsanız ortak film kullanılır.
-   */
-  localizedFilm?: {
-    /**
-     * Bu dilde ortak filmin yerine oynatılır.
-     */
-    landscape?: (number | null) | Media;
-    /**
-     * Boşsa telefonda da bu dilin yatay filmi oynatılır.
-     */
-    portrait?: (number | null) | Media;
-    /**
-     * Bu dilin yatay filminden bir kare seçebilirsiniz.
-     */
-    poster?: (number | null) | Media;
-    /**
-     * Boşsa ortak süre kullanılır.
-     */
-    duration?: number | null;
-  };
-  /**
-   * Boşsa gösterilen videonun medya kütüphanesindeki açıklaması kullanılır.
-   */
-  filmCaption?: string | null;
-  filmDuration?: number | null;
-  filmAnimation?: boolean | null;
-  /**
-   * Genel bir yakın çekim seçin veya Varyantlar ve Stok sekmesinde her seçeneğe ayrı bir görsel ekleyin. Fotoğraf yoksa düğme gösterilmez.
-   */
-  showCloseUps?: boolean | null;
-  /**
-   * Tüm seçeneklerde ve varyantsız ürünlerde kullanılabilir.
-   */
-  closeUpImage?: (number | null) | Media;
-  /**
-   * Galeriye ayrı bir stüdyo görünümü ekler. Kapatınca aşağıdaki görseller ve odak ayarları saklanır.
-   */
-  showStudioDetails?: boolean | null;
-  /**
-   * Bir detay fotoğrafı seçin veya ana görselden bir bölgeyi büyütün. Satırları sürükleyerek sıralayabilirsiniz.
-   */
-  studioDetails?:
-    | {
-        label?: string | null;
-        image?: (number | null) | Media;
-        /**
-         * 1 tam görsel, 2 iki kat büyütme.
-         */
-        zoom?: number | null;
-        /**
-         * 0 sol, 50 orta, 100 sağ.
-         */
-        focusX?: number | null;
-        /**
-         * 0 üst, 50 orta, 100 alt.
-         */
-        focusY?: number | null;
-        id?: string | null;
-      }[]
-    | null;
-  videoUrl?: string | null;
-  /**
-   * Ürün bilgilerinin altında gösterilecek ölçü şemasını veya detay çizimini görsel olarak yükleyin (JPG, PNG, WebP). Her dil için ayrı düzenleyin. Yalnızca paylaşılabilir görseller kullanın.
-   */
-  visualGuides?:
-    | {
-        enabled?: boolean | null;
-        title: string;
-        description?: string | null;
-        image: number | Media;
-        /**
-         * Boş bırakılırsa telefonda da ana görsel kullanılır.
-         */
-        mobileImage?: (number | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
-  showAccessories?: boolean | null;
-  /**
-   * Boş bırakılırsa diline göre “Uyumlu aksesuarlar” başlığı kullanılır.
-   */
-  accessoryTitle?: string | null;
-  /**
-   * Aksesuarları gösterilecek sırayla seçin. Yalnızca yayındaki ürünler görünür.
-   */
-  accessories?: (number | Product)[] | null;
   /**
    * Punch ürünlerinde doğrulanmış profili, diğer ürün ailelerinde Şablon profilini kullanın.
    */
@@ -550,6 +456,106 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Tüm dillerdeki filmleri açar veya gizler. Kapatınca dosyalar korunur.
+   */
+  showProductFilm?: boolean | null;
+  /**
+   * Kendi filmi olmayan dillerde gösterilir. Her dil için ayrı film ekleyecekseniz boş bırakabilirsiniz.
+   */
+  promoFilm?: (number | null) | Media;
+  /**
+   * Boş bırakılırsa telefonda da ana film oynatılır.
+   */
+  promoFilmMobile?: (number | null) | Media;
+  promoFilmPoster?: (number | null) | Media;
+  /**
+   * Yönetim panelinde seçili dil için ayrı bir film ekleyin. Yatay filmi kaldırırsanız ortak film kullanılır.
+   */
+  localizedFilm?: {
+    /**
+     * Bu dilde ortak filmin yerine oynatılır.
+     */
+    landscape?: (number | null) | Media;
+    /**
+     * Boşsa telefonda da bu dilin yatay filmi oynatılır.
+     */
+    portrait?: (number | null) | Media;
+    /**
+     * Bu dilin yatay filminden bir kare seçebilirsiniz.
+     */
+    poster?: (number | null) | Media;
+    /**
+     * Boşsa ortak süre kullanılır.
+     */
+    duration?: number | null;
+  };
+  /**
+   * Boşsa gösterilen videonun medya kütüphanesindeki açıklaması kullanılır.
+   */
+  filmCaption?: string | null;
+  filmDuration?: number | null;
+  filmAnimation?: boolean | null;
+  /**
+   * Genel bir yakın çekim seçin veya Seçenekler sekmesinde her seçeneğe ayrı bir görsel ekleyin. Fotoğraf yoksa düğme gösterilmez.
+   */
+  showCloseUps?: boolean | null;
+  /**
+   * Tüm seçeneklerde ve varyantsız ürünlerde kullanılabilir.
+   */
+  closeUpImage?: (number | null) | Media;
+  /**
+   * Galeriye ayrı bir stüdyo görünümü ekler. Kapatınca aşağıdaki görseller ve odak ayarları saklanır.
+   */
+  showStudioDetails?: boolean | null;
+  /**
+   * Bir detay fotoğrafı seçin veya ana görselden bir bölgeyi büyütün. Satırları sürükleyerek sıralayabilirsiniz.
+   */
+  studioDetails?:
+    | {
+        label?: string | null;
+        image?: (number | null) | Media;
+        /**
+         * 1 tam görsel, 2 iki kat büyütme.
+         */
+        zoom?: number | null;
+        /**
+         * 0 sol, 50 orta, 100 sağ.
+         */
+        focusX?: number | null;
+        /**
+         * 0 üst, 50 orta, 100 alt.
+         */
+        focusY?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  videoUrl?: string | null;
+  /**
+   * Ürün bilgilerinin altında gösterilecek ölçü şemasını veya detay çizimini görsel olarak yükleyin (JPG, PNG, WebP). Her dil için ayrı düzenleyin. Yalnızca paylaşılabilir görseller kullanın.
+   */
+  visualGuides?:
+    | {
+        enabled?: boolean | null;
+        title: string;
+        description?: string | null;
+        image: number | Media;
+        /**
+         * Boş bırakılırsa telefonda da ana görsel kullanılır.
+         */
+        mobileImage?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  showAccessories?: boolean | null;
+  /**
+   * Boş bırakılırsa diline göre “Uyumlu aksesuarlar” başlığı kullanılır.
+   */
+  accessoryTitle?: string | null;
+  /**
+   * Aksesuarları gösterilecek sırayla seçin. Yalnızca yayındaki ürünler görünür.
+   */
+  accessories?: (number | Product)[] | null;
   /**
    * Teknik ve lojistik verilerin ürün sayfasındaki konumunu belirler.
    */
@@ -654,11 +660,11 @@ export interface Category {
   description?: string | null;
   image?: (number | null) | Media;
   /**
-   * Bu kategorinin başlığının yanında gösterir. İki dilde de geçerlidir. Menü ve vitrin görsellerini etkilemez.
+   * Bu kategorinin başlığının yanında gösterir. Tüm dillerde geçerlidir. Menü ve vitrin görsellerini etkilemez.
    */
   showCatalogImage?: boolean | null;
   /**
-   * Görünmesi için 1 ve üzeri bir sıra girin. Gizlemek için boş bırakın. İki dil için ortaktır.
+   * Görünmesi için 1 ve üzeri bir sıra girin. Gizlemek için boş bırakın. Tüm diller için ortaktır.
    */
   menuOrder?: number | null;
   menuLabel?: string | null;
@@ -1467,7 +1473,7 @@ export interface Page {
    */
   slug?: string | null;
   /**
-   * Her iki dilde aynı bölümleri ve içerikleri korur. Kurumsal görünüm bölüm düzenlerini birlikte değiştirir. İstanbul çizimi yalnızca kapakta görsel seçilmediğinde gösterilir. Önceki bölüm ayarlarına dönmek için Standart’ı seçin.
+   * Tüm dillerde aynı bölümleri ve içerikleri korur. Kurumsal görünüm bölüm düzenlerini birlikte değiştirir. İstanbul çizimi yalnızca kapakta görsel seçilmediğinde gösterilir. Önceki bölüm ayarlarına dönmek için Standart’ı seçin.
    */
   pageDesign?: ('standard' | 'corporate' | 'istanbul') | null;
   updatedAt: string;
@@ -2027,6 +2033,43 @@ export interface ProductsSelect<T extends boolean = true> {
         focusY?: T;
         id?: T;
       };
+  skuRuleProfile?: T;
+  maxVariantCombinations?: T;
+  skuTemplate?: T;
+  skuValueSeparator?: T;
+  skuValueNormalization?: T;
+  sku?: T;
+  skuPrefix?: T;
+  skuSuffix?: T;
+  attributes?:
+    | T
+    | {
+        name?: T;
+        values?: T;
+        swatchMode?: T;
+        swatchColors?: T;
+        id?: T;
+      };
+  triggerVariantGeneration?: T;
+  inheritVariantImagesFromPrevious?: T;
+  hideMainImageWhenVariantSelected?: T;
+  variants?:
+    | T
+    | {
+        combinationKey?: T;
+        title?: T;
+        sku?: T;
+        price?: T;
+        variantDetail?: T;
+        variantImages?:
+          | T
+          | {
+              image?: T;
+              id?: T;
+            };
+        isActive?: T;
+        id?: T;
+      };
   showProductFilm?: T;
   promoFilm?: T;
   promoFilmMobile?: T;
@@ -2069,43 +2112,6 @@ export interface ProductsSelect<T extends boolean = true> {
   showAccessories?: T;
   accessoryTitle?: T;
   accessories?: T;
-  skuRuleProfile?: T;
-  maxVariantCombinations?: T;
-  skuTemplate?: T;
-  skuValueSeparator?: T;
-  skuValueNormalization?: T;
-  sku?: T;
-  skuPrefix?: T;
-  skuSuffix?: T;
-  attributes?:
-    | T
-    | {
-        name?: T;
-        values?: T;
-        swatchMode?: T;
-        swatchColors?: T;
-        id?: T;
-      };
-  triggerVariantGeneration?: T;
-  inheritVariantImagesFromPrevious?: T;
-  hideMainImageWhenVariantSelected?: T;
-  variants?:
-    | T
-    | {
-        combinationKey?: T;
-        title?: T;
-        sku?: T;
-        price?: T;
-        variantDetail?: T;
-        variantImages?:
-          | T
-          | {
-              image?: T;
-              id?: T;
-            };
-        isActive?: T;
-        id?: T;
-      };
   logisticDisplayPosition?: T;
   width?: T;
   height?: T;
@@ -3209,7 +3215,7 @@ export interface SiteSetting {
     headerCtaHref?: string | null;
   };
   /**
-   * Bu bilgiler seçili içerik diline özeldir. Türkçe ve İngilizce için ayrı telefon, e-posta ve adres kaydedebilirsiniz.
+   * Bu bilgiler seçili içerik diline özeldir. Her dil için ayrı telefon, e-posta ve adres kaydedebilirsiniz.
    */
   contact?: {
     email?: string | null;

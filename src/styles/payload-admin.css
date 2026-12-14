@@ -12,102 +12,6 @@
   font-size: 0.88rem;
 }
 
-/* Alternative views reuse Payload's rows so links and selection stay interactive. */
-.collection-list:is(
-    [data-ertip-collection-view="list"],
-    [data-ertip-collection-view="cards"],
-    [data-ertip-collection-view="grid"]
-  )
-  .table {
-  --row-columns: minmax(0, 1fr);
-  --list-columns: minmax(0, 1fr);
-  box-shadow: none;
-}
-
-.collection-list[data-ertip-collection-view="list"] .table {
-  --row-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-}
-
-.collection-list[data-ertip-collection-view="grid"] .table {
-  --list-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-}
-
-.collection-list:is(
-    [data-ertip-collection-view="list"],
-    [data-ertip-collection-view="cards"],
-    [data-ertip-collection-view="grid"]
-  )
-  .table {
-  table {
-    display: block;
-    width: 100%;
-  }
-
-  thead:not(:focus-within) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  tbody {
-    display: grid;
-    grid-template-columns: var(--list-columns);
-    gap: 0.75rem;
-  }
-
-  tbody tr {
-    display: grid;
-    grid-template-columns: var(--row-columns);
-    align-content: start;
-    gap: 0.75rem;
-    min-width: 0;
-    padding: 1rem;
-    border: 1px solid var(--ertip-admin-border);
-    border-radius: var(--ertip-admin-radius);
-    background: var(--ertip-admin-panel);
-  }
-
-  td {
-    display: block;
-    min-width: 0;
-    padding: 0;
-    overflow-wrap: anywhere;
-  }
-
-  td:not([data-utility])::before {
-    display: block;
-    margin-bottom: 0.2rem;
-    color: var(--ertip-admin-muted);
-    font-size: var(--ertip-admin-caption-size);
-    content: attr(data-label);
-  }
-
-  td[data-primary] {
-    font-weight: 650;
-  }
-}
-
-.collection-list[data-ertip-collection-view="cards"] .table {
-  --list-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  --row-columns: repeat(2, minmax(0, 1fr));
-
-  td[data-primary] {
-    grid-row: 1;
-    grid-column: 1;
-    font-size: 1.12rem;
-  }
-
-  td[data-utility] {
-    grid-row: 1;
-    grid-column: 2;
-    justify-self: end;
-  }
-
-  td[data-primary]::before { display: none; }
-}
-
 .ertip-edit-overview__stats,
 .ertip-product-overview__stats {
   display: grid;
@@ -225,15 +129,13 @@
 }
 
 .ertip-product-workspace svg,
-.ertip-settings-grid svg,
-.ertip-page-map svg {
+.ertip-settings-grid svg {
   color: var(--ertip-admin-primary);
 }
 
 .ertip-studio__stats strong,
 .ertip-product-workspace strong,
-.ertip-settings-grid strong,
-.ertip-page-map strong {
+.ertip-settings-grid strong {
   color: var(--theme-text);
   font-weight: 700;
 }
@@ -248,54 +150,10 @@
 
 .ertip-studio__stats small,
 .ertip-product-workspace small,
-.ertip-settings-grid small,
-.ertip-page-map small {
+.ertip-settings-grid small {
   color: var(--ertip-admin-muted);
   font-size: var(--ertip-admin-caption-size);
   font-weight: 650;
-}
-
-.ertip-page-map {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-  gap: 0.65rem;
-  margin-top: 0.85rem;
-}
-
-.ertip-page-map__item,
-.ertip-page-map__empty {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0.55rem;
-  border: 1px solid var(--ertip-admin-border);
-  border-radius: calc(var(--ertip-admin-radius) - 2px);
-  background: var(--ertip-admin-panel);
-  padding: 0.7rem;
-}
-
-.ertip-page-map__item > span {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 999px;
-  background: var(--ertip-admin-primary);
-  color: var(--ertip-admin-on-primary);
-  font-size: var(--ertip-admin-caption-size);
-  font-weight: 700;
-}
-
-.ertip-page-map__item div {
-  display: grid;
-  min-width: 0;
-}
-
-.ertip-page-map__item strong,
-.ertip-page-map__item small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .ertip-array-row-label,

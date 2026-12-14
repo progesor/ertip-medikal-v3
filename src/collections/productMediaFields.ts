@@ -191,7 +191,7 @@ export const presentationFields: Field[] = [
     label: "Yakın çekimleri göster",
     admin: {
       description:
-        "Genel bir yakın çekim seçin veya Varyantlar ve Stok sekmesinde her seçeneğe ayrı bir görsel ekleyin. Fotoğraf yoksa düğme gösterilmez.",
+        "Genel bir yakın çekim seçin veya Seçenekler sekmesinde her seçeneğe ayrı bir görsel ekleyin. Fotoğraf yoksa düğme gösterilmez.",
     },
   },
   upload("closeUpImage", "Genel yakın çekim", {

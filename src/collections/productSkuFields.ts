@@ -193,7 +193,7 @@ export function enhanceProductFields(fields: Field[]): Field[] {
     return {
       ...field,
       tabs: field.tabs.map((tab) => {
-        if (tab.label !== "Varyantlar ve Stok") return tab;
+        if (!tab.fields.some(item => "name" in item && item.name === "variants")) return tab;
 
         return {
           ...tab,
