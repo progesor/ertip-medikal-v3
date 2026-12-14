@@ -1,3 +1,4 @@
+import { technicalDepartment } from "../../src/lib/catalog/inquiry";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { payloadLocalization, siteLocales } from "../../src/lib/i18n/config";
@@ -13,6 +14,8 @@ test("language matching respects region, weights and disabled preferences", () =
   assert.equal(getPreferredLocaleFromAcceptLanguage("pt;q=0,es-MX;q=0.8"), "es");
   assert.equal(getPreferredLocaleFromAcceptLanguage("fr,en-US;q=0.9,pt;q=0.5"), "en");
   assert.equal(payloadLocalization.defaultLocale, "tr");
+  assert.equal(technicalDepartment(["Vendas", "Suporte técnico"]), 1);
+  assert.equal(technicalDepartment(["Ventas", "Asistencia técnica"]), 1);
 });
 
 test("all locales retain internal routes and only whitelisted state", () => {

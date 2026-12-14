@@ -16,7 +16,7 @@ export function contactHref(locale: SiteLocale, sku?: string | null) {
 }
 
 export function technicalDepartment(topics: string[]) {
-  const index = topics.findIndex(label => /teknik|technical|technik|support/i.test(label));
+  const index = topics.findIndex(label => /teknik|technical|technik|support|t[ée]cnic[oa]|suporte|soporte/i.test(label));
   return index >= 0 ? index : 0;
 }
 

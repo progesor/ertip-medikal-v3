@@ -1,3 +1,4 @@
+import * as migration_20261214_161300_catalog_terms from './20261214_161300_catalog_terms';
 import * as migration_20261214_155009_storefront_content from './20261214_155009_storefront_content';
 import * as migration_20260727_101107_production_baseline from './20260727_101107_production_baseline';
 import * as migration_20260727_131359_image_optimization_settings from './20260727_131359_image_optimization_settings';
@@ -257,5 +258,10 @@ export const migrations = [
     up: migration_20261214_155009_storefront_content.up,
     down: migration_20261214_155009_storefront_content.down,
     name: '20261214_155009_storefront_content'
+  },
+  {
+    up: migration_20261214_161300_catalog_terms.up,
+    down: migration_20261214_161300_catalog_terms.down,
+    name: '20261214_161300_catalog_terms'
   },
 ];

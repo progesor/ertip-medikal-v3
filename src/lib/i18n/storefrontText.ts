@@ -2,6 +2,10 @@ import type { SiteLocale } from "./config";
 
 // Interface labels outside the CMS-managed text groups. Pairs are pt-BR, es.
 const labels: Record<string, [string, string]> = {
+  "Close": ["Fechar","Cerrar"],
+  "Selection": ["Seleção","Selección"],
+  "All products": ["Todos os produtos","Todos los productos"],
+  "Unsubscribe": ["Cancelar inscrição","Cancelar suscripción"],
   "Standard": ["Padrão","Estándar"],
   "Width": ["Largura","Ancho"],
   "Height": ["Altura","Alto"],
