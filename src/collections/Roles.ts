@@ -89,7 +89,11 @@ export const Roles: CollectionConfig = {
       required: true,
       unique: true,
       maxLength: 90,
-      admin: { placeholder: "Örn. Ürün sorumlusu", condition: (data) => data?.systemKey !== "editor" },
+      // An admin condition would also make this required column nullable in Postgres.
+      admin: {
+        placeholder: "Örn. Ürün sorumlusu",
+        components: { Field: "/components/admin/RoleMatrix#RoleNameField" },
+      },
     },
     {
       name: "description",

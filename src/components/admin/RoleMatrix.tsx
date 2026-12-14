@@ -1,8 +1,8 @@
 "use client";
-import { useField, useFormFields } from "@payloadcms/ui";
+import { TextField, useField, useFormFields } from "@payloadcms/ui";
 import { useId, useState } from "react";
 import { Check, Info, LockKeyhole, ShieldCheck, WandSparkles } from "lucide-react";
-import type { JSONFieldClientProps } from "payload";
+import type { JSONFieldClientProps, TextFieldClientProps } from "payload";
 import {
   actions,
   actionLabel,
@@ -15,6 +15,11 @@ import {
   type Grants,
   type Resource,
 } from "@/access/rolePolicy";
+
+export function RoleNameField(props: TextFieldClientProps) {
+  const system = useFormFields(([fields]) => fields.systemKey?.value);
+  return system === "editor" ? null : <TextField {...props} />;
+}
 
 export function RoleMatrix({ path, readOnly }: JSONFieldClientProps) {
   const { value, setValue, disabled, errorMessage, showError } = useField<Grants>({ path });

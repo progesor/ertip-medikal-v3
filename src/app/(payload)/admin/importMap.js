@@ -50,6 +50,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ContactOverview as ContactOverview_09b648ea85b88a478badceecaa3104da } from '../../../components/admin/ContactOverview'
 import { MaskedAccessCodeCell as MaskedAccessCodeCell_eaf81d43e0bebff327adac4dab6c4b1d } from '../../../components/admin/DownloadLogCells'
+import { RoleNameField as RoleNameField_b21a7d6578da0250bcba01ae90292e89 } from '../../../components/admin/RoleMatrix'
 import { RoleMatrix as RoleMatrix_b21a7d6578da0250bcba01ae90292e89 } from '../../../components/admin/RoleMatrix'
 import { RoleGuide as RoleGuide_0269f38f6008cfc31112eebddce10c58 } from '../../../components/admin/RoleGuide'
 import { UserRolePicker as UserRolePicker_68c51a8aa6ca1eeb509d2af4635d0ceb } from '../../../components/admin/UserRolePicker'
@@ -122,6 +123,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/ContactOverview#ContactOverview": ContactOverview_09b648ea85b88a478badceecaa3104da,
   "/components/admin/DownloadLogCells#MaskedAccessCodeCell": MaskedAccessCodeCell_eaf81d43e0bebff327adac4dab6c4b1d,
+  "/components/admin/RoleMatrix#RoleNameField": RoleNameField_b21a7d6578da0250bcba01ae90292e89,
   "/components/admin/RoleMatrix#RoleMatrix": RoleMatrix_b21a7d6578da0250bcba01ae90292e89,
   "/components/admin/RoleGuide#RoleGuide": RoleGuide_0269f38f6008cfc31112eebddce10c58,
   "/components/admin/UserRolePicker#UserRolePicker": UserRolePicker_68c51a8aa6ca1eeb509d2af4635d0ceb,
