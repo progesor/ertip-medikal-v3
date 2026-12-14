@@ -1388,9 +1388,13 @@ export interface Page {
               | null;
             quickContact?: {
               /**
-               * Boşsa site ayarlarındaki telefon kullanılır.
+               * Boşsa site ayarlarında seçili dil için kayıtlı telefon kullanılır.
                */
               phone?: string | null;
+              /**
+               * Yalnızca bu dilde gösterilir. Tek telefon için boş bırakın.
+               */
+              secondPhone?: string | null;
               /**
                * Boşsa site ayarlarındaki e-posta kullanılır.
                */
@@ -2821,6 +2825,7 @@ export interface PagesSelect<T extends boolean = true> {
                 | T
                 | {
                     phone?: T;
+                    secondPhone?: T;
                     email?: T;
                     descriptionText?: T;
                   };

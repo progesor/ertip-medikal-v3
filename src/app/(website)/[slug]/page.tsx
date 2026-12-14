@@ -82,15 +82,10 @@ export default async function DynamicPage({ params, searchParams }: Args) {
 
   const site = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || process.env.NEXT_PUBLIC_SERVER_URL?.trim())?.replace(/\/$/, "");
   const previewStandard = site === "https://ertip.progesor.net" && (await searchParams).view === "standard";
-  const blocks = [...(page.layout ?? [])];
-  // On the contact page, lead with a way to reach the team before the map.
-  if (slug === "contact" && blocks[0]?.blockType === "location" && blocks[1]?.blockType === "contactForm") {
-    blocks.unshift(...blocks.splice(1,1));
-  }
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <RenderBlocks
-        blocks={blocks}
+        blocks={page.layout}
         context={{
           pageTitle: page.title,
           pageDesign: previewStandard ? "standard" : page.pageDesign,

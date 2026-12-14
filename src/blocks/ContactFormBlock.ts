@@ -33,7 +33,19 @@ export const ContactFormBlock: Block = {
             type: "group",
             label: "Hızlı İletişim Bilgileri (Sol Panel)",
             fields: [
-                { name: "phone", type: "text", label: "Telefon", admin: { description: "Boşsa site ayarlarındaki telefon kullanılır." } },
+                {
+                    type: "row",
+                    fields: [
+                        {
+                            name: "phone", type: "text", label: "Telefon",
+                            admin: { width: "50%", description: "Boşsa site ayarlarında seçili dil için kayıtlı telefon kullanılır." },
+                        },
+                        {
+                            name: "secondPhone", type: "text", label: "İkinci telefon (isteğe bağlı)",
+                            admin: { width: "50%", description: "Yalnızca bu dilde gösterilir. Tek telefon için boş bırakın." },
+                        },
+                    ],
+                },
                 { name: "email", type: "text", label: "E-posta", admin: { description: "Boşsa site ayarlarındaki e-posta kullanılır." } },
                 { name: "descriptionText", type: "textarea", label: "Sertifikalar bağlantısı açıklaması (isteğe bağlı)" },
             ],

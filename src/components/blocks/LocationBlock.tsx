@@ -1,5 +1,6 @@
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
+import { createPhoneHref } from "@/lib/contact/phones";
 import type { LocationBlockProps, LocationItem, LocationLayoutMode } from "@/types/location";
 
 type LocationLabels = {
@@ -12,11 +13,6 @@ type LocationLabels = {
 
 function readText(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
-
-function createPhoneHref(phone: string) {
-  const normalized = phone.replace(/[^\d+]/g, "");
-  return normalized ? `tel:${normalized}` : undefined;
 }
 
 function createMapHref(location: LocationItem) {
@@ -220,8 +216,8 @@ function resolveLayoutMode(mode: LocationLayoutMode | null | undefined, count: n
 export async function LocationBlock({
   title,
   layoutMode = "auto",
-  locations, anchor,
-}: LocationBlockProps & { anchor?: string }) {
+  locations, anchor, first, pageTitle,
+}: LocationBlockProps & { anchor?: string; first?: boolean; pageTitle?: string }) {
   if (!locations?.length) return null;
 
   const locale = await getRequestLocale();
@@ -242,15 +238,17 @@ export async function LocationBlock({
           openMap: "Haritada Aç",
         };
   const resolvedLayout = resolveLayoutMode(layoutMode, locations.length);
+  const Heading = first ? "h1" : "h2";
 
   return (
-    <section id={anchor} className="scroll-mt-20 bg-surface-muted/50 pb-12 pt-4 md:pb-20 md:pt-8">
+    <section id={anchor} className={`scroll-mt-20 bg-surface-muted/50 pb-12 md:pb-20 ${first ? "pt-9 md:pt-14 lg:pt-16" : "pt-4 md:pt-8"}`}>
       <div className="container mx-auto max-w-7xl px-4">
+        {first && !title && pageTitle && <h1 className="sr-only">{pageTitle}</h1>}
         {title && (
-          <h2 className="mb-7 text-balance text-center text-2xl font-bold tracking-tight text-text-main md:mb-10 md:text-4xl">
+          <Heading className="mb-7 text-balance text-center text-2xl font-bold tracking-tight text-text-main md:mb-10 md:text-4xl">
             {title}
             <span aria-hidden className="mx-auto mt-5 block h-1.5 w-20 rounded-full bg-primary" />
-          </h2>
+          </Heading>
         )}
 
         {resolvedLayout === "single-column" && (

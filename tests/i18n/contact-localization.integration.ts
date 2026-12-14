@@ -29,8 +29,10 @@ try {
     sql`SELECT to_regclass('public.site_settings') AS existing`,
   );
   assert.equal(existing.rows[0].existing, null, "Test database must be empty");
+  const phoneMigration = migrations.findIndex(m => m.name === "20261210_100948_localized_contact_phones");
+  assert.ok(phoneMigration > 0);
   await payload.db.migrate({
-    migrations: migrations.slice(0, -1) as unknown as Migration[],
+    migrations: migrations.slice(0, phoneMigration) as unknown as Migration[],
   });
   await payload.db.drizzle.execute(sql`
     INSERT INTO media (id, filename) VALUES (1, 'contact-test.svg');
@@ -108,6 +110,7 @@ try {
             },
           ],
         },
+        { blockType: "contactForm", quickContact: { phone: "" } },
       ],
     },
   });
@@ -139,6 +142,7 @@ try {
             },
           ],
         },
+        { blockType: "contactForm", quickContact: { phone: "+44 20 1111 1111", secondPhone: "+44 20 2222 2222" } },
       ],
     },
   });
@@ -148,6 +152,10 @@ try {
   assert.ok(english.layout?.length);
   assert.equal(turkish.layout[0].blockType, "location");
   assert.equal(english.layout[0].blockType, "location");
+  assert.equal(english.layout[1].blockType, "contactForm");
+  assert.equal(turkish.layout[1].blockType, "contactForm");
+  assert.equal(english.layout[1].quickContact?.secondPhone, "+44 20 2222 2222");
+  assert.ok(!turkish.layout[1].quickContact?.secondPhone);
   if (
     turkish.layout[0].blockType !== "location" ||
     english.layout[0].blockType !== "location"
@@ -181,6 +189,9 @@ try {
   const layout = structuredClone(english.layout);
   if (layout[0].blockType !== "location") throw new Error("Missing location");
   layout[0].locations![0].additionalPhones!.push({ phone: "+44 20 3333 3333" });
+  assert.equal(layout[1].blockType, "contactForm");
+  layout[1].quickContact = { secondPhone: "+44 20 3333 3333" };
+  layout.reverse();
   await payload.update({
     collection: "pages",
     id: page.id,
@@ -190,10 +201,11 @@ try {
   });
   const draft = await readPage("en", true);
   assert.ok(draft.layout?.length);
-  assert.equal(draft.layout[0].blockType, "location");
-  if (draft.layout[0].blockType !== "location")
-    throw new Error("Missing draft location");
-  assert.equal(draft.layout[0].locations?.[0].additionalPhones?.length, 2);
+  assert.equal(draft.layout[0].blockType, "contactForm");
+  assert.equal(draft.layout[0].quickContact?.secondPhone, "+44 20 3333 3333");
+  assert.equal(draft.layout[1].blockType, "location");
+  assert.equal(draft.layout[1].locations?.[0].additionalPhones?.length, 2);
+  assert.deepEqual((await readPage("en")).layout, english.layout);
   assert.deepEqual((await readPage("tr")).layout, updatedTurkish.layout);
   console.log(
     "PASS: migration preserves contact data; locale phones, email and WhatsApp are independent; multiple phones and drafts round-trip without changing Turkish.",

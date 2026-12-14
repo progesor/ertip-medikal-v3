@@ -3,24 +3,20 @@ import Link from "next/link";
 import { getPagePath, localizeInternalHref } from "@/lib/i18n/routing";
 import React from "react";
 import { getPublicFooterSettings } from "@/lib/i18n/publicFooter";
+import { quickContactPhones } from "@/lib/contact/phones";
+import type { Page } from "@/payload-types";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { ArrowDown, ArrowUpRight, Mail, MapPin, PhoneCall, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Mail, MapPin, PhoneCall, ShieldCheck } from "lucide-react";
 
 function readText(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-function findPrivacyLink(settings: any) {
-  const links = Array.isArray(settings?.footer?.bottomLinks)
-    ? settings.footer.bottomLinks
-    : [];
-
-  const privacyLink = links.find((link: any) => {
+function findPrivacyLink(settings: Awaited<ReturnType<typeof getPublicFooterSettings>>) {
+  return settings.footer?.bottomLinks?.find(link => {
     const label = readText(link?.label)?.toLocaleLowerCase("tr-TR") || "";
     return label.includes("kvkk") || label.includes("aydınlatma") || label.includes("data protection") || label.includes("privacy") || label.includes("gizlilik");
   });
-
-  return privacyLink;
 }
 
 export async function ContactFormBlock({
@@ -31,22 +27,31 @@ export async function ContactFormBlock({
   quickContact,
   showCertificates = true,
   locationAnchor,
+  locationAbove,
   formId = "contact-form",
   first,
-}: any) {
+}: Extract<NonNullable<Page["layout"]>[number], { blockType: "contactForm" }> & {
+  locationAnchor?: string;
+  locationAbove?: boolean;
+  formId?: string;
+  first?: boolean;
+}) {
   const locale = await getRequestLocale();
   const en = locale === "en";
   const settings = await getPublicFooterSettings(locale);
 
   const Heading = first ? "h1" : "h2";
-  const phone = readText(quickContact?.phone) || readText(settings?.contact?.phone);
+  const Direction = locationAbove ? ArrowUp : ArrowDown;
+  const phones = quickContactPhones(quickContact, settings.contact?.phone);
   const email = readText(quickContact?.email) || readText(settings?.contact?.email);
   const privacyLink = findPrivacyLink(settings);
   const privacyHref = readText(privacyLink?.url);
-  const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
-
   const direct = [
-    { icon: PhoneCall, label: en ? "Support line" : "Destek hattı", text: phone, href: phoneHref },
+    ...phones.map((phone, index) => ({
+      ...phone,
+      icon: PhoneCall,
+      label: index === 0 ? (en ? "Support line" : "Destek hattı") : (en ? "Alternative line" : "Alternatif hat"),
+    })),
     { icon: Mail, label: en ? "Corporate email" : "Kurumsal e-posta", text: email, href: email && `mailto:${email}` },
   ];
   const note = readText(quickContact?.descriptionText);
@@ -62,7 +67,7 @@ export async function ContactFormBlock({
               {description || (en ? "Contact us about products, distribution or technical support."
                 : "Ürünler, bayilik veya teknik destek için ekibimize ulaşın.")}
             </p>
-            <div className="mt-6 grid gap-3 empty:hidden sm:grid-cols-2 lg:mt-9 lg:grid-cols-1 lg:gap-5">
+            <div className="mt-6 grid gap-3 empty:hidden sm:grid-cols-2 sm:max-lg:[&>a:last-child:nth-child(odd)]:col-span-2 lg:mt-9 lg:grid-cols-1 lg:gap-5">
               {direct.map(({ icon: Icon, label, text, href }) => href && text ? (
                 <a key={href} href={href} className="group flex min-w-0 items-center gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm transition hover:border-primary/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-0.5 xl:gap-5 xl:p-6">
                   <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground xl:size-14">
@@ -80,7 +85,7 @@ export async function ContactFormBlock({
               <a href={locationAnchor} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary underline-offset-4 hover:underline lg:mt-4">
                 <MapPin className="size-5" aria-hidden />
                 {en ? "Address and hours" : "Adres ve çalışma saatleri"}
-                <ArrowDown className="size-4" aria-hidden />
+                <Direction className="size-4" aria-hidden />
               </a>
             )}
           </div>
@@ -104,7 +109,7 @@ export async function ContactFormBlock({
           <div aria-hidden className="mb-6 mt-3 h-1.5 w-12 rounded-full bg-primary md:mb-8" />
           <ContactForm
             idPrefix={formId}
-            departments={departments}
+            departments={departments ?? undefined}
             privacyLabel={readText(privacyLink?.label)}
             privacyHref={privacyHref ? localizeInternalHref(privacyHref, locale) : undefined}
           />

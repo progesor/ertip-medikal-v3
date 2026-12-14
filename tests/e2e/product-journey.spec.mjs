@@ -171,16 +171,27 @@ test("document search and language filters work together and reset", async ({ pa
   await expect(documents).toHaveCount(21);
 });
 
-test("direct contact links are visible before scrolling on mobile", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 710 });
-  await page.goto("/tr/contact");
-  const main = page.getByRole("main");
-  await expect(main.locator('a[href^="tel:"]').first()).toBeInViewport();
-  await expect(main.locator('a[href^="mailto:"]').first()).toBeInViewport();
-  const address = main.getByRole("link", { name: "Adres ve çalışma saatleri" });
-  await expect(address).toBeInViewport();
-  const destination = await address.getAttribute("href");
-  expect(destination).toMatch(/^#.+/);
-  await address.click();
-  await expect(page.locator(destination)).toBeInViewport();
-});
+for (const locale of ["tr", "en"]) {
+  test(`mobile contact links follow the page sections (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 710 });
+    await page.goto(`/${locale}/contact`);
+    const main = page.getByRole("main");
+    const contact = main.locator("section:has(#contact-form)");
+    const locations = main.locator("#locations");
+    await expect(main.locator("h1")).toHaveCount(1);
+    const sections = main.locator("section#locations, section:has(#contact-form)");
+    await expect(sections.first().locator("h1")).toHaveCount(1);
+    const locationAbove = (await sections.first().getAttribute("id")) === "locations";
+    const phones = contact.locator('a[href^="tel:"]');
+    await expect(phones.first()).toBeVisible();
+    const numbers = await phones.evaluateAll(links => links.map(link => link.getAttribute("href")));
+    expect(new Set(numbers).size).toBe(numbers.length);
+    for (const number of numbers) expect(number).toMatch(/^tel:\+?\d+$/);
+    await expect(contact.locator('a[href^="mailto:"]').first()).toBeVisible();
+    const address = contact.getByRole("link", { name: locale === "tr" ? "Adres ve çalışma saatleri" : "Address and hours" });
+    await expect(address).toHaveAttribute("href", "#locations");
+    await expect(address.locator(locationAbove ? ".lucide-arrow-up" : ".lucide-arrow-down")).toHaveCount(1);
+    await address.click();
+    await expect(locations).toBeInViewport();
+  });
+}

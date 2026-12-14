@@ -127,7 +127,8 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "logoSlider":
         return <LogoSliderBlock key={key} {...props} />;
       case "location":
-        return <LocationBlock key={key} {...props} anchor={index === office ? "locations" : undefined} />;
+        return <LocationBlock key={key} {...props} first={index === 0} pageTitle={context?.pageTitle}
+          anchor={index === office ? "locations" : undefined} />;
       case "team":
         return <TeamBlock key={key} {...props} />;
       case "newsletter":
@@ -142,7 +143,8 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "contactForm":
         return <ContactFormBlock key={key} {...props} first={index === 0}
           formId={index === firstForm ? "contact-form" : `contact-form-${index}`}
-          locationAnchor={office >= 0 ? "#locations" : undefined} />;
+          locationAnchor={office >= 0 ? "#locations" : undefined}
+          locationAbove={office >= 0 && office < index} />;
       case "newsFeed":
         return <NewsFeedBlock key={key} {...props} isHome={context?.isHome} />;
       default:
