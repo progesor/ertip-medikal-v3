@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useUiDictionary } from "@/providers/SiteLocaleProvider";
+import { filmPlaybackUrl } from "@/lib/catalog/film-playback";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Play, Plus, X } from "lucide-react";
@@ -177,8 +178,8 @@ export function FilmButton({ locale, film, title, href, label, compact = false }
             </button>
           </div>
           <video aria-label={title} className="min-h-0 max-h-[70dvh] w-full bg-black object-contain" autoPlay muted playsInline controls>
-            {film.portrait && <source media="(max-width: 767px) and (orientation: portrait)" src={film.portrait} />}
-            <source src={film.landscape} />
+            {film.portrait && <source media="(max-width: 767px) and (orientation: portrait)" src={filmPlaybackUrl(film.portrait)} />}
+            <source src={filmPlaybackUrl(film.landscape)} />
           </video>
           <div className="flex shrink-0 flex-col items-stretch gap-3 p-3 sm:flex-row sm:items-center sm:px-5">
             {film.caption && <p className="max-h-[16dvh] overflow-y-auto text-pretty text-xs font-normal leading-relaxed opacity-90 sm:text-sm">{film.caption}</p>}

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowRight, Check, Play, ScanSearch, X } from "lucide-react";
 import { useSiteLocale } from "@/providers/SiteLocaleProvider";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
+import { filmPlaybackUrl } from "@/lib/catalog/film-playback";
 import type { CatalogVariant, CloseUpPhoto, ProductFilm } from "@/types/product-presentation";
 
 type Detail = CatalogVariant & { detailPhoto: NonNullable<CatalogVariant["detailPhoto"]> };
@@ -100,8 +101,8 @@ export function ProductMedia({ film, general, rows, selected, select, title }: {
           {view === "film" && film && <>
             <video playsInline controls muted autoPlay preload="none" aria-label={filmLabel}
               className="max-h-[70dvh] w-full bg-black object-contain">
-              {film.portrait && <source src={film.portrait} media="(max-width: 767px) and (orientation: portrait)" />}
-              <source src={film.landscape} />
+              {film.portrait && <source src={filmPlaybackUrl(film.portrait)} media="(max-width: 767px) and (orientation: portrait)" />}
+              <source src={filmPlaybackUrl(film.landscape)} />
               <a href={film.landscape}>{filmLabel}</a>
             </video>
             {film.caption && <p className="px-4 py-3 text-xs leading-relaxed text-text-muted sm:px-6 sm:text-sm">

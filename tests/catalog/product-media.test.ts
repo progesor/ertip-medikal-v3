@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import sharp from "sharp";
+import { filmPlaybackUrl, isFilmFilename } from "../../src/lib/catalog/film-playback";
 import { catalogCover, productMedia, publicGallery, publicPhoto } from "../../src/lib/catalog/product-media";
 import photos from "../../src/lib/catalog/showroom.json";
 import samples from "../../scripts/catalog-assets/films.json";
@@ -11,6 +12,19 @@ const asset = {
   createdAt: "", updatedAt: "",
 };
 const promoFilm = { ...asset, id: 12, url: "/api/media/file/film.mp4", mimeType: "video/mp4", caption: "Description" };
+
+test("playback preserves signed and external URLs and only routes CMS video filenames", () => {
+  const origin = "https://example.org";
+  assert.equal(filmPlaybackUrl(promoFilm.url), "/api/product-film?file=film.mp4");
+  assert.equal(filmPlaybackUrl(origin + "/api/media/file/Ert%C4%B1p%20EN.webm", origin),
+    "/api/product-film?file=Ert%C4%B1p%20EN.webm");
+  for (const url of [origin + promoFilm.url, promoFilm.url + "?signature=x", asset.url, "/showroom/film.mp4"]) {
+    assert.equal(filmPlaybackUrl(url, "https://different.example"), url);
+  }
+  for (const name of [null, "", "../film.mp4", "movie.mp4/file.mp4", "poster.jpg", "file.pdf"]) {
+    assert.equal(isFilmFilename(name), false);
+  }
+});
 
 test("catalog and search respect cover overrides, removal and protected media", () => {
   const card = { ...asset, id: 10, url: "/api/media/file/card.webp" };
