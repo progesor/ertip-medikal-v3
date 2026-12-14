@@ -61,7 +61,7 @@ export async function ProfileCover({ block, pageTitle, skyline }: {
   const photo = publicPhoto(block.backgroundImage, restricted);
   const mobile = publicPhoto(block.mobileBackgroundImage, restricted);
   const showSkyline = !photo && skyline;
-  const caption = typeof block.backgroundImage === "object" && block.backgroundImage?.caption;
+  const caption = typeof block.backgroundImage === "object" && block.backgroundImage?.caption?.trim();
   const focus = { objectPosition: block.imageFocus || "center" };
   return (
     <section id={block.section?.anchor || undefined} className={styles.cover}>

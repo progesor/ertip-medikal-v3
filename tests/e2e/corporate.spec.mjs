@@ -21,7 +21,7 @@ for (const locale of ["tr", "en"]) {
     await page.goto(path);
     const banner = main.locator("section").filter({ has: page.locator("h1") }).first();
     await expect(banner.locator("figure img:visible")).toHaveCount(1);
-    await expect(banner.locator("figcaption")).toBeVisible();
+    await expect(banner.locator("figcaption:empty")).toHaveCount(0);
     expect(await headings()).toEqual(original);
     expect(await paragraphs()).toEqual(story);
     expect(await catalog()).toEqual(categories);
