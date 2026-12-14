@@ -22,9 +22,7 @@ type ContactFormProps = {
 export function ContactForm({ idPrefix = "contact", departments, privacyHref, privacyLabel }: ContactFormProps) {
   const dictionary = useUiDictionary();
   const en = useSiteLocale() === "en";
-  const supplied = [...new Set(departments?.flatMap(row => row.label?.trim() ? [row.label.trim()] : []))];
-  const topics = supplied.length ? supplied
-    : en ? ["Sales", "Technical support", "Distribution"] : ["Satış", "Teknik destek", "Bayilik"];
+  const topics = [...new Set(departments?.flatMap(row => row.label?.trim() ? [row.label.trim()] : []))];
   const params = useSearchParams();
   const initialCode = contactCode(params.get("sku"));
   const department = params.get("topic") === "technical" ? technicalDepartment(topics) : 0;
@@ -129,15 +127,22 @@ export function ContactForm({ idPrefix = "contact", departments, privacyHref, pr
         </div>
       )}
 
-      <fieldset>
-        <legend className="mb-3 text-sm font-bold text-text-main">{en ? "How can we help?" : "Hangi konuda destek istersiniz?"}</legend>
-        <div className="flex flex-wrap gap-2">
-          {topics.map((topic,i) => <label key={topic} className="cursor-pointer">
-            <input className="peer sr-only" type="radio" name="department" value={topic} defaultChecked={i === department} />
-            <span className="inline-flex min-h-11 items-center rounded-xl border border-border px-3 text-sm font-semibold peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">{topic}</span>
-          </label>)}
+      {topics.length > 0 && (
+        <div className="space-y-2">
+          <label htmlFor={`${idPrefix}-department`} className="text-sm font-bold text-text-main">
+            {dictionary.contact.department}
+          </label>
+          <select
+            key={topics[department]}
+            id={`${idPrefix}-department`}
+            name="department"
+            defaultValue={topics[department]}
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text-main outline-none transition-all focus:border-primary focus:ring-1 focus:ring-ring"
+          >
+            {topics.map(topic => <option key={topic} value={topic}>{topic}</option>)}
+          </select>
         </div>
-      </fieldset>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label

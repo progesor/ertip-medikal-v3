@@ -15,10 +15,10 @@ test("switch from models back to specifications and ask about the selected finis
   await expect(page.getByRole("heading", { name: "Teknik özellikler" })).toBeInViewport();
   await page.getByRole("link", { name: "Ürünü sor" }).click();
   await expect(page.getByLabel("Ürün kodu (isteğe bağlı)")).toHaveValue("CV-15");
-  await expect(page.getByRole("radio", { name: "Teknik destek" })).toBeChecked();
+  await expect(page.locator('select[name="department"]')).toHaveValue("Teknik destek");
   await page.getByRole("link", { name: "Switch to English" }).click();
   await expect(page.getByLabel("Product code (optional)")).toHaveValue("CV-15");
-  await expect(page.getByRole("radio", { name: "Technical support" })).toBeChecked();
+  await expect(page.locator('select[name="department"]')).toHaveValue("Technical support");
 });
 
 test("a chair keeps the selected detail view across CMS colour groups", async ({ page }) => {
@@ -140,11 +140,13 @@ test("document search and language filters work together and reset", async ({ pa
   await page.goto("/en/certificates");
   const main = page.getByRole("main");
   const documents = main.locator('button[aria-haspopup="dialog"]');
-  await expect(documents).toHaveCount(21);
-  await main.getByRole("searchbox", { name: "Search documents" }).fill("ISO13485");
+  await expect(documents.first()).toBeVisible();
+  const total = await documents.count();
+  await expect(documents.filter({ hasText: /Capillus/i })).toHaveCount(0);
+  await main.getByRole("searchbox", { name: "Search documents" }).fill("ISO");
   await main.getByLabel("Document language").selectOption({ label: "English" });
   await expect(documents).toHaveCount(2);
-  await expect(main.getByRole("button", { name: /^ISO 13485.* · English$/ })).toHaveCount(2);
+  await expect(main.getByRole("button", { name: /^ISO (13485|9001) · English$/ })).toHaveCount(2);
   const card = main.getByRole("button", { name: "ISO 13485 · English", exact: true });
   await card.click();
   const dialog = page.getByRole("dialog");
@@ -153,7 +155,7 @@ test("document search and language filters work together and reset", async ({ pa
   await zoom.click();
   await expect(dialog.getByRole("button", { name: "Fit to screen", exact: true })).toBeInViewport();
   await dialog.getByRole("button", { name: "Next certificate" }).click();
-  await expect(dialog).toHaveAccessibleName("ISO 13485 - Capillus LLC · English");
+  await expect(dialog).toHaveAccessibleName("ISO 9001 · English");
   await expect(zoom).toBeEnabled();
   await page.keyboard.press("ArrowLeft");
   await expect(dialog).toHaveAccessibleName("ISO 13485 · English");
@@ -162,13 +164,13 @@ test("document search and language filters work together and reset", async ({ pa
     .evaluate(img => img.getBoundingClientRect().height)).toBeGreaterThan(260);
   await expect(zoom).toBeInViewport();
   await page.setViewportSize({ width: 1280, height: 800 });
-  await dialog.getByRole("button", { name: "2 / 2 · ISO 13485 - Capillus LLC · English" }).click();
-  await expect(dialog).toHaveAccessibleName("ISO 13485 - Capillus LLC · English");
+  await dialog.getByRole("button", { name: "2 / 2 · ISO 9001 · English" }).click();
+  await expect(dialog).toHaveAccessibleName("ISO 9001 · English");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(card).toBeFocused();
   await main.getByRole("button", { name: "Clear filters" }).click();
-  await expect(documents).toHaveCount(21);
+  await expect(documents).toHaveCount(total);
 });
 
 for (const locale of ["tr", "en"]) {

@@ -64,8 +64,8 @@ export async function ContactFormBlock({
               {title || (en ? "Contact us" : "Bize ulaşın")}
             </Heading>
             <p className="mt-4 max-w-prose text-pretty leading-relaxed text-text-muted md:mt-6 md:text-lg">
-              {description || (en ? "Contact us about products, distribution or technical support."
-                : "Ürünler, bayilik veya teknik destek için ekibimize ulaşın.")}
+              {description || (en ? "Contact us about our products or for technical support."
+                : "Ürünlerimiz veya teknik destek için ekibimize ulaşın.")}
             </p>
             <div className="mt-6 grid gap-3 empty:hidden sm:grid-cols-2 sm:max-lg:[&>a:last-child:nth-child(odd)]:col-span-2 lg:mt-9 lg:grid-cols-1 lg:gap-5">
               {direct.map(({ icon: Icon, label, text, href }) => href && text ? (

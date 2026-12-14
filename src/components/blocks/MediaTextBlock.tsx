@@ -98,6 +98,13 @@ const fixedAspectRatios = {
   portrait: "3 / 4",
 } as const;
 
+export function mediaTextRatio(ratio: MediaTextBlockProps["imageRatio"], image: MediaValue) {
+  if (ratio !== "auto") return fixedAspectRatios[ratio || "landscape"];
+  return image && typeof image === "object" && image.width && image.height
+    ? `${image.width} / ${image.height}`
+    : fixedAspectRatios.landscape;
+}
+
 const richTextClasses =
   "space-y-5 text-base leading-8 md:text-lg [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_h2]:pt-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:pt-3 [&_h3]:text-xl [&_h3]:font-bold [&_li]:mb-2 [&_ol]:ml-5 [&_ol]:list-decimal [&_p]:leading-8 [&_ul]:ml-5 [&_ul]:list-disc";
 
@@ -125,21 +132,13 @@ export async function MediaTextBlock({
   const resolvedTheme = theme || "light";
   const resolvedLayoutMode = layoutMode || "split";
   const resolvedColumnRatio = columnRatio || "equal";
-  const resolvedImageRatio = imageRatio || "landscape";
   const resolvedContentWidth = contentWidth || "standard";
   const classes = themeClasses[resolvedTheme];
   const ratio = ratioClasses[resolvedColumnRatio];
   const imageOnRight = imagePosition === "right";
   const isDark = resolvedTheme === "dark";
   const textOnlyCentered = !imageUrl && contentAlignment === "center";
-  const autoAspectRatio =
-    media?.width && media?.height
-      ? `${media.width} / ${media.height}`
-      : fixedAspectRatios.landscape;
-  const aspectRatio =
-    resolvedImageRatio === "auto"
-      ? autoAspectRatio
-      : fixedAspectRatios[resolvedImageRatio];
+  const aspectRatio = mediaTextRatio(imageRatio, media);
 
   const renderHeader = (centered = false) => (
     <div className={centered ? "text-center" : undefined}>

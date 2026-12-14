@@ -24,7 +24,7 @@ export const ContactFormBlock: Block = {
                 components: {
                     RowLabel: "/components/admin/AdminArrayRowLabel#AdminArrayRowLabel",
                 },
-                description: "Kullanıcının formda seçebileceği departmanları belirleyin.",
+                description: "Departmanlar formda bu sırayla listelenir. Listeyi boş bırakırsanız seçim alanı gizlenir.",
             },
             fields: [{ name: "label", type: "text", label: "Departman Adı (Örn: Teknik Servis, İhracat)" }],
         },

@@ -11,6 +11,7 @@ import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import { getHomePath, localizeInternalHref } from "@/lib/i18n/routing";
 import { cn } from "@/lib/utils";
 import { featureIcons } from "./FeaturesBlock";
+import { mediaTextRatio } from "./MediaTextBlock";
 import styles from "./CorporateSections.module.css";
 
 type HeadingProps = {
@@ -93,7 +94,8 @@ export async function ProfileStory({ block }: { block: Section<"mediaText"> }) {
         <div className={styles.headline}><ProfileHeading eyebrow={block.eyebrow} title={block.title} /></div>
         {photo && (
           <div className={styles.portrait}>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface-muted">
+            <div className="relative overflow-hidden rounded-2xl bg-surface-muted"
+              style={{ aspectRatio: block.imageRatio ? mediaTextRatio(block.imageRatio, block.image) : "4 / 5" }}>
               <Image src={photo.url} alt={photo.alt || ""} fill sizes="(min-width: 1280px) 465px, (min-width: 900px) 40vw, 90vw"
                 className={block.imageFit === "contain" ? "object-contain" : "object-cover"} />
             </div>
