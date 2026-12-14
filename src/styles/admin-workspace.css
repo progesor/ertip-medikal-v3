@@ -184,6 +184,31 @@ html[data-theme="dark"] {
 }
 .nav:has(.ep-nav) .nav__header {
   background: var(--ep-deep);
+  & .nav__mobile-close {
+    min-width: 44px;
+    min-height: 44px;
+    color: white;
+    & .hamburger, & .hamburger__close-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--ep-highlight);
+      border-radius: 10px;
+    }
+    & .icon--close-menu { width: 28px; height: 28px; }
+    & .icon--close-menu .stroke { stroke: white; stroke-width: 1.6; }
+    &:focus-visible { outline: 2px solid var(--ep-aqua); }
+  }
+}
+@media (max-width: 800px) {
+  .template-default:has(.nav--nav-open .ep-nav) {
+    overflow-x: clip;
+  }
+  .nav .ep-nav .ep-nav-end {
+    flex-direction: row;
+    align-items: center;
+  }
+  .ep-nav .ep-nav-link { min-height: 44px; }
+  .ep-nav .ep-search input { font-size: 16px; }
 }
 .ep-home {
   background: var(--ep-wash);
