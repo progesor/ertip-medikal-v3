@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/seo/JsonLd";
+import { pageRelations } from "@/lib/catalog/page-relations";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { homeSchema } from "@/lib/seo/structured-data";
 import { getSiteSettings } from "@/lib/i18n/publicFooter";
@@ -41,6 +42,7 @@ const loadHomePage = cache(async (locale: SiteLocale) => {
     where: { slug: { equals: "home" }, _status: { equals: "published" } },
     limit: 1,
     depth: 2,
+    populate: pageRelations,
   });
 
   return docs[0];

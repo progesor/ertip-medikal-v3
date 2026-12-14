@@ -114,6 +114,7 @@ export async function ProductCategoryShowcaseBlock({
       where: { slug: { exists: true } },
       pagination: false,
       depth: 1,
+      select: { title: true, slug: true, parent: true, description: true, image: true },
     }),
     payload.find({
       collection: "products",

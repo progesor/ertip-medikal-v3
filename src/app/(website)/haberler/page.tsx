@@ -1,4 +1,5 @@
 import { publicMetadata } from "@/lib/seo/metadata";
+import { pageRelations } from "@/lib/catalog/page-relations";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { alternates } from "@/lib/i18n/metadata";
 import { getNewsPath } from "@/lib/i18n/routing";
@@ -17,6 +18,7 @@ const loadNewsPage = cache(async (locale: SiteLocale) => {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "pages", locale, fallbackLocale: false, depth: 2, limit: 1,
+    populate: pageRelations,
     where: { slug: { in: ["news", "haberler"] }, _status: { equals: "published" } },
   });
   return docs[0];

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { pageRelations } from "@/lib/catalog/page-relations";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { cmsShareImage } from "@/lib/catalog/share-image";
@@ -32,6 +33,7 @@ const loadPage = cache(async (locale: SiteLocale, slug: string) => {
     },
     limit: 1,
     depth: 2,
+    populate: pageRelations,
   });
 
   const page = docs[0];

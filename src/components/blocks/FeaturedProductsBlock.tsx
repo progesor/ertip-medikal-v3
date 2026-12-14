@@ -2,6 +2,7 @@ import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
+import { pageRelations } from "@/lib/catalog/page-relations";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
@@ -41,6 +42,7 @@ export async function FeaturedProductsBlock({
         slug: { exists: true },
       },
       sort: "-updatedAt",
+      select: pageRelations.products,
       limit: 4,
       depth: 1,
     });
@@ -55,6 +57,7 @@ export async function FeaturedProductsBlock({
         slug: { exists: true },
       },
       sort: "-createdAt",
+      select: pageRelations.products,
       limit: 4,
       depth: 1,
     });
