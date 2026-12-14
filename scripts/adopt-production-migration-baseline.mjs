@@ -47,9 +47,16 @@ const LOCALIZED_EDITORIAL_SCHEMA = {
   site_settings_locales: ["_parent_id", "_locale", "footer_copyright"],
 };
 
+const ROLE_SCHEMA = {
+  users: ["access_role_id"],
+  roles: ["id", "system_key", "name", "grants", "page_scope"],
+  roles_rels: ["parent_id", "path", "pages_id"],
+};
+
 const ALL_SCHEMA_TABLES = [
   ...new Set([
     ...Object.keys(COMMON_REQUIRED_SCHEMA),
+    ...Object.keys(ROLE_SCHEMA),
     ...Object.keys(LEGACY_EDITORIAL_SCHEMA),
     ...Object.keys(LOCALIZED_EDITORIAL_SCHEMA),
   ]),
@@ -122,6 +129,14 @@ async function verifyPayloadSchema(client) {
 
   const problems = [...commonProblems, ...editorialProblems];
 
+  // Allow the original and current schema generations, but reject partial role migrations.
+  const hasRoles = columnsByTable.has("roles") || columnsByTable.has("roles_rels") ||
+    columnsByTable.get("users")?.has("access_role_id");
+  if (hasRoles) {
+    problems.push(...collectSchemaProblems(columnsByTable, ROLE_SCHEMA));
+    if (!isLocalizedSchema) problems.push("custom roles require a localized schema");
+  }
+
   if (isLocalizedSchema) {
     const localeEnum = await client.query(`
       SELECT enumlabel
@@ -133,7 +148,8 @@ async function verifyPayloadSchema(client) {
       ORDER BY enumsortorder
     `);
     const localeValues = localeEnum.rows.map((row) => row.enumlabel);
-    if (localeValues.join(",") !== "tr,en") {
+    const locales = localeValues.join(",");
+    if (locales !== "tr,en,pt-br,es" && (hasRoles || locales !== "tr,en")) {
       problems.push(
         `unexpected _locales values: ${localeValues.join(",") || "<missing>"}`,
       );
@@ -150,7 +166,8 @@ async function verifyPayloadSchema(client) {
     ORDER BY enumsortorder
   `);
   const roleValues = roleEnum.rows.map((row) => row.enumlabel);
-  if (roleValues.join(",") !== "admin,editor") {
+  const expectedRoles = hasRoles ? "admin,editor,custom" : "admin,editor";
+  if (roleValues.join(",") !== expectedRoles) {
     problems.push(
       `unexpected enum_users_role values: ${roleValues.join(",") || "<missing>"}`,
     );

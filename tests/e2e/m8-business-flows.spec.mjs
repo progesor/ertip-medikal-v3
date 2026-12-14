@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+async function languageOption(page, label, target) {
+  const control = page.getByRole("banner").locator(`summary[aria-label="${label}"]`);
+  const menu = control.locator("..");
+  const link = menu.getByRole("link", { name: target, exact: true });
+  // Native details can open before hydration finishes. The route effect closes
+  // it on mount, so wait for the selected destination to be available.
+  await expect(async () => {
+    if ((await menu.getAttribute("open")) === null) await control.click();
+    await expect(link).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 10000 });
+  return link;
+}
+
 test.describe("M8 business-flow hardening", () => {
   test("rewritten locale routes hydrate without client errors", async ({ page }) => {
     const errors = [];
@@ -50,11 +63,14 @@ test.describe("M8 business-flow hardening", () => {
     await page.goto("/tr/urunler");
     await expect(page.getByRole("button", { name: "Mobil menüyü aç" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Switch to English" }).click();
+    const english = await languageOption(page, "Dil seçin · Türkçe", "English");
+    await expect(english).toHaveAttribute("href", "/en/products");
+    await english.click();
 
     await expect(page).toHaveURL(/\/en\/products$/);
     await expect(page.getByRole("button", { name: "Open mobile menu" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Türkçeye geç" })).toBeVisible();
+    const turkish = await languageOption(page, "Choose language · English", "Türkçe");
+    await expect(turkish).toHaveAttribute("href", "/tr/products");
   });
 
   test("locale switch follows the current route after client navigation", async ({ page }) => {
@@ -63,8 +79,8 @@ test.describe("M8 business-flow hardening", () => {
     await page.getByRole("banner").getByRole("link", { name: "Teklif Sepeti" }).click();
     await expect(page).toHaveURL(/\/tr\/quote-cart$/);
 
-    const switchToEnglish = page.getByRole("link", { name: "Switch to English" });
-    await expect(switchToEnglish).toBeVisible();
+    const switchToEnglish = await languageOption(page, "Dil seçin · Türkçe", "English");
+    await expect(switchToEnglish).toHaveAttribute("href", "/en/quote-cart");
     await switchToEnglish.click();
 
     await expect(page).toHaveURL(/\/en\/quote-cart$/);
