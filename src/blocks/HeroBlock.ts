@@ -8,10 +8,10 @@ export const HeroBlock: Block = {
     {
       name: "eyebrow",
       type: "text",
-      label: "Küçük Üst Başlık (Opsiyonel)",
+      label: "Üst başlık (isteğe bağlı)",
     },
     { name: "heading", type: "text", required: true, label: "Ana Başlık" },
-    { name: "subheading", type: "textarea", label: "Alt Başlık / Açıklama" },
+    { name: "subheading", type: "textarea", label: "Alt başlık veya açıklama" },
     {
       name: "backgroundImage",
       type: "upload",
@@ -36,7 +36,7 @@ export const HeroBlock: Block = {
         {
           name: "height",
           type: "select",
-          label: "Hero Yüksekliği",
+          label: "Kapak yüksekliği",
           defaultValue: "standard",
           options: [
             { label: "Kompakt", value: "compact" },
@@ -112,7 +112,7 @@ export const HeroBlock: Block = {
     {
       name: "showBreadcrumb",
       type: "checkbox",
-      label: "İç Sayfalarda Breadcrumb Göster",
+      label: "İç sayfalarda sayfa yolunu göster",
       defaultValue: false,
     },
     {

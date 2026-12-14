@@ -1,18 +1,30 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useDocumentInfo, useFormFields, useLocale } from "@payloadcms/ui";
-import { CheckCircle2, CircleDashed, ExternalLink, Package } from "lucide-react";
+import {
+  Boxes,
+  Eye,
+  Files,
+  Images,
+  CheckCircle2,
+  CircleDashed,
+  ExternalLink,
+  Package,
+} from "lucide-react";
+import { ProductDraft } from "./ProductDraft";
 import Image from "next/image";
 import { isSiteLocale, localeInfo } from "@/lib/i18n/config";
 import { getProductsPath } from "@/lib/i18n/routing";
 import { useMediaThumbnails } from "./useMediaThumbnails";
 
 export function ProductEditOverview() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [preview, setPreview] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const { code } = useLocale();
   const locale = isSiteLocale(code) ? code : "tr";
-  const { versionCount, hasPublishedDoc } = useDocumentInfo();
+  const { hasPublishedDoc } = useDocumentInfo();
   const info = useFormFields(([fields]) => {
     const text = (name: string) => String(fields[name]?.value || "").trim();
     const count = (name: string) => {
@@ -51,7 +63,7 @@ export function ProductEditOverview() {
       selector: ".ertip-description",
     },
   ];
-  function jump({ tab, selector }: (typeof checks)[number]) {
+  function jump({ tab, selector }: { tab: string; selector: string }) {
     const root = panel.current?.closest("form");
     if (!root) return;
     const button = Array.from(root.querySelectorAll<HTMLButtonElement>(".tabs-field__tab-button")).find(
@@ -63,46 +75,95 @@ export function ProductEditOverview() {
       if (!field) return;
       const focus = field.matches("textarea,input,button")
         ? field
-        : field.querySelector<HTMLElement>("textarea,input:not([type=hidden]),button");
+        : (field.querySelector<HTMLElement>("textarea,input:not([type=hidden])") ??
+          field.querySelector<HTMLElement>("button:not(:disabled)"));
       focus?.focus({ preventScroll: true });
       field.scrollIntoView({ block: "center" });
     });
   }
+  const ready = checks.filter((c) => c.ready).length;
   return (
-    <section className="ep-product" ref={panel} aria-label="Ürün özeti">
+    <section className="ep-product studio-product" ref={panel} aria-label="Ürün özeti">
       <div className="ep-product-head">
-        <span className="ep-photo">
+        <button
+          className="ep-photo"
+          type="button"
+          aria-label="Ana görseli düzenle"
+          onClick={() => jump(checks[2])}
+        >
           {photo ? (
-            <Image src={photo} width={96} height={80} unoptimized alt="" />
+            <Image src={photo} width={136} height={98} unoptimized alt="" />
           ) : (
             <Package size={28} />
           )}
-        </span>
-        <div>
+        </button>
+        <div className="studio-product-summary">
           <small>
-            {[
-              localeInfo[locale].label,
-              info.sku,
-              info.featured && "Öne çıkan",
-              versionCount ? versionCount + " sürüm" : "",
-            ]
+            {[localeInfo[locale].label, info.sku, info.featured && "Öne çıkan"]
               .filter(Boolean)
               .join(" · ")}
           </small>
           <h2>{info.title || "Yeni ürün"}</h2>
-          <small>
-            {info.variants} varyant · {info.gallery} galeri görseli · {info.docs} belge
-          </small>
+          <div className="studio-metrics">
+            <button
+              type="button"
+              onClick={() => jump({ tab: "Görseller", selector: "#field-gallery" })}
+            >
+              <Images size={15} />
+              {info.gallery + (info.image ? 1 : 0)} görsel
+            </button>
+            <button
+              type="button"
+              onClick={() => jump({ tab: "Seçenekler", selector: "#field-variants" })}
+            >
+              <Boxes size={15} />
+              {info.variants} varyant
+            </button>
+            <button
+              type="button"
+              onClick={() => jump({ tab: "Belgeler ve ölçüler", selector: "#field-publicDocs" })}
+            >
+              <Files size={15} />
+              {info.docs} belge
+            </button>
+          </div>
         </div>
-        {hasPublishedDoc && info.slug && (
-          <a target="_blank" rel="noreferrer" href={getProductsPath(locale, info.slug)}>
-            Sitede aç <ExternalLink size={14} />
-          </a>
-        )}
+        <div className="studio-product-actions">
+          <button
+            type="button"
+            className="studio-action"
+            onClick={() => {
+              setPreview(true);
+              dialog.current?.showModal();
+            }}
+          >
+            <Eye size={16} />
+            Ön izleme
+          </button>
+          {hasPublishedDoc && info.slug && (
+            <a target="_blank" rel="noreferrer" href={getProductsPath(locale, info.slug)}>
+              Sitede aç <ExternalLink size={14} />
+            </a>
+          )}
+        </div>
       </div>
       <div className="ep-checks">
         <strong>
-          İçerik kontrolü {checks.filter((c) => c.ready).length}/{checks.length}
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" aria-hidden>
+            <circle cx="12" cy="12" r="9" stroke="var(--ep-line)" strokeWidth="3.2" />
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              pathLength="5"
+              strokeDasharray={ready + " 5"}
+              transform="rotate(-90 12 12)"
+            />
+          </svg>
+          İçerik kontrolü {ready}/{checks.length}
         </strong>
         {checks.map((item) => (
           <button key={item.label} type="button" onClick={() => jump(item)} data-ready={item.ready}>
@@ -111,6 +172,14 @@ export function ProductEditOverview() {
           </button>
         ))}
       </div>
+      <dialog
+        ref={dialog}
+        aria-label="Ürün ön izlemesi"
+        className="ep-preview"
+        onClose={() => setPreview(false)}
+      >
+        {preview && <ProductDraft close={() => dialog.current?.close()} />}
+      </dialog>
     </section>
   );
 }

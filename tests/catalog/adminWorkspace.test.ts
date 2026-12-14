@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ServerProps } from "payload";
+import type { Field, ServerProps } from "payload";
+import { HeroBlock } from "../../src/blocks/HeroBlock";
+import { ContactFormBlock } from "../../src/blocks/ContactFormBlock";
+import { organizeBlockFields } from "../../src/lib/admin/editorLayout";
 import { workspaceAccess } from "../../src/access/workspace";
 import { Pages } from "../../src/collections/Pages";
 import { Products } from "../../src/collections/ProductsWithSkuEngine";
@@ -51,4 +54,56 @@ test("product tabs keep SKU controls inside the variants section", () => {
   assert.ok(
     section?.fields.some((f) => f.type === "collapsible" && f.label === "Otomatik ürün kodu ayarları"),
   );
+});
+
+function dataPaths(fields: Field[], prefix = ""): string[] {
+  return fields
+    .flatMap((field): string[] => {
+      if (field.type === "tabs")
+        return field.tabs.flatMap((tab) => {
+          assert.ok(!("name" in tab), "Editor tabs must not add a key to localized content");
+          return dataPaths(tab.fields, prefix);
+        });
+      const path = "name" in field && field.name ? prefix + field.name : prefix;
+      if ("fields" in field) return dataPaths(field.fields, path === prefix ? prefix : path + ".");
+      return [path + ":" + field.type];
+    })
+    .sort();
+}
+
+test("module sections preserve field paths, nested arrays and groups", () => {
+  for (const [block, labels] of [
+    [HeroBlock, ["İçerik", "Medya", "Bağlantılar", "Görünüm"]],
+    [ContactFormBlock, ["İçerik", "Konular", "Hızlı iletişim"]],
+  ] as const) {
+    const paths = dataPaths(block.fields);
+    const organized = organizeBlockFields(block.fields);
+    assert.deepEqual(dataPaths(organized), paths);
+    assert.deepEqual(dataPaths(block.fields), paths);
+    const first = organized[0];
+    assert.ok(first.type === "tabs");
+    assert.deepEqual(
+      first.tabs.map((t) => t.label),
+      labels,
+    );
+  }
+});
+
+test("small modules stay compact and keep custom select components", () => {
+  const fields: Field[] = [
+    { name: "title", type: "text", required: true },
+    {
+      name: "alignment",
+      type: "select",
+      options: ["left", "right"],
+      admin: { components: { Field: "/custom/Alignment" } },
+    },
+    { name: "imagePosition", type: "select", options: ["left", "right"], defaultValue: "left" },
+  ];
+  const [title, custom, styled] = organizeBlockFields(fields);
+  assert.equal(title, fields[0]);
+  assert.equal(custom, fields[1]);
+  assert.ok(styled.type === "select");
+  assert.equal(styled.defaultValue, "left");
+  assert.equal(styled.admin?.components?.Field, "/components/admin/VisualSelector#VisualSelector");
 });

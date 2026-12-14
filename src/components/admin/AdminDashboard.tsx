@@ -1,3 +1,4 @@
+import { StudioArtwork } from "./StudioArtwork";
 import { Gutter } from "@payloadcms/ui";
 import Image from "next/image";
 import Link from "next/link";
@@ -118,6 +119,7 @@ export default async function AdminDashboard(props: ServerProps) {
   return (
     <Gutter className="ep-home">
       <header className="ep-heading">
+        <StudioArtwork prefix="overview" />
         <div>
           <span className="ep-kicker">Genel bakış · {localeInfo[locale].label}</span>
           <h1>{user.firstName ? "Merhaba, " + user.firstName : "Hoş geldiniz"}</h1>

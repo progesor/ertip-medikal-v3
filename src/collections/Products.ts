@@ -180,6 +180,7 @@ export const Products: CollectionConfig = {
 
     {
       type: "tabs",
+      admin: { className: "studio-product-tabs" },
       tabs: [
         {
           label: "Genel",
@@ -269,6 +270,7 @@ export const Products: CollectionConfig = {
                 { label: "Altta", value: "bottom" },
               ],
               admin: {
+                components: { Field: "/components/admin/VisualSelector#VisualSelector" },
                 isClearable: false,
                 description:
                   "Otomatik düzende ana görsel dahil en az üç görsel varsa küçük görseller sağda, iki görsel varsa altta yer alır. Telefonda her zaman altta gösterilir.",
@@ -723,6 +725,19 @@ export const Products: CollectionConfig = {
     },
     // --- YAN BAR (Sidebar) ALANLARI ---
 
+    {
+      name: "editorHeading",
+      type: "ui",
+      admin: {
+        position: "sidebar",
+        components: {
+          Field: {
+            path: "/components/admin/EditorHeading#EditorHeading",
+            clientProps: { title: "Katalog ayarları" },
+          },
+        },
+      },
+    },
     {
       name: "category",
       type: "relationship",

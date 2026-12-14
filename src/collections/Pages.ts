@@ -45,6 +45,7 @@ export const Pages: CollectionConfig = {
   fields: [
     {
       type: "tabs",
+      admin: { className: "studio-page-tabs" },
       tabs: [
         {
           label: "Sayfa İçeriği",
@@ -108,6 +109,19 @@ export const Pages: CollectionConfig = {
         },
       ],
     },
+    {
+      name: "editorHeading",
+      type: "ui",
+      admin: {
+        position: "sidebar",
+        components: {
+          Field: {
+            path: "/components/admin/EditorHeading#EditorHeading",
+            clientProps: { title: "Sayfa ayarları" },
+          },
+        },
+      },
+    },
     slugField("title"),
     {
       name: "pageDesign",
@@ -121,6 +135,7 @@ export const Pages: CollectionConfig = {
       ],
       admin: {
         position: "sidebar",
+        components: { Field: "/components/admin/VisualSelector#VisualSelector" },
         description:
           "Tüm dillerde aynı bölümleri ve içerikleri korur. Kurumsal görünüm bölüm düzenlerini birlikte değiştirir. İstanbul çizimi yalnızca kapakta görsel seçilmediğinde gösterilir. Önceki bölüm ayarlarına dönmek için Standart’ı seçin.",
       },

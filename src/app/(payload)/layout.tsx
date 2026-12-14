@@ -3,6 +3,7 @@ import "@payloadcms/next/css";
 import "@/styles/payload-admin.css";
 import "./admin.css";
 import "@/styles/admin-workspace.css";
+import "@/styles/admin-studio.css";
 import { RootLayout, handleServerFunctions } from "@payloadcms/next/layouts";
 import React from "react";
 

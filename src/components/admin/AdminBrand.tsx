@@ -1,5 +1,8 @@
 import type { ServerProps } from "payload";
 import Link from "next/link";
+import { ArrowUpRight, LockKeyhole } from "lucide-react";
+import { StudioArtwork } from "./StudioArtwork";
+import { LoginTools } from "./LoginTools";
 
 export function AdminLogo() {
   return (
@@ -17,10 +20,31 @@ export function AdminLogo() {
 }
 
 export function AdminLoginHeading({ i18n }: ServerProps) {
+  const english = i18n.language === "en";
   return (
-    <h1 className="ertip-login-heading">
-      {i18n.language === "en" ? "Sign in to your account" : "Hesabınıza giriş yapın"}
-    </h1>
+    <>
+      <aside className="studio-cover">
+        <StudioArtwork prefix="signin" />
+        <div className="studio-cover-title">
+          <AdminIcon />
+          <strong>Ertıp Medikal</strong>
+          <span>{english ? "Content management" : "İçerik yönetim merkezi"}</span>
+        </div>
+        <a href={english ? "/en" : "/tr"} target="_blank" rel="noreferrer">
+          ertip.com <ArrowUpRight size={16} />
+        </a>
+      </aside>
+      <div className="studio-welcome">
+        <span className="studio-access">
+          <LockKeyhole size={24} />
+        </span>
+        <h1>{english ? "Welcome back" : "Hoş geldiniz"}</h1>
+        <p>
+          {english ? "Sign in to manage your website." : "Yönetim paneline erişmek için giriş yapın."}
+        </p>
+      </div>
+      <LoginTools english={english} />
+    </>
   );
 }
 

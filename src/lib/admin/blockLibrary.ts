@@ -1,4 +1,5 @@
 import type { Block } from "payload";
+import { organizeBlockFields } from "./editorLayout";
 
 const cover = "Kapak ve tanıtım";
 const content = "Metin ve görseller";
@@ -247,9 +248,17 @@ export function withPreview(block: Block): Block {
   const { group, label, url } = blockInfo(block.slug);
   return {
     ...block,
+    fields: organizeBlockFields(block.fields),
     labels: { singular: label, plural: block.labels?.plural || label },
     admin: {
       ...block.admin,
+      components: {
+        ...block.admin?.components,
+        Label: {
+          path: "/components/admin/AdminBlockRowLabel#AdminBlockRowLabel",
+          clientProps: { kind: block.slug },
+        },
+      },
       group,
       images: { ...block.admin?.images, thumbnail: { url, alt: label } },
     },

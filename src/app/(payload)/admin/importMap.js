@@ -3,6 +3,7 @@ import { ProductEditOverview as ProductEditOverview_518c93856b07622e92047c77b25d
 import { ProductTitleCell as ProductTitleCell_f39a3ec76b51f65f3faaf8a9a0089e08 } from '../../../components/admin/ProductListCells'
 import { MarkdownEditor as MarkdownEditor_0d02660a52a6d77227b43bb8fbabb167 } from '../../../components/admin/MarkdownEditor'
 import { SpecRowLabel as SpecRowLabel_ec41670ca22349b6e293b43001df200d } from '../../../components/admin/ArrayRowLabels'
+import { VisualSelector as VisualSelector_2c406166d4f05c6b2eeaf5e6a4cdc815 } from '../../../components/admin/VisualSelector'
 import { GalleryRowLabel as GalleryRowLabel_ec41670ca22349b6e293b43001df200d } from '../../../components/admin/ArrayRowLabels'
 import { GalleryChoice as GalleryChoice_9fde575eacbe5054607525a83545a498 } from '../../../components/admin/GalleryChoice'
 import { GalleryRow as GalleryRow_9fde575eacbe5054607525a83545a498 } from '../../../components/admin/GalleryChoice'
@@ -14,6 +15,7 @@ import { VariantRowLabel as VariantRowLabel_ec41670ca22349b6e293b43001df200d } f
 import { PackagingRowLabel as PackagingRowLabel_ec41670ca22349b6e293b43001df200d } from '../../../components/admin/ArrayRowLabels'
 import { DocumentRowLabel as DocumentRowLabel_ec41670ca22349b6e293b43001df200d } from '../../../components/admin/ArrayRowLabels'
 import { AccessCodeRowLabel as AccessCodeRowLabel_ec41670ca22349b6e293b43001df200d } from '../../../components/admin/ArrayRowLabels'
+import { EditorHeading as EditorHeading_d02b246978af790b3c60b952dbd8aab4 } from '../../../components/admin/EditorHeading'
 import { ProductCategoryFilter as ProductCategoryFilter_9e86ddf401c1cc38c05945e913026966 } from '../../../components/admin/ProductCategoryFilter'
 import { CollectionViewControls as CollectionViewControls_6f31e140d2db6ec622024d66c8318545 } from '../../../components/admin/CollectionViewControls'
 import { ProductExportCenter as ProductExportCenter_b1c8045d592d5d0e4a1a8a21c09a686f } from '../../../components/admin/product-export/ProductExportCenter'
@@ -22,6 +24,7 @@ import { GenericEditOverview as GenericEditOverview_4db186538cf6cfc3513ba6fff92e
 import { MediaUsagePanel as MediaUsagePanel_a0ecd4a6d9fa772c4c71a28442483f51 } from '../../../components/admin/MediaUsagePanel'
 import { PageBuilderStudio as PageBuilderStudio_cfa49b16cbc9a5b323068d3463302516 } from '../../../components/admin/PageBuilderStudio'
 import { AdminArrayRowLabel as AdminArrayRowLabel_40b20e4e32bf7e756ec2219b88ff080b } from '../../../components/admin/AdminArrayRowLabel'
+import { AdminBlockRowLabel as AdminBlockRowLabel_b487e9d0210c53c75048a21f109ec7ba } from '../../../components/admin/AdminBlockRowLabel'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -69,6 +72,7 @@ export const importMap = {
   "/components/admin/ProductListCells#ProductTitleCell": ProductTitleCell_f39a3ec76b51f65f3faaf8a9a0089e08,
   "/components/admin/MarkdownEditor#MarkdownEditor": MarkdownEditor_0d02660a52a6d77227b43bb8fbabb167,
   "/components/admin/ArrayRowLabels#SpecRowLabel": SpecRowLabel_ec41670ca22349b6e293b43001df200d,
+  "/components/admin/VisualSelector#VisualSelector": VisualSelector_2c406166d4f05c6b2eeaf5e6a4cdc815,
   "/components/admin/ArrayRowLabels#GalleryRowLabel": GalleryRowLabel_ec41670ca22349b6e293b43001df200d,
   "/components/admin/GalleryChoice#GalleryChoice": GalleryChoice_9fde575eacbe5054607525a83545a498,
   "/components/admin/GalleryChoice#GalleryRow": GalleryRow_9fde575eacbe5054607525a83545a498,
@@ -80,6 +84,7 @@ export const importMap = {
   "/components/admin/ArrayRowLabels#PackagingRowLabel": PackagingRowLabel_ec41670ca22349b6e293b43001df200d,
   "/components/admin/ArrayRowLabels#DocumentRowLabel": DocumentRowLabel_ec41670ca22349b6e293b43001df200d,
   "/components/admin/ArrayRowLabels#AccessCodeRowLabel": AccessCodeRowLabel_ec41670ca22349b6e293b43001df200d,
+  "/components/admin/EditorHeading#EditorHeading": EditorHeading_d02b246978af790b3c60b952dbd8aab4,
   "/components/admin/ProductCategoryFilter#ProductCategoryFilter": ProductCategoryFilter_9e86ddf401c1cc38c05945e913026966,
   "/components/admin/CollectionViewControls#CollectionViewControls": CollectionViewControls_6f31e140d2db6ec622024d66c8318545,
   "/components/admin/product-export/ProductExportCenter#ProductExportCenter": ProductExportCenter_b1c8045d592d5d0e4a1a8a21c09a686f,
@@ -88,6 +93,7 @@ export const importMap = {
   "/components/admin/MediaUsagePanel#MediaUsagePanel": MediaUsagePanel_a0ecd4a6d9fa772c4c71a28442483f51,
   "/components/admin/PageBuilderStudio#PageBuilderStudio": PageBuilderStudio_cfa49b16cbc9a5b323068d3463302516,
   "/components/admin/AdminArrayRowLabel#AdminArrayRowLabel": AdminArrayRowLabel_40b20e4e32bf7e756ec2219b88ff080b,
+  "/components/admin/AdminBlockRowLabel#AdminBlockRowLabel": AdminBlockRowLabel_b487e9d0210c53c75048a21f109ec7ba,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

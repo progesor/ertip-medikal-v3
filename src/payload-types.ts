@@ -692,13 +692,6 @@ export interface Page {
              * Masaüstünde video seçtiğinizde mobil cihazlarda ve azaltılmış hareket tercihinde gösterilecek kareyi yükleyin.
              */
             mobileBackgroundImage?: (number | null) | Media;
-            height?: ('compact' | 'standard' | 'large' | 'screen') | null;
-            contentAlignment?: ('left' | 'center' | 'right') | null;
-            contentWidth?: ('compact' | 'standard' | 'wide') | null;
-            theme?: ('primary' | 'dark' | 'light') | null;
-            overlayOpacity?: ('low' | 'medium' | 'high') | null;
-            imageFocus?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
-            showBreadcrumb?: boolean | null;
             buttons?:
               | {
                   label: string;
@@ -707,9 +700,16 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            height?: ('compact' | 'standard' | 'large' | 'screen') | null;
+            contentAlignment?: ('left' | 'center' | 'right') | null;
+            contentWidth?: ('compact' | 'standard' | 'wide') | null;
+            theme?: ('primary' | 'dark' | 'light') | null;
+            overlayOpacity?: ('low' | 'medium' | 'high') | null;
+            imageFocus?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+            showBreadcrumb?: boolean | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -728,13 +728,6 @@ export interface Page {
             title: string;
             description?: string | null;
             image: number | Media;
-            buttonText?: string | null;
-            /**
-             * Dil öneki otomatik eklenir.
-             */
-            buttonLink?: string | null;
-            filmProduct?: (number | null) | Product;
-            filmLabel?: string | null;
             /**
              * Konum, görselin sol üst köşesinden yüzde olarak ölçülür. Başlık ve görsel boşsa ürün kaydı kullanılır.
              */
@@ -750,6 +743,13 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            filmProduct?: (number | null) | Product;
+            filmLabel?: string | null;
+            buttonText?: string | null;
+            /**
+             * Dil öneki otomatik eklenir.
+             */
+            buttonLink?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'productScene';
@@ -759,11 +759,6 @@ export interface Page {
             eyebrow?: string | null;
             title?: string | null;
             description?: string | null;
-            buttonText?: string | null;
-            /**
-             * Dil öneki otomatik eklenir.
-             */
-            buttonLink?: string | null;
             /**
              * Sıralamayı sürükleyerek değiştirin. Geniş görünümde her ürün kendi bandında yer alır.
              */
@@ -775,6 +770,11 @@ export interface Page {
               showFilm?: boolean | null;
               id?: string | null;
             }[];
+            buttonText?: string | null;
+            /**
+             * Dil öneki otomatik eklenir.
+             */
+            buttonLink?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'productStage';
@@ -845,7 +845,7 @@ export interface Page {
             headingAlignment?: ('left' | 'center') | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -884,6 +884,12 @@ export interface Page {
              * Görsel seçilmezse blok otomatik olarak gelişmiş bir metin bölümüne dönüşür.
              */
             image?: (number | null) | Media;
+            /**
+             * Kısa bir kurumsal mesaj veya önemli bilgi için kullanılır.
+             */
+            highlight?: string | null;
+            buttonText?: string | null;
+            buttonLink?: string | null;
             layoutMode?: ('disclosure' | 'split' | 'wrap') | null;
             columnRatio?: ('mediaOneThird' | 'equal' | 'mediaTwoThird') | null;
             imagePosition?: ('left' | 'right') | null;
@@ -896,12 +902,6 @@ export interface Page {
             contentWidth?: ('compact' | 'standard' | 'wide' | 'full') | null;
             contentAlignment?: ('left' | 'center') | null;
             theme?: ('light' | 'muted' | 'dark') | null;
-            /**
-             * Kısa bir kurumsal mesaj veya önemli bilgi için kullanılır.
-             */
-            highlight?: string | null;
-            buttonText?: string | null;
-            buttonLink?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'mediaText';
@@ -910,9 +910,6 @@ export interface Page {
             eyebrow?: string | null;
             title?: string | null;
             subtitle?: string | null;
-            layoutMode?: ('alternating' | 'vertical' | 'cards') | null;
-            alignment?: ('center' | 'left') | null;
-            cardStyle?: ('elevated' | 'outlined' | 'minimal') | null;
             items?:
               | {
                   dateLabel: string;
@@ -925,9 +922,12 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            layoutMode?: ('alternating' | 'vertical' | 'cards') | null;
+            alignment?: ('center' | 'left') | null;
+            cardStyle?: ('elevated' | 'outlined' | 'minimal') | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -963,16 +963,16 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            emptyStateText?: string | null;
             cardStyle?: ('overlay' | 'card' | 'minimal') | null;
             imageRatio?: ('4:3' | '3:2' | '16:9' | '1:1' | '3:4') | null;
             alignment?: ('center' | 'left') | null;
             showDescription?: boolean | null;
             showProductCount?: boolean | null;
             includeChildProducts?: boolean | null;
-            emptyStateText?: string | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -1020,6 +1020,9 @@ export interface Page {
              * Video başlamadan önce gösterilecek kapak görseli.
              */
             poster?: (number | null) | Media;
+            caption?: string | null;
+            buttonText?: string | null;
+            buttonLink?: string | null;
             aspectRatio?: ('16:9' | '4:3' | '1:1' | '9:16') | null;
             frameStyle?: ('elevated' | 'outlined' | 'plain') | null;
             alignment?: ('center' | 'left') | null;
@@ -1030,12 +1033,9 @@ export interface Page {
             autoplay?: boolean | null;
             loop?: boolean | null;
             muted?: boolean | null;
-            caption?: string | null;
-            buttonText?: string | null;
-            buttonLink?: string | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -1053,11 +1053,6 @@ export interface Page {
             eyebrow?: string | null;
             title?: string | null;
             subtitle?: string | null;
-            layoutMode?: ('auto' | 'grid' | 'featured' | 'compact') | null;
-            columns?: ('auto' | 'two' | 'three' | 'four') | null;
-            alignment?: ('center' | 'left') | null;
-            cardStyle?: ('elevated' | 'outlined' | 'soft' | 'minimal') | null;
-            iconStyle?: ('boxed' | 'circle' | 'plain') | null;
             features?:
               | {
                   icon?:
@@ -1085,9 +1080,14 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            layoutMode?: ('auto' | 'grid' | 'featured' | 'compact') | null;
+            columns?: ('auto' | 'two' | 'three' | 'four') | null;
+            alignment?: ('center' | 'left') | null;
+            cardStyle?: ('elevated' | 'outlined' | 'soft' | 'minimal') | null;
+            iconStyle?: ('boxed' | 'circle' | 'plain') | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -1141,11 +1141,6 @@ export interface Page {
             eyebrow?: string | null;
             title?: string | null;
             subtitle?: string | null;
-            layoutMode?: ('cards' | 'band' | 'minimal') | null;
-            columns?: ('auto' | 'two' | 'three' | 'four') | null;
-            alignment?: ('center' | 'left') | null;
-            animateValues?: boolean | null;
-            showDividers?: boolean | null;
             stats?:
               | {
                   icon?: ('none' | 'calendar' | 'globe' | 'package' | 'users' | 'award' | 'shield' | 'truck') | null;
@@ -1157,9 +1152,14 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            layoutMode?: ('cards' | 'band' | 'minimal') | null;
+            columns?: ('auto' | 'two' | 'three' | 'four') | null;
+            alignment?: ('center' | 'left') | null;
+            animateValues?: boolean | null;
+            showDividers?: boolean | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -1177,11 +1177,6 @@ export interface Page {
             eyebrow?: string | null;
             title?: string | null;
             subtitle?: string | null;
-            galleryLayout?: ('mosaic' | 'grid' | 'masonry' | 'featured') | null;
-            imageRatio?: ('auto' | 'landscape' | 'wide' | 'square' | 'portrait') | null;
-            alignment?: ('left' | 'center') | null;
-            enableLightbox?: boolean | null;
-            showCaptions?: boolean | null;
             images?:
               | {
                   image: number | Media;
@@ -1190,9 +1185,14 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            galleryLayout?: ('mosaic' | 'grid' | 'masonry' | 'featured') | null;
+            imageRatio?: ('auto' | 'landscape' | 'wide' | 'square' | 'portrait') | null;
+            alignment?: ('left' | 'center') | null;
+            enableLightbox?: boolean | null;
+            showCaptions?: boolean | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -1320,11 +1320,6 @@ export interface Page {
             eyebrow?: string | null;
             title?: string | null;
             subtitle?: string | null;
-            layoutMode?: ('horizontal' | 'timeline' | 'cards') | null;
-            alignment?: ('center' | 'left') | null;
-            connectorStyle?: ('arrows' | 'line' | 'none') | null;
-            showArrows?: boolean | null;
-            animateConnectors?: boolean | null;
             steps?:
               | {
                   stepNumber?: string | null;
@@ -1349,9 +1344,14 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            layoutMode?: ('horizontal' | 'timeline' | 'cards') | null;
+            alignment?: ('center' | 'left') | null;
+            connectorStyle?: ('arrows' | 'line' | 'none') | null;
+            showArrows?: boolean | null;
+            animateConnectors?: boolean | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -1370,9 +1370,6 @@ export interface Page {
             title: string;
             description?: string | null;
             backgroundImage?: (number | null) | Media;
-            layoutMode?: ('card' | 'banner') | null;
-            alignment?: ('left' | 'center') | null;
-            theme?: ('primary' | 'dark' | 'light') | null;
             buttons?:
               | {
                   label: string;
@@ -1384,9 +1381,12 @@ export interface Page {
             trustNote?: string | null;
             buttonText?: string | null;
             buttonLink?: string | null;
+            layoutMode?: ('card' | 'banner') | null;
+            alignment?: ('left' | 'center') | null;
+            theme?: ('primary' | 'dark' | 'light') | null;
             section?: {
               /**
-               * Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.
+               * Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.
                */
               anchor?: string | null;
               background?: ('transparent' | 'light' | 'muted' | 'dark' | 'primary') | null;
@@ -2257,13 +2257,6 @@ export interface PagesSelect<T extends boolean = true> {
               subheading?: T;
               backgroundImage?: T;
               mobileBackgroundImage?: T;
-              height?: T;
-              contentAlignment?: T;
-              contentWidth?: T;
-              theme?: T;
-              overlayOpacity?: T;
-              imageFocus?: T;
-              showBreadcrumb?: T;
               buttons?:
                 | T
                 | {
@@ -2272,6 +2265,13 @@ export interface PagesSelect<T extends boolean = true> {
                     style?: T;
                     id?: T;
                   };
+              height?: T;
+              contentAlignment?: T;
+              contentWidth?: T;
+              theme?: T;
+              overlayOpacity?: T;
+              imageFocus?: T;
+              showBreadcrumb?: T;
               section?:
                 | T
                 | {
@@ -2293,10 +2293,6 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               description?: T;
               image?: T;
-              buttonText?: T;
-              buttonLink?: T;
-              filmProduct?: T;
-              filmLabel?: T;
               points?:
                 | T
                 | {
@@ -2309,6 +2305,10 @@ export interface PagesSelect<T extends boolean = true> {
                     image?: T;
                     id?: T;
                   };
+              filmProduct?: T;
+              filmLabel?: T;
+              buttonText?: T;
+              buttonLink?: T;
               id?: T;
               blockName?: T;
             };
@@ -2319,8 +2319,6 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               description?: T;
-              buttonText?: T;
-              buttonLink?: T;
               items?:
                 | T
                 | {
@@ -2331,6 +2329,8 @@ export interface PagesSelect<T extends boolean = true> {
                     showFilm?: T;
                     id?: T;
                   };
+              buttonText?: T;
+              buttonLink?: T;
               id?: T;
               blockName?: T;
             };
@@ -2400,6 +2400,9 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               content?: T;
               image?: T;
+              highlight?: T;
+              buttonText?: T;
+              buttonLink?: T;
               layoutMode?: T;
               columnRatio?: T;
               imagePosition?: T;
@@ -2409,9 +2412,6 @@ export interface PagesSelect<T extends boolean = true> {
               contentWidth?: T;
               contentAlignment?: T;
               theme?: T;
-              highlight?: T;
-              buttonText?: T;
-              buttonLink?: T;
               id?: T;
               blockName?: T;
             };
@@ -2421,9 +2421,6 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               subtitle?: T;
-              layoutMode?: T;
-              alignment?: T;
-              cardStyle?: T;
               items?:
                 | T
                 | {
@@ -2436,6 +2433,9 @@ export interface PagesSelect<T extends boolean = true> {
                     link?: T;
                     id?: T;
                   };
+              layoutMode?: T;
+              alignment?: T;
+              cardStyle?: T;
               section?:
                 | T
                 | {
@@ -2468,13 +2468,13 @@ export interface PagesSelect<T extends boolean = true> {
                     image?: T;
                     id?: T;
                   };
+              emptyStateText?: T;
               cardStyle?: T;
               imageRatio?: T;
               alignment?: T;
               showDescription?: T;
               showProductCount?: T;
               includeChildProducts?: T;
-              emptyStateText?: T;
               section?:
                 | T
                 | {
@@ -2502,6 +2502,9 @@ export interface PagesSelect<T extends boolean = true> {
               externalUrl?: T;
               videoFile?: T;
               poster?: T;
+              caption?: T;
+              buttonText?: T;
+              buttonLink?: T;
               aspectRatio?: T;
               frameStyle?: T;
               alignment?: T;
@@ -2509,9 +2512,6 @@ export interface PagesSelect<T extends boolean = true> {
               autoplay?: T;
               loop?: T;
               muted?: T;
-              caption?: T;
-              buttonText?: T;
-              buttonLink?: T;
               section?:
                 | T
                 | {
@@ -2532,11 +2532,6 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               subtitle?: T;
-              layoutMode?: T;
-              columns?: T;
-              alignment?: T;
-              cardStyle?: T;
-              iconStyle?: T;
               features?:
                 | T
                 | {
@@ -2549,6 +2544,11 @@ export interface PagesSelect<T extends boolean = true> {
                     link?: T;
                     id?: T;
                   };
+              layoutMode?: T;
+              columns?: T;
+              alignment?: T;
+              cardStyle?: T;
+              iconStyle?: T;
               section?:
                 | T
                 | {
@@ -2608,11 +2608,6 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               subtitle?: T;
-              layoutMode?: T;
-              columns?: T;
-              alignment?: T;
-              animateValues?: T;
-              showDividers?: T;
               stats?:
                 | T
                 | {
@@ -2624,6 +2619,11 @@ export interface PagesSelect<T extends boolean = true> {
                     note?: T;
                     id?: T;
                   };
+              layoutMode?: T;
+              columns?: T;
+              alignment?: T;
+              animateValues?: T;
+              showDividers?: T;
               section?:
                 | T
                 | {
@@ -2644,11 +2644,6 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               subtitle?: T;
-              galleryLayout?: T;
-              imageRatio?: T;
-              alignment?: T;
-              enableLightbox?: T;
-              showCaptions?: T;
               images?:
                 | T
                 | {
@@ -2657,6 +2652,11 @@ export interface PagesSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              galleryLayout?: T;
+              imageRatio?: T;
+              alignment?: T;
+              enableLightbox?: T;
+              showCaptions?: T;
               section?:
                 | T
                 | {
@@ -2778,11 +2778,6 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               subtitle?: T;
-              layoutMode?: T;
-              alignment?: T;
-              connectorStyle?: T;
-              showArrows?: T;
-              animateConnectors?: T;
               steps?:
                 | T
                 | {
@@ -2795,6 +2790,11 @@ export interface PagesSelect<T extends boolean = true> {
                     link?: T;
                     id?: T;
                   };
+              layoutMode?: T;
+              alignment?: T;
+              connectorStyle?: T;
+              showArrows?: T;
+              animateConnectors?: T;
               section?:
                 | T
                 | {
@@ -2816,9 +2816,6 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               description?: T;
               backgroundImage?: T;
-              layoutMode?: T;
-              alignment?: T;
-              theme?: T;
               buttons?:
                 | T
                 | {
@@ -2830,6 +2827,9 @@ export interface PagesSelect<T extends boolean = true> {
               trustNote?: T;
               buttonText?: T;
               buttonLink?: T;
+              layoutMode?: T;
+              alignment?: T;
+              theme?: T;
               section?:
                 | T
                 | {

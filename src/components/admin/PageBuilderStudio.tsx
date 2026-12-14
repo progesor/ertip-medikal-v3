@@ -2,7 +2,7 @@
 
 import { useFormFields } from "@payloadcms/ui";
 import { useRef, useState } from "react";
-import { Blocks, ChevronRight, Eye, Monitor, Pencil, Smartphone, X } from "lucide-react";
+import { Blocks, ListTree, Plus, Eye, Monitor, Pencil, Smartphone, X } from "lucide-react";
 import Image from "next/image";
 import { blockInfo } from "@/lib/admin/blockLibrary";
 import { useMediaThumbnails } from "./useMediaThumbnails";
@@ -70,7 +70,7 @@ function OutlinePreview({ sections, edit }: { sections: Section[]; edit: (i: num
   );
 }
 
-export function PageBuilderStudio() {
+export function PageBuilderStudio({ readOnly }: { readOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -133,47 +133,65 @@ export function PageBuilderStudio() {
       row?.scrollIntoView({ block: "start" });
     });
   }
+  function add() {
+    const controls = panel.current
+      ?.closest("form")
+      ?.querySelectorAll<HTMLButtonElement>(".studio-page-tabs .blocks-field__drawer-toggler");
+    controls?.[controls.length - 1]?.click();
+  }
   return (
     <section className="ep-builder" ref={panel} aria-label="Sayfa düzeni">
       <header>
         <strong>
-          <Blocks size={18} />
-          Sayfa düzeni · {sections.length} bölüm
+          <Blocks size={19} />
+          Sayfa düzeni <span>{sections.length} bölüm</span>
         </strong>
-        {sections.length > 0 && (
-          <button
-            className="ep-primary"
-            type="button"
-            onClick={() => {
-              setOpen(true);
-              dialog.current?.showModal();
-            }}
-          >
-            <Eye size={16} />
-            Ön izleme
-          </button>
-        )}
+        <div className="studio-page-controls">
+          {sections.length > 0 && (
+            <button
+              type="button"
+              className="studio-action"
+              onClick={() => {
+                setOpen(true);
+                dialog.current?.showModal();
+              }}
+            >
+              <Eye size={16} />
+              Ön izleme
+            </button>
+          )}
+          {!readOnly && (
+            <button type="button" className="ep-primary" onClick={add}>
+              <Plus size={16} />
+              Bölüm ekle
+            </button>
+          )}
+        </div>
       </header>
       {sections.length ? (
-        <div className="ep-outline">
-          {sections.map(({ key, type, name, title, items, eyebrow }, i) => {
-            const { label } = blockInfo(type);
-            return (
-              <button key={key} type="button" onClick={() => edit(i)}>
-                <BlockThumbnail type={type} />
-                <span>
-                  <small>
-                    {i + 1} · {label}
-                  </small>
-                  <strong>{name || title || eyebrow || items[0] || label}</strong>
-                </span>
-                <ChevronRight size={15} />
-              </button>
-            );
-          })}
-        </div>
+        <label className="studio-jump">
+          <ListTree size={17} />
+          <select
+            value=""
+            aria-label="Bölüme git"
+            onChange={(e) => {
+              if (e.target.value !== "") edit(Number(e.target.value));
+            }}
+          >
+            <option value="">Bölüme git…</option>
+            {sections.map(({ key, type, name, title, items, eyebrow }, i) => {
+              const label = blockInfo(type).label;
+              return (
+                <option key={key} value={i}>
+                  {i + 1}. {[label, name || title || eyebrow || items[0]].filter(Boolean).join(" · ")}
+                </option>
+              );
+            })}
+          </select>
+          <small>Sıralamayı değiştirmek için bölümleri sürükleyin.</small>
+        </label>
       ) : (
-        <p>“Bölüm ekle” ile görsel kütüphaneden ilk bölümü seçin.</p>
+        <p>İlk bölümü eklemek için kütüphaneden bir düzen seçin.</p>
       )}
       <dialog
         className="ep-preview"

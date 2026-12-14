@@ -15,11 +15,11 @@ export function sectionField(defaults: SectionDefaults = {}): Field {
       {
         name: "anchor",
         type: "text",
-        label: "Bölüm Kimliği / Anchor (Opsiyonel)",
+        label: "Bölüm bağlantısı (isteğe bağlı)",
         admin: {
           placeholder: "ornek-bolum",
           description:
-            "Sayfa içi bağlantılarda kullanılacak benzersiz kimlik. Boşluk kullanmayın.",
+            "Bu bölüme doğrudan bağlantı vermek için boşluksuz bir ad girin. Sayfa adresinin sonuna #ornek-bolum ekleyerek kullanabilirsiniz.",
         },
       },
       {
