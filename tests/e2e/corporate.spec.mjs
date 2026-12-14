@@ -15,7 +15,7 @@ for (const locale of ["tr", "en"]) {
     const original = await headings();
     const story = await paragraphs();
     const categories = await catalog();
-    expect(original.length).toBeGreaterThanOrEqual(7);
+    expect(original).toHaveLength(8);
     expect(story.length).toBeGreaterThan(0);
     expect(categories.length).toBeGreaterThan(0);
     await page.goto(path);

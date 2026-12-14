@@ -195,6 +195,7 @@ export default async function ProductDetailPage({ params }: Args) {
   const { film, closeUp, generalCloseUp, studioGallery } = productMedia(product, ids);
   const optionPhotos = optionGalleryIndex(product, ids);
   const drawings = visibleDrawings(product, ids);
+  const cover = publicPhoto(product.mainImage, ids);
   const productForClient = {
     hasDrawings: drawings.length > 0,
     hasAccessories: accessories.length > 0,
@@ -203,7 +204,9 @@ export default async function ProductDetailPage({ params }: Args) {
     attributes: product.attributes?.map(attribute => presentAttribute(attribute, theme.variantColors)),
     width: product.width, height: product.height, depth: product.depth, weight: product.weight,
     packaging: product.packaging, logisticDisplayPosition: product.logisticDisplayPosition,
-    mainImage: publicPhoto(product.mainImage, ids),
+    mainImage: cover && product.mainImage && typeof product.mainImage === "object"
+      ? { ...cover, width: product.mainImage.width, height: product.mainImage.height }
+      : undefined,
     studioGallery,
     generalCloseUp,
     galleryLayout: product.galleryLayout ?? "auto",

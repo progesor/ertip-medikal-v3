@@ -31,6 +31,7 @@ function focusStyle(image: ProductGalleryImage) {
 
 type ProductGalleryProps = {
   images: ProductGalleryImage[];
+  widePair?: boolean;
   productTitle?: string;
   layout?: Product["galleryLayout"];
 };
@@ -69,7 +70,7 @@ export function ProductGallery({ studioGallery, ...props }: ProductGalleryProps 
   );
 }
 
-function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetails = false }: ProductGalleryProps & {
+function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetails = false, widePair = false }: ProductGalleryProps & {
   landscapeDetails?: boolean;
 }) {
   const opener = useRef<HTMLButtonElement>(null);
@@ -95,6 +96,10 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
   const hasDetailViews = safeImages.some(image => image.focus);
   const right = showGalleryOnRight(layout, safeImages.length);
   const shortColumn = right && safeImages.length < 4;
+  const arrowStyle = cn(
+    "absolute z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-surface/90 text-text-muted opacity-100 shadow-sm backdrop-blur transition md:opacity-0 hover:border-primary hover:text-primary group-hover:opacity-100 focus:opacity-100",
+    widePair ? "bottom-2" : "top-1/2 -translate-y-1/2",
+  );
 
   // Move just the thumbnail strip. Keyboard and arrow navigation must not scroll the page.
   useEffect(() => {
@@ -193,7 +198,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
         : "flex flex-col gap-4"}>
         <div {...swipe} className={cn(
           "product-media group relative overflow-hidden rounded-[var(--radius-xl)] border border-border/80",
-          landscapeDetails ? "aspect-[3/2]" : right && !shortColumn ? "aspect-square" : "aspect-[4/3]",
+          landscapeDetails || widePair ? "aspect-[3/2]" : right && !shortColumn ? "aspect-square" : "aspect-[4/3]",
         )}>
           <button
             type="button"
@@ -214,7 +219,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
               <button
                 type="button"
                 onClick={goToPrevious}
-                className="absolute left-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border/80 bg-surface/90 text-text-muted opacity-100 shadow-sm backdrop-blur transition md:opacity-0 hover:border-primary hover:text-primary group-hover:opacity-100 focus:opacity-100"
+                className={cn(arrowStyle, "left-4")}
                 aria-label={dictionary.gallery.previous}
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -223,7 +228,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
               <button
                 type="button"
                 onClick={goToNext}
-                className="absolute right-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border/80 bg-surface/90 text-text-muted opacity-100 shadow-sm backdrop-blur transition md:opacity-0 hover:border-primary hover:text-primary group-hover:opacity-100 focus:opacity-100"
+                className={cn(arrowStyle, "right-4")}
                 aria-label={dictionary.gallery.next}
               >
                 <ChevronRight className="h-5 w-5" />

@@ -498,6 +498,10 @@ export function ProductView({ product }: any) {
   const selectedPhoto = galleryMatch || (hasColorOptions && mediaVariant === currentVariant)
     ? variantImages[0] : null;
 
+  // A default order code is not an explicit choice of the detail view.
+  const pairedViews = !galleryMatch && !hasColorOptions && product.hideMainImageWhenVariantSelected === false &&
+    mainProductImages.length > 0 && variantImages.length > 0;
+  const coverFirst = pairedViews && !selectedRow;
   const displayedProductImages = useMemo(() => {
     if (galleryMatch) return galleryMatch.images;
     const seenUrls = new Set<string>();
@@ -505,8 +509,9 @@ export function ProductView({ product }: any) {
     const includeMainImage =
       !hasVariantMedia || product.hideMainImageWhenVariantSelected === false;
     const images = [
+      ...(coverFirst ? mainProductImages : []),
       ...variantImages,
-      ...(includeMainImage ? mainProductImages : []),
+      ...(includeMainImage && !coverFirst ? mainProductImages : []),
       ...sharedProductImages,
     ];
 
@@ -517,6 +522,7 @@ export function ProductView({ product }: any) {
       return true;
     });
   }, [
+    coverFirst,
     galleryMatch,
     mainProductImages,
     product.hideMainImageWhenVariantSelected,
@@ -643,13 +649,15 @@ export function ProductView({ product }: any) {
         <div id="product-gallery" className="scroll-mt-24 lg:sticky lg:top-24">
         <ProductGallery
           key={
-            galleryMatch?.images.some(image => image.focus)
+            coverFirst ? "cover" : galleryMatch?.images.some(image => image.focus)
               ? "option-gallery"
               : hasCompleteVariantSelection && currentVariant
                 ? currentVariant.id || currentVariant.sku
                 : "default"
           }
           images={displayedProductImages}
+          widePair={pairedViews && displayedProductImages.length === 2 &&
+            product.mainImage.height > 0 && product.mainImage.width / product.mainImage.height >= 1.49}
           studioGallery={product.studioGallery}
           layout={product.galleryLayout}
           productTitle={

@@ -3,6 +3,18 @@ import { expect, test } from "@playwright/test";
 test.skip(({ baseURL }) => new URL(baseURL).hostname !== "ertip.progesor.net",
   "Uses the published studio frames and reference codes from the staging preview");
 
+test("show the whole product first and open the selected tip on a deep link", async ({ page }) => {
+  await page.goto("/tr/products/ertip-adson-implantation-forceps");
+  const photo = page.locator("#product-gallery .product-media img").first();
+  await expect(photo).toHaveAttribute("src", /ertip-adson-e11-cover/);
+  await page.locator('label:has(input[name="option-0"][value="5"])').click();
+  await page.locator('label:has(input[name="option-1"][value="45°"])').click();
+  await expect(page).toHaveURL(/sku=E11\.01-45/);
+  await expect(photo).toHaveAttribute("src", /ertip-adson-e11-5mm-45/);
+  await page.reload();
+  await expect(photo).toHaveAttribute("src", /ertip-adson-e11-5mm-45/);
+});
+
 test("switch from models back to specifications and ask about the selected finish", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tr/products/comfort-vip-hair-transplant-and-aesthetic-treatment-chair?sku=CV-14");
