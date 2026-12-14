@@ -14,7 +14,7 @@
     "build:deploy": "pnpm build",
     "build:debug": "next build --debug-prerender",
     "build:webpack": "next build --webpack",
-    "start": "pnpm db:migrate && node scripts/staging-punch-films/start.mjs && next start",
+    "start": "pnpm db:migrate && next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
