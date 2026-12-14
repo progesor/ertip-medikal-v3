@@ -1399,7 +1399,7 @@ export interface Page {
             description?: string | null;
             showCertificates?: boolean | null;
             /**
-             * Kullanıcının formda seçebileceği departmanları belirleyin.
+             * Departmanlar formda bu sırayla listelenir. Listeyi boş bırakırsanız seçim alanı gizlenir.
              */
             departments?:
               | {
