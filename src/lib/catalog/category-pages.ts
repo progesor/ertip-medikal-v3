@@ -4,6 +4,18 @@ import { getProductsPath } from "@/lib/i18n/routing";
 type Node = { id: number; parent?: number | { id: number } | null };
 type Member = { category?: (number | { id: number })[] | null };
 
+// A product can be assigned to the whole family as well as its more specific group.
+// Preserve the editor's order among independent groups.
+export function breadcrumbCategory<T extends Node & { title: string; slug?: string | null }>(
+  categories?: (T | number)[] | null,
+) {
+  const available = categories?.filter((c): c is T =>
+    typeof c === "object" && Boolean(c?.slug?.trim() && c.title?.trim()),
+  ) ?? [];
+  const parents = new Set(available.map(c => typeof c.parent === "number" ? c.parent : c.parent?.id));
+  return available.find(c => !parents.has(c.id)) ?? available[0];
+}
+
 export function categoryPath(locale: SiteLocale, slug?: string, page = 1) {
   const params = new URLSearchParams();
   if (slug) params.set("category", slug);

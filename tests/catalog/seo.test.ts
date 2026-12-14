@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { breadcrumbCategory } from "../../src/lib/catalog/category-pages";
 import test from "node:test";
+
 import {
   crawlerRules,
   editorialTitle,
@@ -12,6 +14,14 @@ import {
   serializeSchema,
 } from "../../src/lib/seo/structured-data";
 import { localizeInternalHref } from "../../src/lib/i18n/routing";
+
+test("product breadcrumbs link to the specific group without losing CMS order", () => {
+  const parent = { id: 1, title: "Punch", slug: "punches" };
+  const child = { id: 2, title: "Manual", slug: "manual", parent };
+  assert.equal(breadcrumbCategory([parent, child]), child);
+  assert.equal(breadcrumbCategory([parent, { ...child, slug: "" }]), parent);
+  assert.equal(breadcrumbCategory([12, 13]), undefined);
+});
 
 test("announce only the production sitemap and keep public media crawlable", () => {
   const production = crawlerRules("https://ertip.com");

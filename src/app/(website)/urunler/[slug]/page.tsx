@@ -3,7 +3,7 @@ import type { SiteLocale } from "@/lib/i18n/config";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema } from "@/lib/seo/structured-data";
-import { categoryPath } from "@/lib/catalog/category-pages";
+import { breadcrumbCategory, categoryPath } from "@/lib/catalog/category-pages";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { getThemeSettings } from "@/lib/catalog/theme-settings";
 import { presentAttribute } from "@/lib/catalog/finish-swatch";
@@ -107,11 +107,11 @@ export default async function ProductDetailPage({ params }: Args) {
           inspect: "Detaylı İncele",
         };
   const catalogPath = getProductsPath(locale);
-  const primaryCategory = product.category?.find(c => typeof c === "object" && c.slug && c.title);
+  const primaryCategory = breadcrumbCategory(product.category);
   const breadcrumbItems = [
     { label: labels.catalog, href: catalogPath },
-    ...(typeof primaryCategory === "object" && primaryCategory.slug ? [{
-      label: primaryCategory.title,
+    ...(primaryCategory?.slug ? [{
+      label: primaryCategory.catalogHeading?.trim() || primaryCategory.title,
       href: categoryPath(locale, primaryCategory.slug),
     }] : []),
     { label: product.title },
