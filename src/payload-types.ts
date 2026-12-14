@@ -1629,7 +1629,7 @@ export interface Subscriber {
 export interface Role {
   id: number;
   systemKey?: string | null;
-  name?: string | null;
+  name: string;
   description?: string | null;
   grants:
     | {
