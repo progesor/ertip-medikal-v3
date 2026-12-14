@@ -80,7 +80,11 @@ export async function RenderBlocks({ blocks, context }: RenderBlocksProps) {
       case "actionGuide":
         return <ActionGuide key={key} block={props} />;
       case "hero":
-        if (corporate && !props.backgroundImage && !props.mobileBackgroundImage) {
+        if (corporate && (
+          (!props.backgroundImage && !props.mobileBackgroundImage) ||
+          (props.contentAlignment === "left" && props.theme === "dark" &&
+            props.backgroundImage?.mimeType?.startsWith("image/"))
+        )) {
           return <ProfileCover key={key} block={props} pageTitle={context?.pageTitle} skyline={context?.pageDesign === "istanbul"} />;
         }
         return (

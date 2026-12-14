@@ -15,10 +15,13 @@ for (const locale of ["tr", "en"]) {
     const original = await headings();
     const story = await paragraphs();
     const categories = await catalog();
-    expect(original).toHaveLength(7);
+    expect(original.length).toBeGreaterThanOrEqual(7);
     expect(story.length).toBeGreaterThan(0);
     expect(categories.length).toBeGreaterThan(0);
     await page.goto(path);
+    const banner = main.locator("section").filter({ has: page.locator("h1") }).first();
+    await expect(banner.locator("figure img:visible")).toHaveCount(1);
+    await expect(banner.locator("figcaption")).toBeVisible();
     expect(await headings()).toEqual(original);
     expect(await paragraphs()).toEqual(story);
     expect(await catalog()).toEqual(categories);

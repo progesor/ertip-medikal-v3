@@ -55,10 +55,18 @@ export async function ProfileCover({ block, pageTitle, skyline }: {
   skyline: boolean;
 }) {
   const locale = await getRequestLocale();
+  const restricted = block.backgroundImage
+    ? (await getProtectedMediaSnapshot(await getPayload({ config: configPromise }))).ids
+    : undefined;
+  const photo = publicPhoto(block.backgroundImage, restricted);
+  const mobile = publicPhoto(block.mobileBackgroundImage, restricted);
+  const showSkyline = !photo && skyline;
+  const caption = typeof block.backgroundImage === "object" && block.backgroundImage?.caption;
+  const focus = { objectPosition: block.imageFocus || "center" };
   return (
     <section id={block.section?.anchor || undefined} className={styles.cover}>
-      {skyline && <div aria-hidden className={styles.strait} />}
-      <div className={cn(styles.frame, styles.intro, skyline && styles.withArt)}>
+      {showSkyline && <div aria-hidden className={styles.strait} />}
+      <div className={cn(styles.frame, styles.intro, showSkyline && styles.withArt, photo && styles.photoIntro)}>
         {block.showBreadcrumb && pageTitle && (
           <nav aria-label={locale === "en" ? "Breadcrumb" : "Sayfa yolu"}
             className="flex items-center gap-2 pb-8 text-sm text-white/80 sm:pb-12">
@@ -67,13 +75,25 @@ export async function ProfileCover({ block, pageTitle, skyline }: {
             <span aria-current="page">{pageTitle}</span>
           </nav>
         )}
-        <div className={skyline ? styles.introCopy : "max-w-3xl"}>
+        <div className={skyline || photo ? styles.introCopy : "max-w-3xl"}>
           {block.eyebrow && <p className={styles.kicker}>{block.eyebrow}</p>}
           <h1 className="text-balance text-[clamp(2rem,4.1vw,3.75rem)] font-semibold leading-[1.1] tracking-[-0.04em]">{block.heading}</h1>
           {block.subheading && <p className="mt-5 max-w-xl text-pretty leading-relaxed text-white/95 md:text-lg md:leading-relaxed">{block.subheading}</p>}
           {block.buttons?.length ? <div className="mt-7"><Actions buttons={block.buttons} /></div> : null}
         </div>
       </div>
+      {photo && (
+        <figure className={styles.coverPhoto} data-overlay={block.overlayOpacity}>
+          <Image src={photo.url} alt={photo.alt || ""} fill
+            className={cn("object-cover", mobile && "max-md:hidden")} style={focus}
+            sizes="(max-width: 767px) 100vw, 60vw" loading="eager" fetchPriority="high" />
+          {mobile && (
+            <Image src={mobile.url} alt={mobile.alt || photo.alt || ""} fill className="object-cover md:hidden"
+              sizes="100vw" style={focus} loading="eager" />
+          )}
+          {caption && <figcaption>{caption}</figcaption>}
+        </figure>
+      )}
     </section>
   );
 }

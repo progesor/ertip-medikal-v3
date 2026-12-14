@@ -36,6 +36,33 @@
   width: 52%;
 }
 
+.coverPhoto {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 60%;
+  --blend-end: 50%;
+}
+
+.coverPhoto[data-overlay="low"] { --blend-end: 38%; }
+.coverPhoto[data-overlay="high"] { --blend-end: 62%; }
+
+.coverPhoto img {
+  mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / .12) 17%, black var(--blend-end));
+}
+
+.coverPhoto figcaption {
+  position: absolute;
+  bottom: 1rem;
+  right: clamp(1rem, 3vw, 3rem);
+  font-size: .75rem;
+  line-height: 1.5;
+  color: white;
+  background: rgb(0 0 0 / .62);
+  border-radius: var(--radius);
+  padding: .25rem .625rem;
+}
+
 .kicker {
   display: flex;
   align-items: center;
@@ -200,6 +227,15 @@
 
 @media (max-width: 767px) {
   .intro { padding-block: 1.25rem 2.75rem; }
+  .photoIntro { padding-bottom: 1.25rem; }
+  .coverPhoto {
+    position: relative;
+    width: 100%;
+    height: min(65vw, 21rem);
+  }
+  .coverPhoto img {
+    mask-image: linear-gradient(to bottom, transparent, black 30%);
+  }
   .introCopy { width: auto; }
   .withArt { padding-bottom: min(66vw, 23.5rem); }
   .strait {
