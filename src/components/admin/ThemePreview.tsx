@@ -510,7 +510,7 @@ export default function ThemePreview() {
                     <div style={styles.brand}>
                         <div style={styles.logoMark} />
                         <div>
-                            <p style={styles.brandName}>Ertip Medikal</p>
+                            <p style={styles.brandName}>Ertıp Medikal</p>
                             <p style={styles.brandSub}>Hair Transplant & Medical Instruments</p>
                         </div>
                     </div>

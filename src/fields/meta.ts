@@ -16,7 +16,7 @@ export const metaFields: Field = {
       admin: {
         description:
           "Boş bırakılırsa içeriğin ana başlığı kullanılır. (Önerilen: 50-60 karakter)",
-        placeholder: "Örn: İğnesiz Anestezi Cihazı | Ertip Medikal",
+        placeholder: "Örn: İğnesiz Anestezi Cihazı | Ertıp Medikal",
       },
     },
     {

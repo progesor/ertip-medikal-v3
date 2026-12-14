@@ -24,13 +24,13 @@ const inter = Inter({ subsets: ["latin"] });
 
 const shellMetadata = {
   en: {
-    title: "Ertip Medical | Innovative Medical Solutions",
+    title: "Ertıp Medical | Innovative Medical Solutions",
     description:
-      "Innovative medical devices and professional solutions backed by Ertip Medical's long-standing industry experience.",
+      "Innovative medical devices and professional solutions backed by Ertıp Medical's long-standing industry experience.",
     openGraphLocale: "en_US",
   },
   tr: {
-    title: "Ertip Medikal | Yenilikçi Medikal Çözümler",
+    title: "Ertıp Medikal | Yenilikçi Medikal Çözümler",
     description:
       "Ertıp Medikal’in saç ekim aletlerini, mikromotorlarını ve klinik ekipmanlarını inceleyin. Teknik özelliklere ulaşın ve teklif isteyin.",
     openGraphLocale: "tr_TR",
@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(serverEnv.publicSiteUrl),
     title: {
       default: localized.title,
-      template: "%s | Ertip Medikal",
+      template: "%s | Ertıp Medikal",
     },
     description: localized.description,
     icons: {
@@ -56,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: localized.openGraphLocale,
-      siteName: "Ertip Medikal",
+      siteName: "Ertıp Medikal",
       images: [await cmsShareImage(locale)],
     },
     twitter: {

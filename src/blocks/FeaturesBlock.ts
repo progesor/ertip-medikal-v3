@@ -17,7 +17,7 @@ export const FeaturesBlock: Block = {
       name: "title",
       type: "text",
       label: "Blok Başlığı",
-      admin: { placeholder: "Örn: Neden Ertip Medikal?" },
+      admin: { placeholder: "Örn: Neden Ertıp Medikal?" },
     },
     {
       name: "subtitle",

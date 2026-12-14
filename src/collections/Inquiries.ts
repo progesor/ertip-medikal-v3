@@ -97,7 +97,7 @@ export const Inquiries: CollectionConfig = {
 
               await req.payload.sendEmail({
                 to: receivers.join(","),
-                subject: `YENİ TALEP: ${sanitizeEmailSubject(doc.name)} - Ertip Medikal`,
+                subject: `YENİ TALEP: ${sanitizeEmailSubject(doc.name)} - Ertıp Medikal`,
                 html: htmlContent,
               });
             }

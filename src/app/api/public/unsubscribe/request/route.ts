@@ -105,11 +105,11 @@ export async function POST(request: NextRequest) {
 
       await payload.sendEmail({
         to: email,
-        subject: en ? "Confirm your Ertip Medikal newsletter cancellation" : "Ertip Medikal e-bülten aboneliği iptal onayı",
+        subject: en ? "Confirm your Ertıp Medikal newsletter cancellation" : "Ertıp Medikal e-bülten aboneliği iptal onayı",
         html: `
           <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;line-height:1.6;color:#172033;">
             <h2 style="margin:0 0 16px;">${en ? "Unsubscribe request" : "Abonelikten ayrılma isteği"}</h2>
-            <p>${en ? "Use the link below to unsubscribe from the Ertip Medikal newsletter." : "Ertip Medikal e-bülten aboneliğinizi iptal etmek için aşağıdaki bağlantıyı kullanın."}</p>
+            <p>${en ? "Use the link below to unsubscribe from the Ertıp Medikal newsletter." : "Ertıp Medikal e-bülten aboneliğinizi iptal etmek için aşağıdaki bağlantıyı kullanın."}</p>
             <p style="margin:28px 0;">
               <a href="${safeURL}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#b42318;color:#ffffff;text-decoration:none;font-weight:700;">${en ? "Unsubscribe" : "Aboneliği İptal Et"}</a>
             </p>

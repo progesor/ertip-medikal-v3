@@ -39,8 +39,8 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const finalDesc =
     manualMeta.description ||
     (locale === "en"
-      ? `Ertip Medical corporate information: ${page.title}.`
-      : `Ertip Medikal kurumsal bilgi: ${page.title}.`);
+      ? `Ertıp Medical corporate information: ${page.title}.`
+      : `Ertıp Medikal kurumsal bilgi: ${page.title}.`);
   const ogImage = await cmsShareImage(locale, manualMeta.image);
 
   return {

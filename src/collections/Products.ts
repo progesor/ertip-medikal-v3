@@ -743,12 +743,12 @@ export const Products: CollectionConfig = {
     {
       name: "isOriginalErtipProduct",
       type: "checkbox",
-      label: "Orijinal Ertip Ürünü",
+      label: "Orijinal Ertıp Ürünü",
       defaultValue: true,
       admin: {
         position: "sidebar",
         description:
-          "Ürün sayfasında 'Orijinal Ertip Ürünü' etiketinin gösterilip gösterilmeyeceğini belirler.",
+          "Ürün sayfasında 'Orijinal Ertıp Ürünü' etiketinin gösterilip gösterilmeyeceğini belirler.",
       },
     },
     slugField("title"), // Akıllı URL üretici

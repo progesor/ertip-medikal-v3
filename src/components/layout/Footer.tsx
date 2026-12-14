@@ -106,7 +106,7 @@ export async function Footer() {
                 <div key={column.id || i}>
                   {column.showLogo && logo && (
                     <Link className="inline-flex min-h-11 items-center" href={getHomePath(locale)}>
-                      <Image src={logo} alt={en ? "Ertip Medical" : "Ertıp Medikal"} width={180} height={50} className="h-9 w-auto object-contain md:h-10" />
+                      <Image src={logo} alt={en ? "Ertıp Medical" : "Ertıp Medikal"} width={180} height={50} className="h-9 w-auto object-contain md:h-10" />
                     </Link>
                   )}
                   {column.text && <p className="my-1 max-w-sm text-pretty text-sm leading-relaxed opacity-80 md:my-2">

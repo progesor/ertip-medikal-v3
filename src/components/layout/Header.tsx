@@ -120,7 +120,7 @@ export async function Header() {
   const showLogo = headerSettings.showLogoInHeader === true;
   const showCompanyName = headerSettings.showCompanyNameInHeader !== false;
   const showTagline = headerSettings.showTaglineInHeader !== false;
-  const companyName = headerSettings.headerCompanyName || "Ertip Medikal";
+  const companyName = headerSettings.headerCompanyName || "Ertıp Medikal";
   const tagline = headerSettings.headerTagline || "Medical Instruments";
   const logoVariant = (headerSettings.headerLogoVariant ||
     "auto") as HeaderLogoVariant;

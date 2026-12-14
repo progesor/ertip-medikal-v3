@@ -112,7 +112,7 @@ export const SiteSettings: GlobalConfig = {
                       name: "headerCompanyName",
                       type: "text",
                       label: "Üst menüde firma adı",
-                      defaultValue: "Ertip Medikal",
+                      defaultValue: "Ertıp Medikal",
                       admin: { width: "50%" },
                     },
                     {
@@ -607,7 +607,7 @@ export const SiteSettings: GlobalConfig = {
                   name: "copyright",
                   type: "text",
                   label: "Telif hakkı metni",
-                  defaultValue: "© 2026 Ertip Medikal. Tüm Hakları Saklıdır.",
+                  defaultValue: "© 2026 Ertıp Medikal. Tüm Hakları Saklıdır.",
                 },
               ],
             },

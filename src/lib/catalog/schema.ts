@@ -110,7 +110,7 @@ export const catalogConfigSchema = z.object({
   coverDesign: z
     .object({
       title: z.string().max(150).default(""),
-      eyebrow: z.string().max(80).default("ERTIP MEDIKAL"),
+      eyebrow: z.string().max(80).default("Ertıp Medikal"),
       edition: z.string().max(80).default("PRODUCT COLLECTION"),
       background: z
         .string()
@@ -133,7 +133,7 @@ export const catalogConfigSchema = z.object({
     })
     .default(() => ({
       title: "",
-      eyebrow: "ERTIP MEDIKAL",
+      eyebrow: "Ertıp Medikal",
       edition: "PRODUCT COLLECTION",
       background: "#142330",
       foreground: "#ffffff",
@@ -152,7 +152,7 @@ export const catalogConfigSchema = z.object({
   cover: z.enum(["image", "collage", "type", "none"]).default("image"),
   coverImageId: id.nullable().default(null),
   subtitle: z.string().max(300).default(""),
-  footer: z.string().max(200).default("ERTIP MEDIKAL"),
+  footer: z.string().max(200).default("Ertıp Medikal"),
   backCover: z.boolean().default(true),
   description: z.enum(["short", "none"]).default("short"),
   showSku: z.boolean().default(true),

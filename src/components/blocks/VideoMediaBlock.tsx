@@ -165,7 +165,7 @@ export async function VideoMediaBlock({
       (buttonText && buttonLink),
   );
   const fallbackVideoLabel =
-    locale === "en" ? "Ertip Medical video content" : "Ertip Medikal video içeriği";
+    locale === "en" ? "Ertıp Medical video content" : "Ertıp Medikal video içeriği";
 
   if (!hasPlayableMedia && !hasText) return null;
 

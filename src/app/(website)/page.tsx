@@ -14,14 +14,14 @@ export const dynamic = "force-dynamic";
 
 const homeMetadata = {
   en: {
-    title: "Ertip Medical | Innovative Medical Devices and Solutions",
+    title: "Ertıp Medical | Innovative Medical Devices and Solutions",
     description:
-      "Explore Ertip Medical's medical device portfolio, professional instruments and innovative clinical solutions.",
+      "Explore Ertıp Medical's medical device portfolio, professional instruments and innovative clinical solutions.",
   },
   tr: {
-    title: "Ertip Medikal | Yenilikçi Medikal Cihazlar ve Çözümler",
+    title: "Ertıp Medikal | Yenilikçi Medikal Cihazlar ve Çözümler",
     description:
-      "Ertip Medikal ürün kataloğu, iğnesiz anestezi cihazları, mikro motorlar ve yenilikçi saç ekim teknolojileri.",
+      "Ertıp Medikal ürün kataloğu, iğnesiz anestezi cihazları, mikro motorlar ve yenilikçi saç ekim teknolojileri.",
   },
 } as const;
 

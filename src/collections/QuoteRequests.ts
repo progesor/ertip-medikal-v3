@@ -167,7 +167,7 @@ export const QuoteRequests: CollectionConfig = {
 
               await req.payload.sendEmail({
                 to: receivers.join(","),
-                subject: `YENİ TEKLİF: ${sanitizeEmailSubject(doc.customerName)} - Ertip Medikal`,
+                subject: `YENİ TEKLİF: ${sanitizeEmailSubject(doc.customerName)} - Ertıp Medikal`,
                 html: htmlContent,
               });
             }

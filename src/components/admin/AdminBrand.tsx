@@ -11,7 +11,7 @@ export function AdminLogo() {
         <span />
       </span>
       <span className="ertip-admin-brand__copy">
-        <strong>Ertip Medikal</strong>
+        <strong>Ertıp Medikal</strong>
         <small>İçerik Yönetim Merkezi</small>
       </span>
     </div>
@@ -32,7 +32,7 @@ export function AdminIcon() {
   return (
     <span
       className="ertip-admin-brand ertip-admin-brand--icon"
-      aria-label="Ertip Medikal"
+      aria-label="Ertıp Medikal"
     >
       <span className="ertip-admin-brand__mark" aria-hidden="true">
         <span />

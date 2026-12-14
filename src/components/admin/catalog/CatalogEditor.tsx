@@ -816,7 +816,7 @@ export function CatalogEditor() {
           ) : (
             <div className={styles.empty}>
               <div className={styles.mockPage}>
-                <span>ERTIP</span>
+                <span>Ertıp</span>
                 <strong>
                   Ürünlerinize
                   <br />

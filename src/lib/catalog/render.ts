@@ -58,7 +58,7 @@ export function renderCatalog(
     escape(c.footer) +
     '</span><span class="number"></span></footer>';
   const head =
-    '<div class="page-head"><b>ERTIP</b><span>' +
+    '<div class="page-head"><b>Ertıp</b><span>' +
     escape(snapshot.title) +
     "</span></div>";
   const cover =
@@ -313,7 +313,7 @@ export function renderCatalog(
     (c.backCover
       ? '<template id="back-template"><section class="sheet back" data-color-style="' +
         c.colorStyle +
-        '"><h2>ERTIP</h2><p>' +
+        '"><h2>Ertıp</h2><p>' +
         escape(c.footer) +
         '</p><p class="edition">' +
         escape(snapshot.title) +

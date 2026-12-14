@@ -12,7 +12,7 @@ function getMediaUrl(media: unknown) {
 }
 
 const fallbackIcon = `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ertip Medikal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ertıp Medikal">
   <rect width="64" height="64" rx="14" fill="#075985"/>
   <path d="M18 16h25v8H27v8h14v8H27v8h17v8H18z" fill="#fff"/>
   <path d="M47 12v8h8v6h-8v8h-6v-8h-8v-6h8v-8z" fill="#38bdf8"/>

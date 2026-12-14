@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = await loadNewsPage(locale);
   const title = page?.meta?.title || page?.title || (locale === "en" ? "News and events" : "Haberler ve etkinlikler");
   const description = page?.meta?.description?.trim() || (locale === "en"
-    ? "Explore Ertip Medical’s product news and announcements, along with the exhibitions and hair transplant congresses we have attended."
+    ? "Explore Ertıp Medical’s product news and announcements, along with the exhibitions and hair transplant congresses we have attended."
     : "Ertıp Medikal’in ürün haberlerini ve duyurularını okuyun. Katıldığımız saç ekimi kongrelerini ve fuarları inceleyin.");
   return {
     alternates: alternates(locale, getNewsPath),
@@ -51,8 +51,8 @@ export default async function NewsPage() {
         title={locale === "en" ? "News & Updates" : "Haberler ve Gelişmeler"}
         description={
           locale === "en"
-            ? "Follow Ertip Medical's latest announcements, events and industry developments."
-            : "Ertip Medikal'in güncel duyurularını, etkinliklerini ve sektörel gelişmeleri takip edin."
+            ? "Follow Ertıp Medical's latest announcements, events and industry developments."
+            : "Ertıp Medikal'in güncel duyurularını, etkinliklerini ve sektörel gelişmeleri takip edin."
         }
         limit={50}
         showFilters

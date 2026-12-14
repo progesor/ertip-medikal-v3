@@ -134,7 +134,7 @@ export const serverEnv = Object.freeze({
     port: parsePort(smtpPort || "1025"),
     user: smtpUser,
     pass: smtpPass,
-    fromName: smtpFromName || "Ertip Medikal",
+    fromName: smtpFromName || "Ertıp Medikal",
     fromAddress: validateEmail(
       smtpFromAddress || "iletisim@ertip.com.tr",
     ),

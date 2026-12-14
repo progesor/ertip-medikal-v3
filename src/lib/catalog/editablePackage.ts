@@ -31,7 +31,7 @@ export async function buildEditablePackage(
       page.svg.replace("<!--CATALOG_FONTS-->", "<style>" + faces + "</style>"),
     );
   files["README.txt"] =
-    strToU8(`ERTIP - DÜZENLENEBİLİR KATALOG / EDITABLE CATALOG
+    strToU8(`Ertıp - DÜZENLENEBİLİR KATALOG / EDITABLE CATALOG
 
 1. ZIP paketini bir klasöre çıkarın.
 2. fonts klasöründeki dört TTF fontunu bilgisayarınıza kurun.

@@ -1,0 +1,533 @@
+{
+  "items": [
+    {
+      "slug": "ertip-crown-fue-micromotor-for-long-hair",
+      "seconds": 20,
+      "from": {
+        "promoFilm": "ertip-film-crown-r02.mp4",
+        "promoFilmMobile": "ertip-film-crown-r02-vertical.mp4",
+        "promoFilmPoster": "ertip-film-crown-r02-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-crown-r03.mp4",
+        "promoFilmMobile": "ertip-film-crown-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-crown-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-fue-micromotor",
+      "seconds": 20,
+      "from": {
+        "promoFilm": "ertip-film-fue.mp4",
+        "promoFilmMobile": "ertip-film-fue-vertical.mp4",
+        "promoFilmPoster": "ertip-film-fue-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-fue-r03.mp4",
+        "promoFilmMobile": "ertip-film-fue-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-fue-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "crystal-sapphire-recipient-site-blade",
+      "seconds": 16,
+      "from": {
+        "promoFilm": "ertip-film-sapphire.mp4",
+        "promoFilmMobile": "ertip-film-sapphire-vertical.mp4",
+        "promoFilmPoster": "ertip-film-sapphire-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-sapphire-r03.mp4",
+        "promoFilmMobile": "ertip-film-sapphire-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-sapphire-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-soft-tension-implantation-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e21-13-45.mp4",
+        "promoFilmMobile": "ertip-film-e21-13-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e21-13-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e21-13-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e21-13-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e21-13-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-implantation-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e20-01-45.mp4",
+        "promoFilmMobile": "ertip-film-e20-01-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e20-01-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e20-01-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e20-01-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e20-01-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-adson-grooved-graft-extraction-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e30-20-45.mp4",
+        "promoFilmMobile": "ertip-film-e30-20-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-20-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e30-20-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e30-20-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-20-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-adson-smooth-tip-graft-extraction-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e30-30-45.mp4",
+        "promoFilmMobile": "ertip-film-e30-30-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-30-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e30-30-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e30-30-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-30-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-adson-serrated-graft-extraction-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e30-40-45.mp4",
+        "promoFilmMobile": "ertip-film-e30-40-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-40-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e30-40-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e30-40-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-40-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-serrated-extraction-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e32-10-45.mp4",
+        "promoFilmMobile": "ertip-film-e32-10-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e32-10-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e32-10-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e32-10-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e32-10-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-implantation-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e20-11-45.mp4",
+        "promoFilmMobile": "ertip-film-e20-11-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e20-11-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e20-11-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e20-11-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e20-11-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-slim-curved-implantation-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e25-01-55.mp4",
+        "promoFilmMobile": "ertip-film-e25-01-55-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e25-01-55-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e25-01-55-r03.mp4",
+        "promoFilmMobile": "ertip-film-e25-01-55-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e25-01-55-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-soft-tension-implantation-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e21-01-45.mp4",
+        "promoFilmMobile": "ertip-film-e21-01-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e21-01-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e21-01-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e21-01-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e21-01-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-serrated-extraction-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e32-00-45.mp4",
+        "promoFilmMobile": "ertip-film-e32-00-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e32-00-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e32-00-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e32-00-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e32-00-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-soft-tension-serrated-extraction-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e38-10-45.mp4",
+        "promoFilmMobile": "ertip-film-e38-10-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e38-10-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e38-10-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e38-10-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e38-10-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-soft-tension-serrated-extraction-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e38-01-45.mp4",
+        "promoFilmMobile": "ertip-film-e38-01-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e38-01-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e38-01-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e38-01-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e38-01-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-grooved-extraction-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e30-10-45.mp4",
+        "promoFilmMobile": "ertip-film-e30-10-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-10-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e30-10-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e30-10-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-10-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-grooved-extraction-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e30-00-45.mp4",
+        "promoFilmMobile": "ertip-film-e30-00-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-00-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e30-00-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e30-00-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e30-00-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-soft-tension-grooved-extraction-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e37-11-45.mp4",
+        "promoFilmMobile": "ertip-film-e37-11-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e37-11-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e37-11-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e37-11-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e37-11-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-soft-tension-grooved-extraction-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e37-01-45.mp4",
+        "promoFilmMobile": "ertip-film-e37-01-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e37-01-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e37-01-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e37-01-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e37-01-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-smooth-tip-extraction-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e35-10-45.mp4",
+        "promoFilmMobile": "ertip-film-e35-10-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e35-10-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e35-10-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e35-10-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e35-10-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-smooth-tip-extraction-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e34-01-45.mp4",
+        "promoFilmMobile": "ertip-film-e34-01-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e34-01-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e34-01-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e34-01-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e34-01-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-soft-tension-smooth-tip-extraction-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e36-11-45.mp4",
+        "promoFilmMobile": "ertip-film-e36-11-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e36-11-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e36-11-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e36-11-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e36-11-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-soft-tension-smooth-tip-extraction-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e36-01-45.mp4",
+        "promoFilmMobile": "ertip-film-e36-01-45-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e36-01-45-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e36-01-45-r03.mp4",
+        "promoFilmMobile": "ertip-film-e36-01-45-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e36-01-45-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-adson-graft-sorting-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e48-00.mp4",
+        "promoFilmMobile": "ertip-film-e48-00-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e48-00-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e48-00-r03.mp4",
+        "promoFilmMobile": "ertip-film-e48-00-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e48-00-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-graft-sorting-forceps-with-fenestrated-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e45-00.mp4",
+        "promoFilmMobile": "ertip-film-e45-00-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e45-00-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e45-00-r03.mp4",
+        "promoFilmMobile": "ertip-film-e45-00-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e45-00-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-graft-sorting-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e40-00.mp4",
+        "promoFilmMobile": "ertip-film-e40-00-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e40-00-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e40-00-r03.mp4",
+        "promoFilmMobile": "ertip-film-e40-00-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e40-00-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-slim-fenestrated-graft-sorting-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e44-00.mp4",
+        "promoFilmMobile": "ertip-film-e44-00-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e44-00-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e44-00-r03.mp4",
+        "promoFilmMobile": "ertip-film-e44-00-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e44-00-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-standard-crescent-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e50-00.mp4",
+        "promoFilmMobile": "ertip-film-e50-00-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e50-00-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e50-00-r03.mp4",
+        "promoFilmMobile": "ertip-film-e50-00-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e50-00-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-fenestrated-grooved-crescent-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e55-10.mp4",
+        "promoFilmMobile": "ertip-film-e55-10-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e55-10-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e55-10-r03.mp4",
+        "promoFilmMobile": "ertip-film-e55-10-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e55-10-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-grooved-crescent-forceps-with-solid-handle",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e50-10.mp4",
+        "promoFilmMobile": "ertip-film-e50-10-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e50-10-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e50-10-r03.mp4",
+        "promoFilmMobile": "ertip-film-e50-10-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e50-10-r03-poster.jpg"
+      }
+    },
+    {
+      "slug": "ertip-fenestrated-crescent-forceps",
+      "seconds": 17,
+      "from": {
+        "promoFilm": "ertip-film-e55-00.mp4",
+        "promoFilmMobile": "ertip-film-e55-00-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e55-00-poster.jpg"
+      },
+      "fields": {
+        "promoFilm": "ertip-film-e55-00-r03.mp4",
+        "promoFilmMobile": "ertip-film-e55-00-r03-vertical.mp4",
+        "promoFilmPoster": "ertip-film-e55-00-r03-poster.jpg"
+      }
+    }
+  ],
+  "files": {
+    "ertip-film-crown-r03.mp4": "films/crown.mp4",
+    "ertip-film-crown-r03-vertical.mp4": "films/crown-vertical.mp4",
+    "ertip-film-crown-r03-poster.jpg": "films/crown.jpg",
+    "ertip-film-fue-r03.mp4": "films/fue.mp4",
+    "ertip-film-fue-r03-vertical.mp4": "films/fue-vertical.mp4",
+    "ertip-film-fue-r03-poster.jpg": "films/fue.jpg",
+    "ertip-film-sapphire-r03.mp4": "films/sapphire.mp4",
+    "ertip-film-sapphire-r03-vertical.mp4": "films/sapphire-vertical.mp4",
+    "ertip-film-sapphire-r03-poster.jpg": "films/sapphire.jpg",
+    "ertip-film-e21-13-45-r03.mp4": "films/forceps/e21-13-45.mp4",
+    "ertip-film-e21-13-45-r03-vertical.mp4": "films/forceps/e21-13-45-vertical.mp4",
+    "ertip-film-e21-13-45-r03-poster.jpg": "films/forceps/e21-13-45.jpg",
+    "ertip-film-e20-01-45-r03.mp4": "films/forceps/e20-01-45.mp4",
+    "ertip-film-e20-01-45-r03-vertical.mp4": "films/forceps/e20-01-45-vertical.mp4",
+    "ertip-film-e20-01-45-r03-poster.jpg": "films/forceps/e20-01-45.jpg",
+    "ertip-film-e30-20-45-r03.mp4": "films/forceps/e30-20-45.mp4",
+    "ertip-film-e30-20-45-r03-vertical.mp4": "films/forceps/e30-20-45-vertical.mp4",
+    "ertip-film-e30-20-45-r03-poster.jpg": "films/forceps/e30-20-45.jpg",
+    "ertip-film-e30-30-45-r03.mp4": "films/forceps/e30-30-45.mp4",
+    "ertip-film-e30-30-45-r03-vertical.mp4": "films/forceps/e30-30-45-vertical.mp4",
+    "ertip-film-e30-30-45-r03-poster.jpg": "films/forceps/e30-30-45.jpg",
+    "ertip-film-e30-40-45-r03.mp4": "films/forceps/e30-40-45.mp4",
+    "ertip-film-e30-40-45-r03-vertical.mp4": "films/forceps/e30-40-45-vertical.mp4",
+    "ertip-film-e30-40-45-r03-poster.jpg": "films/forceps/e30-40-45.jpg",
+    "ertip-film-e32-10-45-r03.mp4": "films/forceps/e32-10-45.mp4",
+    "ertip-film-e32-10-45-r03-vertical.mp4": "films/forceps/e32-10-45-vertical.mp4",
+    "ertip-film-e32-10-45-r03-poster.jpg": "films/forceps/e32-10-45.jpg",
+    "ertip-film-e20-11-45-r03.mp4": "films/forceps/e20-11-45.mp4",
+    "ertip-film-e20-11-45-r03-vertical.mp4": "films/forceps/e20-11-45-vertical.mp4",
+    "ertip-film-e20-11-45-r03-poster.jpg": "films/forceps/e20-11-45.jpg",
+    "ertip-film-e25-01-55-r03.mp4": "films/forceps/e25-01-55.mp4",
+    "ertip-film-e25-01-55-r03-vertical.mp4": "films/forceps/e25-01-55-vertical.mp4",
+    "ertip-film-e25-01-55-r03-poster.jpg": "films/forceps/e25-01-55.jpg",
+    "ertip-film-e21-01-45-r03.mp4": "films/forceps/e21-01-45.mp4",
+    "ertip-film-e21-01-45-r03-vertical.mp4": "films/forceps/e21-01-45-vertical.mp4",
+    "ertip-film-e21-01-45-r03-poster.jpg": "films/forceps/e21-01-45.jpg",
+    "ertip-film-e32-00-45-r03.mp4": "films/forceps/e32-00-45.mp4",
+    "ertip-film-e32-00-45-r03-vertical.mp4": "films/forceps/e32-00-45-vertical.mp4",
+    "ertip-film-e32-00-45-r03-poster.jpg": "films/forceps/e32-00-45.jpg",
+    "ertip-film-e38-10-45-r03.mp4": "films/forceps/e38-10-45.mp4",
+    "ertip-film-e38-10-45-r03-vertical.mp4": "films/forceps/e38-10-45-vertical.mp4",
+    "ertip-film-e38-10-45-r03-poster.jpg": "films/forceps/e38-10-45.jpg",
+    "ertip-film-e38-01-45-r03.mp4": "films/forceps/e38-01-45.mp4",
+    "ertip-film-e38-01-45-r03-vertical.mp4": "films/forceps/e38-01-45-vertical.mp4",
+    "ertip-film-e38-01-45-r03-poster.jpg": "films/forceps/e38-01-45.jpg",
+    "ertip-film-e30-10-45-r03.mp4": "films/forceps/e30-10-45.mp4",
+    "ertip-film-e30-10-45-r03-vertical.mp4": "films/forceps/e30-10-45-vertical.mp4",
+    "ertip-film-e30-10-45-r03-poster.jpg": "films/forceps/e30-10-45.jpg",
+    "ertip-film-e30-00-45-r03.mp4": "films/forceps/e30-00-45.mp4",
+    "ertip-film-e30-00-45-r03-vertical.mp4": "films/forceps/e30-00-45-vertical.mp4",
+    "ertip-film-e30-00-45-r03-poster.jpg": "films/forceps/e30-00-45.jpg",
+    "ertip-film-e37-11-45-r03.mp4": "films/forceps/e37-11-45.mp4",
+    "ertip-film-e37-11-45-r03-vertical.mp4": "films/forceps/e37-11-45-vertical.mp4",
+    "ertip-film-e37-11-45-r03-poster.jpg": "films/forceps/e37-11-45.jpg",
+    "ertip-film-e37-01-45-r03.mp4": "films/forceps/e37-01-45.mp4",
+    "ertip-film-e37-01-45-r03-vertical.mp4": "films/forceps/e37-01-45-vertical.mp4",
+    "ertip-film-e37-01-45-r03-poster.jpg": "films/forceps/e37-01-45.jpg",
+    "ertip-film-e35-10-45-r03.mp4": "films/forceps/e35-10-45.mp4",
+    "ertip-film-e35-10-45-r03-vertical.mp4": "films/forceps/e35-10-45-vertical.mp4",
+    "ertip-film-e35-10-45-r03-poster.jpg": "films/forceps/e35-10-45.jpg",
+    "ertip-film-e34-01-45-r03.mp4": "films/forceps/e34-01-45.mp4",
+    "ertip-film-e34-01-45-r03-vertical.mp4": "films/forceps/e34-01-45-vertical.mp4",
+    "ertip-film-e34-01-45-r03-poster.jpg": "films/forceps/e34-01-45.jpg",
+    "ertip-film-e36-11-45-r03.mp4": "films/forceps/e36-11-45.mp4",
+    "ertip-film-e36-11-45-r03-vertical.mp4": "films/forceps/e36-11-45-vertical.mp4",
+    "ertip-film-e36-11-45-r03-poster.jpg": "films/forceps/e36-11-45.jpg",
+    "ertip-film-e36-01-45-r03.mp4": "films/forceps/e36-01-45.mp4",
+    "ertip-film-e36-01-45-r03-vertical.mp4": "films/forceps/e36-01-45-vertical.mp4",
+    "ertip-film-e36-01-45-r03-poster.jpg": "films/forceps/e36-01-45.jpg",
+    "ertip-film-e48-00-r03.mp4": "films/forceps/e48-00.mp4",
+    "ertip-film-e48-00-r03-vertical.mp4": "films/forceps/e48-00-vertical.mp4",
+    "ertip-film-e48-00-r03-poster.jpg": "films/forceps/e48-00.jpg",
+    "ertip-film-e45-00-r03.mp4": "films/forceps/e45-00.mp4",
+    "ertip-film-e45-00-r03-vertical.mp4": "films/forceps/e45-00-vertical.mp4",
+    "ertip-film-e45-00-r03-poster.jpg": "films/forceps/e45-00.jpg",
+    "ertip-film-e40-00-r03.mp4": "films/forceps/e40-00.mp4",
+    "ertip-film-e40-00-r03-vertical.mp4": "films/forceps/e40-00-vertical.mp4",
+    "ertip-film-e40-00-r03-poster.jpg": "films/forceps/e40-00.jpg",
+    "ertip-film-e44-00-r03.mp4": "films/forceps/e44-00.mp4",
+    "ertip-film-e44-00-r03-vertical.mp4": "films/forceps/e44-00-vertical.mp4",
+    "ertip-film-e44-00-r03-poster.jpg": "films/forceps/e44-00.jpg",
+    "ertip-film-e50-00-r03.mp4": "films/forceps/e50-00.mp4",
+    "ertip-film-e50-00-r03-vertical.mp4": "films/forceps/e50-00-vertical.mp4",
+    "ertip-film-e50-00-r03-poster.jpg": "films/forceps/e50-00.jpg",
+    "ertip-film-e55-10-r03.mp4": "films/forceps/e55-10.mp4",
+    "ertip-film-e55-10-r03-vertical.mp4": "films/forceps/e55-10-vertical.mp4",
+    "ertip-film-e55-10-r03-poster.jpg": "films/forceps/e55-10.jpg",
+    "ertip-film-e50-10-r03.mp4": "films/forceps/e50-10.mp4",
+    "ertip-film-e50-10-r03-vertical.mp4": "films/forceps/e50-10-vertical.mp4",
+    "ertip-film-e50-10-r03-poster.jpg": "films/forceps/e50-10.jpg",
+    "ertip-film-e55-00-r03.mp4": "films/forceps/e55-00.mp4",
+    "ertip-film-e55-00-r03-vertical.mp4": "films/forceps/e55-00-vertical.mp4",
+    "ertip-film-e55-00-r03-poster.jpg": "films/forceps/e55-00.jpg"
+  }
+}

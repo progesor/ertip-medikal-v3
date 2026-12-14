@@ -72,7 +72,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     title: heading + (currentPage > 1 ? ` · ${en ? "Page" : "Sayfa"} ${currentPage}` : ""),
     description: categoryIntro(active?.description).lead || (en
-      ? "Explore Ertip Medical devices, instruments and clinic equipment. View product codes, specifications and options, then request a quote."
+      ? "Explore Ertıp Medical devices, instruments and clinic equipment. View product codes, specifications and options, then request a quote."
       : "Ertıp Medikal kataloğunda cihazları, el aletlerini ve klinik ekipmanlarını inceleyin. Ürün kodlarına ve teknik özelliklere ulaşın, teklif isteyin."),
     alternates: {
       canonical,

@@ -27,7 +27,7 @@ export const skuRuleFields: Field[] = [
         label: "SKU Kural Profili",
         options: [
           {
-            label: "Ertip Punch — doğrulanmış çap/uzunluk kuralı",
+            label: "Ertıp Punch — doğrulanmış çap/uzunluk kuralı",
             value: "legacy-punch",
           },
           {

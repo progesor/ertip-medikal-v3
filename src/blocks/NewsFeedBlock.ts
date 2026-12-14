@@ -14,7 +14,7 @@ export const NewsFeedBlock: Block = {
             name: "description",
             type: "textarea",
             label: "Açıklama",
-            defaultValue: "Ertip Medikal'in katıldığı uluslararası fuarlar, eğitimler ve en güncel duyurular.",
+            defaultValue: "Ertıp Medikal'in katıldığı uluslararası fuarlar, eğitimler ve en güncel duyurular.",
         },
         {
             name: "limit",

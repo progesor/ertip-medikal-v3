@@ -438,7 +438,7 @@ export function PageBoard({
                 data-over={over === "canvas-" + page.id}
               >
                 <div className={styles.sheetHead}>
-                  <b>ERTIP</b>
+                  <b>Ertıp</b>
                   <span>{String(index + 1).padStart(2, "0")}</span>
                 </div>
                 {page.kind === "divider" ? (
