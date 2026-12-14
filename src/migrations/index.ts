@@ -37,6 +37,7 @@ import * as migration_20261212_195005_catalog_image_visibility from './20261212_
 import * as migration_20261212_202629_page_design from './20261212_202629_page_design';
 import * as migration_20261212_210632_footer_navigation from './20261212_210632_footer_navigation';
 import * as migration_20261214_091107_quick_contact_second_phone from './20261214_091107_quick_contact_second_phone';
+import * as migration_20261214_102014_brand_copy_defaults from './20261214_102014_brand_copy_defaults';
 
 export const migrations = [
   {
@@ -232,6 +233,11 @@ export const migrations = [
   {
     up: migration_20261214_091107_quick_contact_second_phone.up,
     down: migration_20261214_091107_quick_contact_second_phone.down,
-    name: '20261214_091107_quick_contact_second_phone'
+    name: '20261214_091107_quick_contact_second_phone',
+  },
+  {
+    up: migration_20261214_102014_brand_copy_defaults.up,
+    down: migration_20261214_102014_brand_copy_defaults.down,
+    name: '20261214_102014_brand_copy_defaults'
   },
 ];

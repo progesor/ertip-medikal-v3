@@ -596,7 +596,7 @@ export interface Product {
   relatedProducts?: (number | Product)[] | null;
   isFeatured?: boolean | null;
   /**
-   * Ürün sayfasında 'Orijinal Ertip Ürünü' etiketinin gösterilip gösterilmeyeceğini belirler.
+   * Ürün sayfasında 'Orijinal Ertıp Ürünü' etiketinin gösterilip gösterilmeyeceğini belirler.
    */
   isOriginalErtipProduct?: boolean | null;
   /**
