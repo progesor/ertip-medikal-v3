@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { Pause, Play } from "lucide-react";
 
@@ -15,7 +16,7 @@ export function HeroVideo({ src, poster, position, locale }: {
   src: string;
   poster?: string;
   position: string;
-  locale: "tr" | "en";
+  locale: import("@/lib/i18n/config").SiteLocale;
 }) {
   const allowed = useSyncExternalStore(subscribe, () => window.matchMedia(playbackQuery).matches, () => false);
   const player = useRef<HTMLVideoElement>(null);
@@ -40,8 +41,8 @@ export function HeroVideo({ src, poster, position, locale }: {
         type="button"
         className="absolute bottom-5 right-5 z-20 flex size-11 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2"
         aria-label={playing
-          ? (locale === "en" ? "Pause background video" : "Arka plan videosunu duraklat")
-          : (locale === "en" ? "Play background video" : "Arka plan videosunu oynat")}
+          ? (storefrontText(locale, "Arka plan videosunu duraklat", "Pause background video"))
+          : (storefrontText(locale, "Arka plan videosunu oynat", "Play background video"))}
         onClick={() => {
           const video = player.current;
           if (!video) return;

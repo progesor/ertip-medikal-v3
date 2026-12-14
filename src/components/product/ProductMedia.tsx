@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Check, Play, ScanSearch, X } from "lucide-react";
@@ -29,7 +30,7 @@ export function ProductMedia({ film, general, rows, selected, select, title }: {
   const active = typeof view === "object" ? view : null;
   const visiblePhoto = view === "general" ? general : active?.detailPhoto;
   const thumbnail = first === "general" ? general : first?.detailPhoto;
-  const overview = en ? "Product detail" : "Ürün detayı";
+  const overview = storefrontText(locale, "Ürün detayı", "Product detail");
   const open = view !== null;
 
   useEffect(() => {
@@ -45,8 +46,8 @@ export function ProductMedia({ film, general, rows, selected, select, title }: {
   }, [open]);
 
   if (!film && !first) return null;
-  const filmLabel = en ? "Watch product film" : "Ürün filmini izle";
-  const detailLabel = en ? "View close-ups" : "Yakın çekimleri incele";
+  const filmLabel = storefrontText(locale, "Ürün filmini izle", "Watch product film");
+  const detailLabel = storefrontText(locale, "Yakın çekimleri incele", "View close-ups");
   const names = (row: Detail) => catalogLabel(row.title ?? "", locale);
   const button = "flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-surface p-2 text-left text-sm font-semibold text-text-main transition-colors hover:border-primary/60 hover:bg-surface-muted";
   const seconds = film?.durationSeconds;
@@ -65,7 +66,7 @@ export function ProductMedia({ film, general, rows, selected, select, title }: {
           <span className="grow">
             {filmLabel}
             {film.animation && <span className="mt-0.5 block text-xs font-normal text-text-muted">
-              {en ? "3D animation" : "3B animasyon"}
+              {storefrontText(locale, "3B animasyon", "3D animation")}
             </span>}
           </span>
           {duration && <span className="pr-2 text-xs tabular-nums text-text-muted">{duration}</span>}
@@ -80,7 +81,7 @@ export function ProductMedia({ film, general, rows, selected, select, title }: {
           <span className="grow">{detailLabel}
             <span className="mt-0.5 block text-xs font-normal text-text-muted">
               {matching ? matching.sku || names(matching) : general ? overview :
-                en ? `${details.length} available` : `${details.length} model`}
+                locale === "pt-br" ? `Modelos disponíveis (${details.length})` : locale === "es" ? `Modelos disponibles (${details.length})` : en ? `${details.length} available` : `${details.length} model`}
             </span>
           </span>
           <ScanSearch aria-hidden className="mr-2 size-5 shrink-0 text-primary" />
@@ -93,7 +94,7 @@ export function ProductMedia({ film, general, rows, selected, select, title }: {
         {open && <div>
           <div className="flex items-center justify-between gap-3 border-b border-border py-2 pl-4 pr-2 sm:pl-6">
             <h3 id={label} className="text-sm font-semibold sm:text-base">{title}</h3>
-            <button type="button" aria-label={en ? "Close" : "Kapat"} onClick={() => dialog.current?.close()}
+            <button type="button" aria-label={storefrontText(locale, "Kapat", "Close")} onClick={() => dialog.current?.close()}
               className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface-muted">
               <X className="size-5" />
             </button>
@@ -116,7 +117,7 @@ export function ProductMedia({ film, general, rows, selected, select, title }: {
                   className="object-contain"
                   alt={visiblePhoto.alt || (active ? [title, active.sku, names(active)].filter(Boolean).join(" · ") : title)} />
               </div>
-              {details.length > 0 && <div role="group" aria-label={en ? "Available close-ups" : "Yakın çekimi bulunan modeller"}
+              {details.length > 0 && <div role="group" aria-label={storefrontText(locale, "Yakın çekimi bulunan modeller", "Available close-ups")}
                 className="flex flex-wrap gap-2">
                 {general && (
                   <button type="button" aria-pressed={view === "general"} onClick={() => setView("general")}
@@ -138,11 +139,11 @@ export function ProductMedia({ film, general, rows, selected, select, title }: {
                 </div>
                 {selected === active
                   ? <span className="flex items-center gap-2 font-semibold text-success">
-                      <Check className="size-4" />{en ? "Selected model" : "Seçili model"}
+                      <Check className="size-4" />{storefrontText(locale, "Seçili model", "Selected model")}
                     </span>
                   : <button type="button" onClick={() => { dialog.current?.close(); select(active); }}
                       className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white">
-                      {en ? "Select this model" : "Bu modeli seç"} <ArrowRight className="size-4" />
+                      {storefrontText(locale, "Bu modeli seç", "Select this model")} <ArrowRight className="size-4" />
                     </button>}
               </div>}
             </div>

@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import { createPhoneHref } from "@/lib/contact/phones";
@@ -222,20 +223,12 @@ export async function LocationBlock({
 
   const locale = await getRequestLocale();
   const labels: LocationLabels =
-    locale === "en"
-      ? {
-          fallbackTitle: "Location",
-          mapSuffix: "map",
-          mapUnavailable: "Map Unavailable",
-          primaryLocation: "Primary Location",
-          openMap: "Open in Maps",
-        }
-      : {
-          fallbackTitle: "Lokasyon",
-          mapSuffix: "haritası",
-          mapUnavailable: "Harita Yüklenmedi",
-          primaryLocation: "Ana Lokasyon",
-          openMap: "Haritada Aç",
+    {
+          fallbackTitle: storefrontText(locale, "Lokasyon", "Location"),
+          mapSuffix: storefrontText(locale, "haritası", "map"),
+          mapUnavailable: storefrontText(locale, "Harita Yüklenmedi", "Map Unavailable"),
+          primaryLocation: storefrontText(locale, "Ana Lokasyon", "Primary Location"),
+          openMap: storefrontText(locale, "Haritada Aç", "Open in Maps"),
         };
   const resolvedLayout = resolveLayoutMode(layoutMode, locations.length);
   const Heading = first ? "h1" : "h2";

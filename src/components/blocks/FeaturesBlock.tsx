@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import { localizeInternalHref } from "@/lib/i18n/routing";
 import type { ElementType, ReactNode } from "react";
@@ -228,7 +229,7 @@ async function FeatureCard({
     <Link
       href={localizeInternalHref(feature.link, locale)}
       className="block h-full rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
-      aria-label={feature.linkText || feature.featureTitle || (locale === "en" ? "Learn more" : "Detaylı bilgi")}
+      aria-label={feature.linkText || feature.featureTitle || (storefrontText(locale, "Detaylı bilgi", "Learn more"))}
     >
       {card as ReactNode}
     </Link>

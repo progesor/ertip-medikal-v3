@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ProductGroups, type MenuGroup } from "./ProductMenu";
@@ -33,7 +34,6 @@ export function MobileHeaderMenu({ locale, navItems, groups, ctaLabel, ctaHref }
   const id = useId();
   const { cartItems } = useCart();
   const cart = useUiDictionary().quote.title;
-  const en = locale === "en";
   const catalog = getProductsPath(locale);
   const hasGroups = groups.length > 0 && navItems.some(item => item.href === catalog);
   const close = () => dialog.current?.close();
@@ -59,32 +59,32 @@ export function MobileHeaderMenu({ locale, navItems, groups, ctaLabel, ctaHref }
 
   return (
     <div data-header-drawer className="flex items-center gap-0.5">
-      <button type="button" aria-label={en ? "Search products" : "Ürün ara"} aria-haspopup="dialog"
+      <button type="button" aria-label={storefrontText(locale, "Ürün ara", "Search products")} aria-haspopup="dialog"
         aria-controls={id} onClick={() => open(true)} className="grid size-10 place-items-center rounded-xl hover:bg-surface-muted">
         <Search aria-hidden className="size-5" />
       </button>
       <button type="button" onClick={() => open(false)} aria-expanded={isOpen} aria-controls={id}
-        aria-haspopup="dialog" aria-label={en ? "Open mobile menu" : "Mobil menüyü aç"}
+        aria-haspopup="dialog" aria-label={storefrontText(locale, "Mobil menüyü aç", "Open mobile menu")}
         className="grid size-10 place-items-center rounded-xl border border-border hover:bg-surface-muted">
         <Menu aria-hidden className="size-5" />
       </button>
-      <dialog ref={dialog} id={id} aria-label={en ? "Mobile navigation" : "Mobil navigasyon"}
+      <dialog ref={dialog} id={id} aria-label={storefrontText(locale, "Mobil navigasyon", "Mobile navigation")}
         onClose={() => setOpen(false)} onClick={e => { if (e.target === e.currentTarget) close(); }}
         className="fixed inset-x-0 top-0 bottom-auto mx-auto max-h-[95dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-b-2xl bg-background text-text-main shadow-2xl backdrop:bg-surface-inverse/55">
         <div className="px-4 pb-5">
           <div className="mb-2 flex h-14 items-center justify-between">
-            <span className="text-lg font-bold">{en ? "Menu" : "Menü"}</span>
-            <button type="button" aria-label={en ? "Close mobile menu" : "Mobil menüyü kapat"} onClick={close}
+            <span className="text-lg font-bold">{storefrontText(locale, "Menü", "Menu")}</span>
+            <button type="button" aria-label={storefrontText(locale, "Mobil menüyü kapat", "Close mobile menu")} onClick={close}
               className="-mr-2 grid size-11 place-items-center rounded-xl hover:bg-surface-muted">
               <X aria-hidden className="size-5" />
             </button>
           </div>
           <QuickSearch locale={locale} onNavigate={close} />
-          <nav aria-label={en ? "Mobile main menu" : "Mobil ana menü"} className="mt-2">
+          <nav aria-label={storefrontText(locale, "Mobil ana menü", "Mobile main menu")} className="mt-2">
             {hasGroups && (
               <>
                 <Link href={catalog} onClick={close} className="flex min-h-12 items-center justify-between text-sm font-bold text-primary">
-                  {en ? "All products" : "Tüm ürünler"} <ArrowRight className="size-4" aria-hidden />
+                  {storefrontText(locale, "Tüm ürünler", "All products")} <ArrowRight className="size-4" aria-hidden />
                 </Link>
                 <ProductGroups groups={groups} close={close} />
               </>

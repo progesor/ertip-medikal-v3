@@ -26,6 +26,14 @@ const homeMetadata = {
     description:
       "Explore hair transplant instruments, FUE micromotors and clinic equipment from Ertıp Medical.",
   },
+  "pt-br": {
+    title: "Ertıp Medical | Instrumentos para transplante capilar",
+    description: "Conheça os instrumentos para transplante capilar, micromotores FUE e equipamentos clínicos da Ertıp Medical.",
+  },
+  es: {
+    title: "Ertıp Medical | Instrumental para trasplante capilar",
+    description: "Descubra los instrumentos para trasplante capilar, micromotores FUE y equipos clínicos de Ertıp Medical.",
+  },
   tr: {
     title: "Ertıp Medikal | Saç Ekim Aletleri ve Klinik Ekipmanları",
     description:

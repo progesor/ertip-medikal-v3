@@ -1,3 +1,4 @@
+import { isSiteLocale } from "@/lib/i18n/config";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { getProductsPath } from "@/lib/i18n/routing";
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const locale = params.get("locale");
   const q = params.get("q")?.trim() ?? "";
-  if ((locale !== "tr" && locale !== "en") || q.length < 2 || q.length > 80) {
+  if ((!locale || !isSiteLocale(locale)) || q.length < 2 || q.length > 80) {
     return Response.json([], { status: 400 });
   }
   const found = searchProducts(await products(locale), q).slice(0, 5);

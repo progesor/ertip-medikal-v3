@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { getSiteSettings } from "@/lib/i18n/publicFooter";
 import { ProductMenu } from "./ProductMenu";
 import { getMenuGroups } from "@/lib/catalog/menu-groups";
@@ -111,7 +112,7 @@ export async function Header() {
   ]);
 
   const navItems = resolveMenuItems(mainMenu?.items, locale).map(item => ({
-    ...item, label: item.href === `/${locale}/news` ? (locale === "en" ? "News and events" : "Haberler ve etkinlikler") : item.label,
+    ...item, label: item.href === `/${locale}/news` ? (storefrontText(locale, "Haberler ve etkinlikler", "News and events")) : item.label,
   }));
   const catalog = getProductsPath(locale);
   const headerSettings = (siteSettings as any)?.header || {};
@@ -128,7 +129,7 @@ export async function Header() {
     "default") as HeaderLayout;
   const ctaLabel =
     headerSettings.headerCtaLabel ||
-    (locale === "en" ? "Contact Us" : "Bize Ulaşın");
+    (storefrontText(locale, "Bize Ulaşın", "Contact Us"));
   const ctaHref = localizeInternalHref(
     headerSettings.headerCtaHref || "/contact",
     locale,
@@ -192,7 +193,7 @@ export async function Header() {
         </div>
 
         <nav
-          aria-label={locale === "en" ? "Main menu" : "Ana menü"}
+          aria-label={storefrontText(locale, "Ana menü", "Main menu")}
           className="text-sm font-semibold"
         >
           {navItems.map((item) => item.href === catalog && groups.length ? (
@@ -212,8 +213,7 @@ export async function Header() {
           <LanguageSwitcher
             currentLocale={locale}
             sourcePathname={publicPathname}
-            targetHref={alternateLocale.href}
-            available={alternateLocale.available}
+            alternates={alternateLocale}
           />
           <HeaderActions
             locale={locale}

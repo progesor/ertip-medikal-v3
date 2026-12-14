@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { ChevronDown, Ruler } from "lucide-react";
 import type { Product } from "@/payload-types";
 import type { SiteLocale } from "@/lib/i18n/config";
@@ -24,14 +25,14 @@ export function ProductFacts({ facts, locale }: { facts: Facts; locale: SiteLoca
       className="scroll-mt-24 rounded-2xl border border-border bg-surface-muted px-4 py-2 focus:outline-none sm:px-6">
       <h2 id="spec-heading" className="flex items-center gap-2 py-3 text-lg font-bold">
         <Ruler aria-hidden className="size-5 text-primary" />
-        {en ? "Specifications" : "Teknik özellikler"}
+        {storefrontText(locale, "Teknik özellikler", "Specifications")}
       </h2>
       <Rows facts={facts.slice(0, 5)} />
       {facts.length > 5 && (
         <details className="group border-t border-border">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
-            <span className="group-open:hidden">{en ? `Show all ${facts.length} specifications` : `Tüm özellikleri göster (${facts.length})`}</span>
-            <span className="hidden group-open:block">{en ? "Show fewer" : "Daha az göster"}</span>
+            <span className="group-open:hidden">{locale === "pt-br" ? `Ver todas as especificações (${facts.length})` : locale === "es" ? `Ver todas las especificaciones (${facts.length})` : en ? `Show all ${facts.length} specifications` : `Tüm özellikleri göster (${facts.length})`}</span>
+            <span className="hidden group-open:block">{storefrontText(locale, "Daha az göster", "Show fewer")}</span>
             <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
           </summary>
           <Rows facts={facts.slice(5)} />

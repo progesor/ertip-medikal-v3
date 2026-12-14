@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import Link from "next/link";
@@ -19,16 +20,10 @@ export async function FeaturedProductsBlock({
     getRequestLocale(),
   ]);
   const labels =
-    locale === "en"
-      ? {
-          fallbackTitle: "Featured Products",
-          catalog: "Explore Full Catalog",
-          inspect: "View Product",
-        }
-      : {
-          fallbackTitle: "Öne Çıkan Ürünler",
-          catalog: "Tüm Kataloğu İncele",
-          inspect: "Ürünü İncele",
+    {
+          fallbackTitle: storefrontText(locale, "Öne Çıkan Ürünler", "Featured Products"),
+          catalog: storefrontText(locale, "Tüm Kataloğu İncele", "Explore Full Catalog"),
+          inspect: storefrontText(locale, "Ürünü İncele", "View Product"),
         };
 
   if (selectionType === "featured") {

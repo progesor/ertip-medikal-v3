@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -88,7 +89,7 @@ export function HeroSliderBlock({ slides }: any) {
 
       <button
         type="button"
-        aria-label={locale === "en" ? "Previous slide" : "Önceki slayt"}
+        aria-label={storefrontText(locale, "Önceki slayt", "Previous slide")}
         onClick={() =>
           setCurrent(current === 0 ? slides.length - 1 : current - 1)
         }
@@ -98,7 +99,7 @@ export function HeroSliderBlock({ slides }: any) {
       </button>
       <button
         type="button"
-        aria-label={locale === "en" ? "Next slide" : "Sonraki slayt"}
+        aria-label={storefrontText(locale, "Sonraki slayt", "Next slide")}
         onClick={() =>
           setCurrent(current === slides.length - 1 ? 0 : current + 1)
         }
@@ -112,7 +113,7 @@ export function HeroSliderBlock({ slides }: any) {
           <button
             type="button"
             aria-label={
-              locale === "en" ? `Go to slide ${i + 1}` : `${i + 1}. slayta git`
+              locale === "pt-br" ? `Ir para o slide ${i+1}` : locale === "es" ? `Ir a la diapositiva ${i+1}` : locale === "en" ? `Go to slide ${i + 1}` : `${i + 1}. slayta git`
             }
             key={i}
             onClick={() => setCurrent(i)}

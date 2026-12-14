@@ -1,5 +1,6 @@
 "use client";
 
+import { localeInfo, isSiteLocale } from "@/lib/i18n/config";
 import { Building2, FileText, Link2, Mail, Palette, Phone } from "lucide-react";
 import { useFormFields, useLocale } from "@payloadcms/ui";
 
@@ -37,7 +38,7 @@ const hasValue = (value: unknown) => {
 
 export function SiteSettingsStudio() {
   const locale = useLocale();
-  const language = locale.code === "en" ? "İngilizce" : "Türkçe";
+  const language = isSiteLocale(locale.code) ? localeInfo[locale.code].label : locale.code;
   const data = useFormFields(([fields]) => {
     const get = (path: string) => fields[path] as FormField | undefined;
 

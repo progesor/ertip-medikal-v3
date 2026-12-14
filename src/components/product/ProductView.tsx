@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GalleryMatch } from "@/lib/catalog/option-galleries";
 import type { presentAttribute } from "@/lib/catalog/finish-swatch";
@@ -306,7 +307,6 @@ export function ProductView({ product }: any) {
     label: string;
   } | null>(null);
 
-  const en = locale === "en";
   const pendingSection = useRef<string | null>(null);
   const headerTabs = "min-h-12 rounded-none border-b-2 border-transparent px-3 py-3 text-sm font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none md:px-6 md:text-base";
   const hasSpecs = Array.isArray(product.specs) && product.specs.length > 0;
@@ -361,7 +361,7 @@ export function ProductView({ product }: any) {
     ? "SKU: " + selectedSku
     : currentVariant?.title && currentVariant.isActive !== false
       ? catalogLabel(currentVariant.title, locale)
-      : rows.length ? (locale === "en" ? "Choose options" : "Seçenekleri belirleyin") : "";
+      : rows.length ? (storefrontText(locale, "Seçenekleri belirleyin", "Choose options")) : "";
   const canAddToCart = options.length === 0 || (hasCompleteVariantSelection && currentVariant.isActive !== false);
 
   const sharePath = shareSelection(getProductsPath(locale, product.slug), currentVariant, rows);
@@ -677,7 +677,7 @@ export function ProductView({ product }: any) {
           )}
           {currentVariant && hasColorOptions && !selectedPhoto && (
             <p className="mt-3 flex gap-2 text-sm text-text-muted"><Info className="size-4 shrink-0" />
-              {locale === "en" ? "General product photo. Your selected colour and options are listed in the summary." : "Genel ürün fotoğrafı. Seçtiğiniz renk ve donanımı seçim özetinde görebilirsiniz."}
+              {storefrontText(locale, "Genel ürün fotoğrafı. Seçtiğiniz renk ve donanımı seçim özetinde görebilirsiniz.", "General product photo. Your selected colour and options are listed in the summary.")}
             </p>
           )}
         </div>
@@ -693,19 +693,19 @@ export function ProductView({ product }: any) {
             {hasSpecs && <button type="button" onClick={() => showSection("description", "product-specs")}
               className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline sm:gap-1.5">
               <Ruler aria-hidden className="hidden size-4 sm:block" />
-              <span className="sm:hidden">{en ? "Specs" : "Özellikler"}</span>
-              <span className="hidden sm:inline">{en ? "Specifications" : "Teknik özellikler"}</span>
+              <span className="sm:hidden">{storefrontText(locale, "Özellikler", "Specs")}</span>
+              <span className="hidden sm:inline">{storefrontText(locale, "Teknik özellikler", "Specifications")}</span>
             </button>}
             {product.hasDrawings && <a href="#technical-drawing" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
-              {en ? "Technical drawing" : "Teknik çizim"}
+              {storefrontText(locale, "Teknik çizim", "Technical drawing")}
             </a>}
             {product.hasAccessories && <a href="#accessories" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
-              {en ? "Accessories" : "Aksesuarlar"}
+              {storefrontText(locale, "Aksesuarlar", "Accessories")}
             </a>}
             {rows.length > 1 && (
               <button type="button" onClick={() => showSection("variants", "product-information")}
                 className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline sm:gap-1.5">
-                {en ? "Models" : "Modeller"} ({rows.length})
+                {storefrontText(locale, "Modeller", "Models")} ({rows.length})
               </button>
             )}
             {(!rows.length || canAddToCart) && <CopySelection key={sharePath} locale={locale} href={sharePath} />}
@@ -713,8 +713,8 @@ export function ProductView({ product }: any) {
           {shownAttributes.length > 0 && (
             <div className="space-y-4">
               {unresolved && <p role="status" className="rounded-lg bg-surface-muted p-3 text-sm font-semibold">
-                {ambiguous ? (locale === "en" ? "This code has multiple options. Select the exact model below." : "Bu kod birden çok seçeneğe ait. Aşağıdaki listeden modeli seçin.") :
-                  locale === "en" ? "This selection is unavailable. Choose another option." : "Bu seçim bulunamadı. Lütfen yeni bir seçim yapın."}
+                {ambiguous ? (storefrontText(locale, "Bu kod birden çok seçeneğe ait. Aşağıdaki listeden modeli seçin.", "This code has multiple options. Select the exact model below.")) :
+                  storefrontText(locale, "Bu seçim bulunamadı. Lütfen yeni bir seçim yapın.", "This selection is unavailable. Choose another option.")}
               </p>}
               {shownAttributes.map((attribute, index) => {
                 const earlier = attributes.slice(0, index);
@@ -771,7 +771,7 @@ export function ProductView({ product }: any) {
                     {hasSwatches && selectedPhoto && selectedAttrs[attribute.name] && (
                       <a href="#product-gallery" className="mt-3 flex min-h-12 items-center gap-3 rounded-xl bg-surface-muted pr-2 text-sm font-semibold text-primary lg:hidden">
                         <Image key={selectedPhoto.url} src={selectedPhoto.url} width={56} height={56} alt="" className="size-14 rounded-lg object-contain" />
-                        <span>{en ? "View selection · " : "Seçimi gör · "}{catalogLabel(selectedAttrs[attribute.name], locale)}</span>
+                        <span>{storefrontText(locale, "Seçimi gör · ", "View selection · ")}{catalogLabel(selectedAttrs[attribute.name], locale)}</span>
                       </a>
                     )}
                   </fieldset>
@@ -780,10 +780,10 @@ export function ProductView({ product }: any) {
               {selectable && references.length > 1 && (
                 <fieldset className="space-y-3">
                   <legend className="text-sm font-bold uppercase tracking-wider text-text-main">
-                    {locale === "en" ? "Order reference" : "Sipariş kodu"}
+                    {storefrontText(locale, "Sipariş kodu", "Order reference")}
                   </legend>
                   <p className="text-sm text-text-muted">
-                    {locale === "en" ? "Several references share these options. Select the code for your order." : "Katalogda bu seçim için birden fazla referans var. Sipariş kodunu seçebilirsiniz."}
+                    {storefrontText(locale, "Katalogda bu seçim için birden fazla referans var. Sipariş kodunu seçebilirsiniz.", "Several references share these options. Select the code for your order.")}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {references.map(code => (
@@ -803,22 +803,22 @@ export function ProductView({ product }: any) {
               <div className="mb-2 flex items-center gap-3">
                 {selectedPhoto && (
                   <a href="#product-gallery" className="shrink-0 rounded-lg border border-border lg:hidden"
-                    aria-label={locale === "en" ? "View selected photo" : "Seçili fotoğrafı göster"}>
+                    aria-label={storefrontText(locale, "Seçili fotoğrafı göster", "View selected photo")}>
                     <Image key={selectedPhoto.url} src={selectedPhoto.url} alt="" width={60} height={60}
                       className="size-[60px] rounded-lg object-contain" />
                   </a>
                 )}
                 <p aria-live="polite" className="min-w-0 text-sm leading-relaxed text-text-main [overflow-wrap:anywhere]">
-                  <strong className="mr-2 font-mono text-sm text-primary sm:block">{selectedSku || (locale === "en" ? "Your selection" : "Seçiminiz")}</strong>
+                  <strong className="mr-2 font-mono text-sm text-primary sm:block">{selectedSku || (storefrontText(locale, "Seçiminiz", "Your selection"))}</strong>
                   {catalogLabel(currentVariant.title, locale)}
                 </p>
               </div>
             )}
-            {cartReady && editId && !editing && <p className="mb-3 text-sm">{locale === "en" ? "This line is no longer in your quote cart." : "Bu satır artık teklif sepetinizde değil."}</p>}
+            {cartReady && editId && !editing && <p className="mb-3 text-sm">{storefrontText(locale, "Bu satır artık teklif sepetinizde değil.", "This line is no longer in your quote cart.")}</p>}
             <Button size="lg" className="min-h-12 w-full gap-2 rounded-xl px-3 text-base font-bold"
               disabled={!cartReady || !canAddToCart || Boolean(editId && !editing)} onClick={handleAddToCart}>
               <ShoppingCart className="size-5 shrink-0" />
-              {editing ? (locale === "en" ? "Update selection" : "Seçimi güncelle") : dictionary.product.addToQuoteCart}
+              {editing ? (storefrontText(locale, "Seçimi güncelle", "Update selection")) : dictionary.product.addToQuoteCart}
             </Button>
           </div>
           <ProductSupport locale={locale} sku={selectedSku} />

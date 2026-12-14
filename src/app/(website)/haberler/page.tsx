@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { pageRelations } from "@/lib/catalog/page-relations";
 import { cmsShareImage } from "@/lib/catalog/share-image";
@@ -28,10 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
 
   const page = await loadNewsPage(locale);
-  const title = page?.meta?.title || page?.title || (locale === "en" ? "News and events" : "Haberler ve etkinlikler");
-  const description = page?.meta?.description?.trim() || (locale === "en"
-    ? "Explore Ertıp Medical’s product news and announcements, along with the exhibitions and hair transplant congresses we have attended."
-    : "Ertıp Medikal’in ürün haberlerini ve duyurularını okuyun. Katıldığımız saç ekimi kongrelerini ve fuarları inceleyin.");
+  const title = page?.meta?.title || page?.title || (storefrontText(locale, "Haberler ve etkinlikler", "News and events"));
+  const description = page?.meta?.description?.trim() || (storefrontText(locale, "Ertıp Medikal’in ürün haberlerini ve duyurularını okuyun. Katıldığımız saç ekimi kongrelerini ve fuarları inceleyin.", "Explore Ertıp Medical’s product news and announcements, along with the exhibitions and hair transplant congresses we have attended."));
   return publicMetadata({
     locale, title, description, keywords: page?.meta?.keywords,
     alternates: alternates(locale, getNewsPath),
@@ -50,11 +49,9 @@ export default async function NewsPage() {
   return (
     <div className="min-h-screen bg-background">
       <NewsFeedBlock
-        title={locale === "en" ? "News & Updates" : "Haberler ve Gelişmeler"}
+        title={storefrontText(locale, "Haberler ve Gelişmeler", "News & Updates")}
         description={
-          locale === "en"
-            ? "Follow Ertıp Medical's latest announcements, events and industry developments."
-            : "Ertıp Medikal'in güncel duyurularını, etkinliklerini ve sektörel gelişmeleri takip edin."
+          storefrontText(locale, "Ertıp Medikal'in güncel duyurularını, etkinliklerini ve sektörel gelişmeleri takip edin.", "Follow Ertıp Medical's latest announcements, events and industry developments.")
         }
         limit={50}
         showFilters

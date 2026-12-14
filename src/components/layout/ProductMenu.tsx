@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,7 +39,6 @@ export function ProductMenu({ href, label, groups, locale }: {
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const en = locale === "en";
   const close = () => setOpen(false);
   useEffect(() => {
     if (!open) return;
@@ -58,7 +58,7 @@ export function ProductMenu({ href, label, groups, locale }: {
       onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); }}
       onKeyDown={e => { if (e.key === "Escape" && open) { close(); toggle.current?.focus(); } }}>
       <Link href={href} onNavigate={close} className="hover:text-primary">{label}</Link>
-      <button ref={toggle} aria-label={en ? "Product groups" : "Ürün grupları"} aria-expanded={open}
+      <button ref={toggle} aria-label={storefrontText(locale, "Ürün grupları", "Product groups")} aria-expanded={open}
         aria-controls={open ? id : undefined} type="button" onClick={() => setOpen(!open)}
         className="grid h-10 w-9 place-items-center rounded-lg hover:bg-primary/10 hover:text-primary focus-visible:outline-primary">
         <ChevronDown aria-hidden className={`size-4 motion-safe:transition-transform ${open ? "rotate-180" : ""}`} />
@@ -66,9 +66,9 @@ export function ProductMenu({ href, label, groups, locale }: {
       {open && (
         <div id={id} className="absolute left-1/2 top-full z-10 max-h-[calc(100dvh-6rem)] w-[min(67rem,95vw)] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-b-2xl border border-border bg-background px-6 pb-6 text-text-main shadow-xl">
           <div className="flex items-center justify-between gap-4 py-4">
-            <span className="text-xl font-bold tracking-tight">{en ? "Product groups" : "Ürün grupları"}</span>
+            <span className="text-xl font-bold tracking-tight">{storefrontText(locale, "Ürün grupları", "Product groups")}</span>
             <Link href={href} onNavigate={close} className="inline-flex min-h-10 items-center gap-3 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-              {en ? "All products" : "Tüm ürünler"} <ArrowRight className="size-4" aria-hidden />
+              {storefrontText(locale, "Tüm ürünler", "All products")} <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
           <ProductGroups groups={groups} close={close} expanded />

@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
 import type { BreadcrumbItem } from "@/types";
@@ -7,14 +8,14 @@ import { getHomePath } from "@/lib/i18n/routing";
 
 export function Breadcrumbs({ items, locale }: { items: BreadcrumbItem[]; locale: SiteLocale }) {
   return (
-    <nav aria-label={locale === "en" ? "Breadcrumb" : "Sayfa yolu"}
+    <nav aria-label={storefrontText(locale, "Sayfa yolu", "Breadcrumb")}
       className="mb-2 flex min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap pb-2 text-sm text-text-muted [scrollbar-width:none] md:mb-5 md:pb-0 [&::-webkit-scrollbar]:hidden">
       <Link
         href={getHomePath(locale)}
         className="flex shrink-0 items-center gap-1.5 font-medium transition-colors hover:text-primary"
       >
         <Home className="size-4" aria-hidden />
-        <span className="sr-only sm:not-sr-only">{locale === "en" ? "Home" : "Anasayfa"}</span>
+        <span className="sr-only sm:not-sr-only">{storefrontText(locale, "Anasayfa", "Home")}</span>
       </Link>
 
       {items.map((item, index) => (

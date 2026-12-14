@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes } from "react";
 import Image from "next/image";
 import {
@@ -39,21 +40,21 @@ type ProductGalleryProps = {
 export function ProductGallery({ studioGallery, ...props }: ProductGalleryProps & {
   studioGallery?: ProductGalleryImage[];
 }) {
-  const en = useSiteLocale() === "en";
+  const locale = useSiteLocale();
   const [showStudio, setShowStudio] = useState(false);
   if (!studioGallery?.length) return <GalleryFrame {...props} />;
 
   const switchStyle = "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-text-muted transition-colors hover:text-primary aria-pressed:bg-surface aria-pressed:text-primary aria-pressed:shadow-sm";
   return (
     <>
-      <div role="group" aria-label={en ? "Product photos" : "Ürün fotoğrafları"}
+      <div role="group" aria-label={storefrontText(locale, "Ürün fotoğrafları", "Product photos")}
         className="mb-3 flex rounded-xl border border-border bg-surface-muted p-1">
         <button type="button" className={switchStyle} aria-pressed={!showStudio} onClick={() => setShowStudio(false)}>
-          {en ? "Selected model" : "Seçili model"}
+          {storefrontText(locale, "Seçili model", "Selected model")}
         </button>
         <button type="button" className={switchStyle} aria-pressed={showStudio} onClick={() => setShowStudio(true)}>
           <ScanSearch aria-hidden className="size-4 shrink-0 max-[360px]:hidden" />
-          {en ? "Studio details" : "Stüdyo detayları"}
+          {storefrontText(locale, "Stüdyo detayları", "Studio details")}
         </button>
       </div>
       {showStudio ? (
@@ -61,8 +62,7 @@ export function ProductGallery({ studioGallery, ...props }: ProductGalleryProps 
           <GalleryFrame key="studio" layout={props.layout} productTitle={props.productTitle}
             images={studioGallery} landscapeDetails />
           <p className="mt-2 text-sm text-text-muted">
-            {en ? "Reference model. Your selected colour and equipment may differ."
-              : "Referans model gösteriliyor. Seçtiğiniz renk ve donanım farklı olabilir."}
+            {storefrontText(locale, "Referans model gösteriliyor. Seçtiğiniz renk ve donanım farklı olabilir.", "Reference model. Your selected colour and equipment may differ.")}
           </p>
         </>
       ) : <GalleryFrame key="selection" {...props} />}
@@ -304,7 +304,7 @@ function GalleryFrame({ images, productTitle, layout = "bottom", landscapeDetail
           <p role="status" aria-atomic="true" className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 tabular-nums text-text-muted">{normalizedIndex + 1} / {safeImages.length}</span>
             <span className="truncate font-semibold">
-              {currentImage.label || currentImage.focus?.label || (locale === "en" ? "Studio detail" : "Stüdyo detayı")}
+              {currentImage.label || currentImage.focus?.label || (storefrontText(locale, "Stüdyo detayı", "Studio detail"))}
             </span>
           </p>
           {hasMultipleImages && <div className="flex shrink-0 gap-1">

@@ -1,10 +1,11 @@
+import { isSiteLocale } from "@/lib/i18n/config";
 import type { BeforeListTableServerProps } from "payload";
 import { ProductCategorySelect } from "./ProductCategorySelect";
 
 export async function ProductCategoryFilter({ payload, locale, user }: BeforeListTableServerProps) {
   const { docs } = await payload.find({
     collection: "categories",
-    locale: locale?.code === "en" ? "en" : "tr",
+    locale: locale?.code && isSiteLocale(locale.code) ? locale.code : "tr",
     depth: 0,
     pagination: false,
     overrideAccess: false,

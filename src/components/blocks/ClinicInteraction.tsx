@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useUiDictionary } from "@/providers/SiteLocaleProvider";
 import { filmPlaybackUrl } from "@/lib/catalog/film-playback";
@@ -29,7 +30,6 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
   const card = useRef<HTMLDialogElement>(null);
   const last = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const en = locale === "en";
   const { showcase } = useUiDictionary();
   const close = () => card.current?.close();
 
@@ -80,7 +80,7 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
 
   return (
     <div ref={root} className="absolute inset-0" role="group"
-      aria-label={en ? "Explore the products shown" : "Görseldeki ürünleri keşfedin"}>
+      aria-label={storefrontText(locale, "Görseldeki ürünleri keşfedin", "Explore the products shown")}>
       {points.map(point => (
         <button key={point.id || [point.href, point.x, point.y].join("-")} type="button" style={{ left: `clamp(22px, ${point.x}%, 100% - 22px)`, top: `clamp(22px, ${point.y}%, 100% - 22px)` }}
           className={styles.pin} title={point.title} aria-label={point.title} aria-haspopup="dialog"
@@ -127,7 +127,7 @@ export function ClinicPoints({ points, locale }: { points: Point[]; locale: Site
               </span>
             </div>
           </Link>
-          <button type="button" aria-label={en ? "Close" : "Kapat"}
+          <button type="button" aria-label={storefrontText(locale, "Kapat", "Close")}
             className="absolute right-2 top-2 grid size-11 place-items-center rounded-full bg-background/95 shadow-sm hover:text-primary"
             onClick={() => { close(); last.current?.focus({ preventScroll: true }); }}>
             <X className="size-5" aria-hidden />
@@ -148,7 +148,6 @@ export function FilmButton({ locale, film, title, href, label, compact = false }
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const en = locale === "en";
   const { showcase } = useUiDictionary();
   const text = label?.trim() || showcase.watchFilm;
   const seconds = film.durationSeconds;
@@ -173,7 +172,7 @@ export function FilmButton({ locale, film, title, href, label, compact = false }
         {open && <div className="flex max-h-[95dvh] flex-col">
           <div className="flex shrink-0 items-center justify-between gap-2 py-1 pl-4 pr-1 text-sm font-semibold">
             <span className="line-clamp-2">{title}</span>
-            <button className="grid size-11 shrink-0 place-items-center" type="button" aria-label={en ? "Close video" : "Videoyu kapat"} onClick={() => dialog.current?.close()}>
+            <button className="grid size-11 shrink-0 place-items-center" type="button" aria-label={storefrontText(locale, "Videoyu kapat", "Close video")} onClick={() => dialog.current?.close()}>
               <X aria-hidden className="size-5" />
             </button>
           </div>

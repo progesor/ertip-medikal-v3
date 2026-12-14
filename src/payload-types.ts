@@ -113,7 +113,8 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('tr' | 'en') | ('tr' | 'en')[];
+  fallbackLocale:
+    ('false' | 'none' | 'null') | false | null | ('tr' | 'en' | 'pt-br' | 'es') | ('tr' | 'en' | 'pt-br' | 'es')[];
   globals: {
     'site-settings': SiteSetting;
     'main-menu': MainMenu;
@@ -128,7 +129,7 @@ export interface Config {
     themeSettings: ThemeSettingsSelect<false> | ThemeSettingsSelect<true>;
     imageOptimization: ImageOptimizationSelect<false> | ImageOptimizationSelect<true>;
   };
-  locale: 'tr' | 'en';
+  locale: 'tr' | 'en' | 'pt-br' | 'es';
   widgets: {
     collections: CollectionsWidget;
   };

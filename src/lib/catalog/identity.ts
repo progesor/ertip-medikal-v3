@@ -1,10 +1,11 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import type { Product } from "@/payload-types";
 
 export function catalogIdentity(
   product: Pick<Product, "sku" | "skuPrefix" | "skuSuffix" | "variants">,
-  locale: "tr" | "en",
+  locale: import("@/lib/i18n/config").SiteLocale,
 ) {
-  const label = locale === "en" ? "Product code" : "Ürün kodu";
+  const label = storefrontText(locale, "Ürün kodu", "Product code");
   if (product.sku?.trim()) return { sku: product.sku.trim(), skuLabel: label };
   const codes = [
     ...new Set(
@@ -17,6 +18,6 @@ export function catalogIdentity(
   // Preserve the complete first active SKU. Do not invent a main code from a prefix.
   return {
     sku: codes[0] || "",
-    skuLabel: locale === "en" ? "Example variant code" : "Örnek varyant kodu",
+    skuLabel: storefrontText(locale, "Örnek varyant kodu", "Example variant code"),
   };
 }

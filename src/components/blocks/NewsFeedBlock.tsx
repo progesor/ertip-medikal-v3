@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { getResolvedUiDictionary } from "@/lib/i18n/resolvedUiDictionary";
 import React from "react";
 import Link from "next/link";
@@ -51,7 +52,6 @@ export async function NewsFeedBlock({
     }),
   ]);
 
-  const en = locale === "en";
   const last = news[0]?.publishedDate;
   const archive = !last || Date.parse(last) < Date.UTC(2024, 0, 1);
   if (isHome && !news.length) return null;
@@ -70,9 +70,9 @@ export async function NewsFeedBlock({
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="max-w-3xl mx-auto text-center mb-8 space-y-4">
           <Heading className="text-3xl md:text-4xl font-extrabold tracking-tight text-text-main">
-            {isHome ? title : en ? "News and events" : "Haberler ve etkinlikler"}
+            {isHome ? title : storefrontText(locale, "Haberler ve etkinlikler", "News and events")}
           </Heading>
-          {!isHome && archive && <p className="text-text-muted">{en ? "Congress and event archive" : "Kongre ve etkinlik arşivi"}</p>}
+          {!isHome && archive && <p className="text-text-muted">{storefrontText(locale, "Kongre ve etkinlik arşivi", "Congress and event archive")}</p>}
           {description && !archive && (
             <p className="text-lg text-text-muted">{description}</p>
           )}

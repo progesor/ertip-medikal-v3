@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import Image from "next/image";
 import Link from "next/link";
 import { HeroVideo } from "./HeroVideo";
@@ -265,14 +266,14 @@ export async function HeroBlock({
                   "mb-5 flex max-w-full items-center gap-2 overflow-x-auto whitespace-nowrap text-sm font-medium",
                   classes.breadcrumb,
                 )}
-                aria-label={locale === "en" ? "Breadcrumb" : "Sayfa yolu"}
+                aria-label={storefrontText(locale, "Sayfa yolu", "Breadcrumb")}
               >
                 <Link
                   href={getHomePath(locale)}
                   className="flex items-center gap-1.5 transition-opacity hover:opacity-100"
                 >
                   <Home className="h-4 w-4" />
-                  {locale === "en" ? "Home" : "Anasayfa"}
+                  {storefrontText(locale, "Anasayfa", "Home")}
                 </Link>
                 <ChevronRight className="h-4 w-4 shrink-0" />
                 <span className="truncate font-bold" aria-current="page">

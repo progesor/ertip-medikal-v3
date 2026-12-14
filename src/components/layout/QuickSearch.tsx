@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -70,10 +71,10 @@ export function QuickSearch({ locale, onNavigate }: { locale: SiteLocale; onNavi
         if (show && e.key === "Escape") { e.preventDefault(); dismiss(); }
       }}>
       <div className="relative">
-        <input aria-label={en ? "Search products" : "Ürün ara"} type="search" name="q" maxLength={80}
+        <input aria-label={storefrontText(locale, "Ürün ara", "Search products")} type="search" name="q" maxLength={80}
           autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={show}
           aria-controls={show ? id : undefined} aria-activedescendant={show && rows?.[cursor] ? id + cursor : undefined}
-          placeholder={en ? "Name or SKU" : "Ürün / SKU"} value={value}
+          placeholder={storefrontText(locale, "Ürün / SKU", "Name or SKU")} value={value}
           onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
           onChange={e => { setValue(e.target.value); setCursor(-1); setOpen(true); }}
           onKeyDown={e => {
@@ -86,7 +87,7 @@ export function QuickSearch({ locale, onNavigate }: { locale: SiteLocale; onNavi
             document.getElementById(id + next)?.scrollIntoView({ block: "nearest" });
           }}
           className={`w-full rounded-xl border border-border bg-surface-muted pl-3 pr-10 text-text-main placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-ring focus:outline-none ${mobile ? "h-12 text-base" : "h-10 text-sm"}`} />
-        <button type="submit" aria-label={en ? "Search" : "Ara"}
+        <button type="submit" aria-label={storefrontText(locale, "Ara", "Search")}
           className="absolute inset-y-0 right-0 grid w-10 place-items-center text-text-muted hover:text-primary">
           <Search className="size-4" aria-hidden />
         </button>
@@ -94,12 +95,12 @@ export function QuickSearch({ locale, onNavigate }: { locale: SiteLocale; onNavi
       {show && (
         <div className={`text-sm text-text-main ${mobile ? "mt-2 border-b border-border" : "absolute right-0 top-full z-20 mt-2 max-h-[min(70dvh,32rem)] w-[24rem] overflow-auto rounded-2xl border border-border bg-background p-2 shadow-xl"}`}>
           <span role="status" className={rows?.length ? "sr-only" : "block px-2 py-3 text-text-muted"}>
-            {rows === undefined ? (en ? "Searching…" : "Aranıyor…") : rows === null
-              ? (en ? "Search in the catalog" : "Katalogda arama yapabilirsiniz")
-              : rows.length ? (en ? rows.length + " suggestions" : rows.length + " öneri")
-              : (en ? "No matches. Try a different name or SKU." : "Sonuç yok. Başka bir ad veya kod deneyin.")}
+            {rows === undefined ? (storefrontText(locale, "Aranıyor…", "Searching…")) : rows === null
+              ? (storefrontText(locale, "Katalogda arama yapabilirsiniz", "Search in the catalog"))
+              : rows.length ? (locale === "pt-br" ? rows.length + " sugestões" : locale === "es" ? rows.length + " sugerencias" : en ? rows.length + " suggestions" : rows.length + " öneri")
+              : (storefrontText(locale, "Sonuç yok. Başka bir ad veya kod deneyin.", "No matches. Try a different name or SKU."))}
           </span>
-          <div id={id} role="listbox" aria-label={en ? "Products" : "Ürünler"}>
+          <div id={id} role="listbox" aria-label={storefrontText(locale, "Ürünler", "Products")}>
             {rows?.map((item, i) => (
               <Link role="option" href={item.href} prefetch={false} id={id + i} key={item.href}
                 tabIndex={-1} aria-selected={cursor === i} onClick={follow}
@@ -113,7 +114,7 @@ export function QuickSearch({ locale, onNavigate }: { locale: SiteLocale; onNavi
             ))}
           </div>
           <Link href={all} prefetch={false} onClick={follow} className="flex min-h-11 items-center justify-between px-2 font-bold text-primary hover:underline">
-            {en ? "Search the full catalog" : "Tüm katalogda ara"} <ArrowRight aria-hidden className="size-4" />
+            {storefrontText(locale, "Tüm katalogda ara", "Search the full catalog")} <ArrowRight aria-hidden className="size-4" />
           </Link>
         </div>
       )}

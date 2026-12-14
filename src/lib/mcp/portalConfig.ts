@@ -1,3 +1,4 @@
+import { siteLocales } from "../i18n/config";
 import type { MCPPluginConfig } from "@payloadcms/plugin-mcp";
 import { z } from "zod";
 import { adminsOnly } from "@/access/roles";
@@ -81,7 +82,7 @@ export const portalMcp: MCPPluginConfig = {
                 "Ürün ve varyant kodları sku alanında tutulur. Katalog koduyla arama için findCatalogItem aracını kullanabilirsiniz.",
                 "Ürün açıklamalarında title, shortDescription ve description alanlarını kontrol edin. mainImage medya kaydına bağlanır.",
                 "Ürün ve varyant görselleri ortak medya kütüphanesinden seçilir. uploadProductImage medya kimliğini döndürür.",
-                "İçerik sayfaları pages koleksiyonundadır. Katalog ve teklif sepeti iki dilde de /products ve /quote-cart adreslerini kullanır. Herkese açık URL başına /tr veya /en eklenir.",
+                "İçerik sayfaları pages koleksiyonundadır. Katalog ve teklif sepeti tüm dillerde /products ve /quote-cart adreslerini kullanır. Herkese açık URL başına /tr, /en, /pt-br veya /es eklenir.",
               ].join("\n"),
             },
           ],
@@ -96,7 +97,7 @@ export const portalMcp: MCPPluginConfig = {
           "Seçili ürün için teknik değerleri koruyan bir çeviri taslağı hazırlar.",
         argsSchema: {
           productId: z.string().regex(/^\d+$/),
-          targetLocale: z.enum(["tr", "en"]),
+          targetLocale: z.enum(siteLocales),
         },
         handler: ({ productId, targetLocale }) => ({
           messages: [

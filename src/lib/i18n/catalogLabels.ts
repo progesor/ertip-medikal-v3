@@ -1,3 +1,4 @@
+import { storefrontText } from "./storefrontText";
 import type { SiteLocale } from "./config";
 
 // SKU matching uses the original catalog values. Translate them only for display.
@@ -75,10 +76,11 @@ const termPattern = new RegExp(
 );
 
 export function catalogLabel(value: string, locale: SiteLocale) {
-  if (!value || locale !== "en") return value;
+  if (!value || locale === "tr") return value;
+  const translate = (key: string) => storefrontText(locale, key, key);
   return value
-    .replace(/Uç Uzunluğu/giu, "Tip length")
-    .replace(termPattern, term => englishTerms[term.toLocaleLowerCase("tr")] ?? term)
-    .replace(/(\d),(?=\d)/g, "$1.")
+    .replace(/Uç Uzunluğu/giu, translate("Tip length"))
+    .replace(termPattern, term => translate(englishTerms[term.toLocaleLowerCase("tr")] ?? term))
+    .replace(/(\d),(?=\d)/g, locale === "en" ? "$1." : "$1,")
     .replace(/mm mm/g, "mm");
 }

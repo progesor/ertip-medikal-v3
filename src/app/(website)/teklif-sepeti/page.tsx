@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
 import React, { useState } from "react";
 import Image from "next/image";
@@ -42,7 +43,7 @@ export default function QuoteCartPage() {
 
   const total = cartItems.reduce((sum, row) => sum + row.quantity, 0);
   const overLimit = cartItems.some(row => row.quantity > 999);
-  const limitMessage = locale === "en" ? "Reduce each line to 999 units or fewer." : "Her satır için en fazla 999 adet seçebilirsiniz.";
+  const limitMessage = storefrontText(locale, "Her satır için en fazla 999 adet seçebilirsiniz.", "Reduce each line to 999 units or fewer.");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -91,7 +92,7 @@ export default function QuoteCartPage() {
     }
   };
 
-  const summary = en
+  const summary = locale === "pt-br" ? `Itens: ${cartItems.length} · Unidades: ${total}` : locale === "es" ? `Artículos: ${cartItems.length} · Unidades: ${total}` : en
     ? `${cartItems.length} line${cartItems.length === 1 ? "" : "s"} · ${total} unit${total === 1 ? "" : "s"}`
     : `${cartItems.length} kalem · ${total} adet`;
   const card = "min-w-0 overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-lg shadow-surface-inverse/5";
@@ -114,7 +115,7 @@ export default function QuoteCartPage() {
 
         {!cartReady ? (
           <div role="status" className="min-h-48 text-center text-text-muted">
-            {en ? "Loading your selection…" : "Seçiminiz yükleniyor…"}
+            {storefrontText(locale, "Seçiminiz yükleniyor…", "Loading your selection…")}
           </div>
         ) : isSuccess || empty ? (
           <div className={`${card} mx-auto flex max-w-2xl flex-col items-center px-5 py-12 text-center sm:p-14`}>
@@ -159,7 +160,7 @@ export default function QuoteCartPage() {
                 </div>
                 {cartItems.length > 1 && (
                   <a href="#quote-contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary sm:ml-auto lg:hidden">
-                    {en ? "Skip to contact details" : "İletişim bilgilerine geç"}
+                    {storefrontText(locale, "İletişim bilgilerine geç", "Skip to contact details")}
                     <ArrowDown className="size-4" aria-hidden />
                   </a>
                 )}
@@ -198,11 +199,11 @@ export default function QuoteCartPage() {
                       </div>
                       <div className="col-span-full flex flex-wrap items-center justify-between gap-1 border-t border-border/60 pt-2 sm:contents">
                         {editId && (item.variantId || item.combinationKey) && (
-                          <Link href={withParams(productPath, selection)} aria-label={en ? "Edit selection" : "Seçimi düzenle"}
+                          <Link href={withParams(productPath, selection)} aria-label={storefrontText(locale, "Seçimi düzenle", "Edit selection")}
                             className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary underline-offset-4 hover:underline min-[380px]:text-sm sm:col-start-2 sm:row-start-2 sm:w-fit sm:self-start">
                             <PencilLine className="hidden size-4 min-[360px]:block" aria-hidden />
-                            <span className="min-[415px]:hidden">{en ? "Edit" : "Düzenle"}</span>
-                            <span className="hidden min-[415px]:inline">{en ? "Edit selection" : "Seçimi düzenle"}</span>
+                            <span className="min-[415px]:hidden">{storefrontText(locale, "Düzenle", "Edit")}</span>
+                            <span className="hidden min-[415px]:inline">{storefrontText(locale, "Seçimi düzenle", "Edit selection")}</span>
                           </Link>
                         )}
                         <div className="ml-auto flex items-center gap-1 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:gap-2">
@@ -233,7 +234,7 @@ export default function QuoteCartPage() {
               </div>
               <div className="border-t border-border bg-surface-muted/40 px-4 py-3 sm:px-7">
                 <Link className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary hover:underline hover:underline-offset-4" href={catalogPath}>
-                  <ArrowLeft className="size-4" aria-hidden />{en ? "Add more products" : "Başka ürün ekle"}
+                  <ArrowLeft className="size-4" aria-hidden />{storefrontText(locale, "Başka ürün ekle", "Add more products")}
                 </Link>
               </div>
             </section>
@@ -245,7 +246,7 @@ export default function QuoteCartPage() {
                   <h2 id="quote-heading" className="text-xl font-extrabold tracking-tight text-text-main sm:text-2xl">
                     {dictionary.quote.contactDetails}
                   </h2>
-                  <p className="mt-0.5 text-xs text-text-muted sm:text-sm">{en ? "* Required fields" : "* Zorunlu alanlar"}</p>
+                  <p className="mt-0.5 text-xs text-text-muted sm:text-sm">{storefrontText(locale, "* Zorunlu alanlar", "* Required fields")}</p>
                 </div>
               </div>
               <div className="p-4 sm:p-7">
@@ -350,7 +351,7 @@ export default function QuoteCartPage() {
                   <p className="text-center text-xs leading-relaxed text-text-muted">
                     {dictionary.quote.privacy}{" "}
                     <Link href={`/${locale}/privacy-policy`} target="_blank" className="underline underline-offset-2">
-                      {locale === "en" ? "Privacy policy" : "Gizlilik politikası"}
+                      {storefrontText(locale, "Gizlilik politikası", "Privacy policy")}
                     </Link>
                   </p>
                 </form>

@@ -1,3 +1,5 @@
+import { siteLocales } from "@/lib/i18n/config";
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { cache } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { publicMetadata } from "@/lib/seo/metadata";
@@ -58,7 +60,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const { payload, product } = await loadProduct(locale, slug);
   if (!product) {
-    return { title: locale === "en" ? "Product Not Found" : "Ürün Bulunamadı" };
+    return { title: storefrontText(locale, "Ürün Bulunamadı", "Product Not Found") };
   }
 
   const manualMeta = product.meta || {};
@@ -66,7 +68,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const finalDesc =
     manualMeta.description ||
     product.shortDescription ||
-    (locale === "en"
+    (locale === "pt-br" ? `Especificações técnicas e imagens de ${product.title}.` : locale === "es" ? `Especificaciones técnicas e imágenes de ${product.title}.` : locale === "en"
       ? `Detailed technical specifications and product images for ${product.title}.`
       : `${product.title} hakkında detaylı teknik özellikler ve ürün görselleri.`);
   const ogImage = await cmsShareImage(locale, manualMeta.image, product.mainImage);
@@ -87,24 +89,14 @@ export default async function ProductDetailPage({ params }: Args) {
   }
 
   const labels =
-    locale === "en"
-      ? {
-          catalog: "Product Catalog",
-          category: "Category",
-          relatedTitle: "Related products",
+    {
+          catalog: storefrontText(locale, "Ürün Kataloğu", "Product Catalog"),
+          category: storefrontText(locale, "Kategori", "Category"),
+          relatedTitle: storefrontText(locale, "İlgili ürünler", "Related products"),
           relatedDescription:
-            "Explore other medical solutions with similar features.",
-          allCatalog: "View Full Catalog",
-          inspect: "View Details",
-        }
-      : {
-          catalog: "Ürün Kataloğu",
-          category: "Kategori",
-          relatedTitle: "İlgili ürünler",
-          relatedDescription:
-            "Bu ürünle benzer özelliklere sahip diğer medikal çözümlerimiz.",
-          allCatalog: "Tüm Kataloğu Gör",
-          inspect: "Detaylı İncele",
+            storefrontText(locale, "Bu ürünle benzer özelliklere sahip diğer medikal çözümlerimiz.", "Explore other medical solutions with similar features."),
+          allCatalog: storefrontText(locale, "Tüm Kataloğu Gör", "View Full Catalog"),
+          inspect: storefrontText(locale, "Detaylı İncele", "View Details"),
         };
   const catalogPath = getProductsPath(locale);
   const primaryCategory = breadcrumbCategory(product.category);
@@ -149,28 +141,14 @@ export default async function ProductDetailPage({ params }: Args) {
     relatedProducts = sameCategoryProducts;
   }
 
-  const alternateLocale = locale === "en" ? "tr" : "en";
-  const alternateProduct = await payload
-    .findByID({
-      collection: "products",
-      id: product.id,
-      locale: alternateLocale,
-      fallbackLocale: false,
-      depth: 0,
-      select: { title: true, slug: true, _status: true },
-    })
-    .catch(() => null);
-  const cartLocalizedIdentity = {
-    [locale]: { title: product.title, slug: product.slug },
-    ...(alternateProduct?._status === "published" && alternateProduct.title && alternateProduct.slug
-      ? {
-          [alternateLocale]: {
-            title: alternateProduct.title,
-            slug: alternateProduct.slug,
-          },
-        }
-      : {}),
-  };
+  const allTitles = await payload.findByID({
+    collection: "products", id: product.id, locale: "all", depth: 0,
+    fallbackLocale: false, select: { title: true, slug: true },
+  }) as unknown as { title: Record<SiteLocale,string>, slug: Record<SiteLocale,string> };
+  const cartLocalizedIdentity = Object.fromEntries(siteLocales.flatMap(lang =>
+    allTitles.title?.[lang] && allTitles.slug?.[lang]
+      ? [[lang, { title: allTitles.title[lang], slug: allTitles.slug[lang] }]] : []
+  ));
 
   // ProductView is a client component, so this object is serialized to the browser.
   // Protected file relationships and access codes are intentionally excluded.
@@ -240,7 +218,7 @@ export default async function ProductDetailPage({ params }: Args) {
         <div id="accessories" className="scroll-mt-24">
           <ProductStage block={{
             blockType: "productStage", display: "compact",
-            title: product.accessoryTitle?.trim() || (locale === "en" ? "Compatible accessories" : "Uyumlu aksesuarlar"),
+            title: product.accessoryTitle?.trim() || (storefrontText(locale, "Uyumlu aksesuarlar", "Compatible accessories")),
             items: accessories.map(item => ({ product: item })),
           }} />
         </div>

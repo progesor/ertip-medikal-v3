@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import Image from "next/image";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -21,9 +22,8 @@ export function CertificateGridBlock({ title, certificates, first }: { title?: s
   const [language, setLanguage] = useState("");
   const [index, setIndex] = useState(0);
   const [viewing, setViewing] = useState(false);
-  const labels = en ? ["All", "Product documents", "Quality systems", "Company and brand", "Distribution"] :
-    ["Tümü", "Ürün belgeleri", "Kalite sistemleri", "Şirket ve marka", "Distribütörlük"];
-  const docs = (certificates ?? []).filter(c => c.image?.url || c.document?.url).map(c => certificateInfo(c, en));
+  const labels = [storefrontText(locale, "Tümü", "All"), storefrontText(locale, "Ürün belgeleri", "Product documents"), storefrontText(locale, "Kalite sistemleri", "Quality systems"), storefrontText(locale, "Şirket ve marka", "Company and brand"), storefrontText(locale, "Distribütörlük", "Distribution")];
+  const docs = (certificates ?? []).filter(c => c.image?.url || c.document?.url).map(c => certificateInfo(c, locale));
   const group = docs.some(doc => doc.group === requestedGroup) ? requestedGroup : 0;
   const list = docs.filter(d => (!group || d.group === group) && certificateMatches(d, query, language));
   const filters = Boolean(query || language || group);
@@ -48,7 +48,7 @@ export function CertificateGridBlock({ title, certificates, first }: { title?: s
   })).filter(item => item.count);
 
   const languageChoices = [
-    ["tr", en ? "Turkish" : "Türkçe"], ["en", en ? "English" : "İngilizce"], ["other", en ? "Other" : "Diğer"],
+    ["tr", storefrontText(locale, "Türkçe", "Turkish")], ["en", storefrontText(locale, "İngilizce", "English")], ["other", storefrontText(locale, "Diğer", "Other")],
   ].filter(([code]) => docs.some(d => certificateMatches(d, "", code)));
   return (
     <section className="bg-surface-muted/50 py-9 md:py-14 lg:py-16">
@@ -64,12 +64,12 @@ export function CertificateGridBlock({ title, certificates, first }: { title?: s
         </div>
 
         <div className="mb-6 flex flex-wrap items-center gap-2 lg:mb-8 lg:justify-between lg:gap-y-3 lg:border-b lg:border-border">
-          <div role="group" aria-label={en ? "Document categories" : "Belge grupları"} className="contents lg:block">
+          <div role="group" aria-label={storefrontText(locale, "Belge grupları", "Document categories")} className="contents lg:block">
             <div className="relative min-w-0 flex-1 lg:hidden">
-              <select aria-label={en ? "Document category" : "Belge grubu"} value={group} onChange={e => changeGroup(Number(e.target.value))}
+              <select aria-label={storefrontText(locale, "Belge grubu", "Document category")} value={group} onChange={e => changeGroup(Number(e.target.value))}
                 className="min-h-11 w-full appearance-none truncate rounded-xl border border-border bg-surface pl-3 pr-8 text-sm font-semibold text-text-main">
                 {groups.map(({id, label}) => <option key={id} value={id}>
-                  {id ? label : en ? "All documents" : "Tüm belgeler"}
+                  {id ? label : storefrontText(locale, "Tüm belgeler", "All documents")}
                 </option>)}
               </select>
               <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-3.5 size-4 text-text-muted" />
@@ -89,15 +89,15 @@ export function CertificateGridBlock({ title, certificates, first }: { title?: s
               <Search className="size-4 shrink-0 text-text-muted" aria-hidden />
               <input type="search" className="min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm"
                 value={query} onChange={event => { setQuery(event.target.value); setIndex(0); }}
-                aria-label={en ? "Search documents" : "Belge ara"}
-                placeholder={en ? "Name or standard" : "Belge veya standart"} />
+                aria-label={storefrontText(locale, "Belge ara", "Search documents")}
+                placeholder={storefrontText(locale, "Belge veya standart", "Name or standard")} />
             </label>
             {languageChoices.length > 1 && (
               <div className="relative">
                 <select className="min-h-11 appearance-none rounded-xl border border-border bg-surface pl-3 pr-8 text-sm font-semibold text-text-main"
                   aria-label={dictionary.language} value={language}
                   onChange={e => { setLanguage(e.target.value); setIndex(0); }}>
-                  <option value="">{en ? "All languages" : "Tüm diller"}</option>
+                  <option value="">{storefrontText(locale, "Tüm diller", "All languages")}</option>
                   {languageChoices.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
                 </select>
                 <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-3.5 size-4 text-text-muted" />
@@ -106,11 +106,11 @@ export function CertificateGridBlock({ title, certificates, first }: { title?: s
           </div>
         </div>
         <div className={filters ? "-mt-4 mb-3 flex items-center justify-between gap-3 text-sm text-text-muted" : "sr-only"}>
-          <p role="status">{!list.length ? (en ? "No matching documents" : "Belge bulunamadı")
-            : en ? `${list.length} document${list.length === 1 ? "" : "s"}` : `${list.length} belge`}</p>
+          <p role="status">{!list.length ? (storefrontText(locale, "Belge bulunamadı", "No matching documents"))
+            : locale === "pt-br" || locale === "es" ? `${list.length} documento${list.length === 1 ? "" : "s"}` : en ? `${list.length} document${list.length === 1 ? "" : "s"}` : `${list.length} belge`}</p>
           {filters && <button type="button" onClick={clearFilters}
             className="min-h-11 font-semibold text-primary underline underline-offset-4">
-            {en ? "Clear filters" : "Filtreleri temizle"}
+            {storefrontText(locale, "Filtreleri temizle", "Clear filters")}
           </button>}
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">

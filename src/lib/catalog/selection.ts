@@ -64,19 +64,19 @@ export function shareSelection(path: string, selected: CatalogVariant | undefine
 
 // Only public catalog state can move between locales. Never forward arbitrary parameters.
 export function localizedCatalogHref(path: string, params: URLSearchParams) {
-  if (/^\/(?:en|tr)\/contact$/.test(path)) {
+  if (/^\/(?:en|tr|pt-br|es)\/contact$/.test(path)) {
     const next = new URLSearchParams();
     if (params.get("topic") === "technical") next.set("topic", "technical");
     const code = contactCode(params.get("sku"));
     if (code) next.set("sku", code);
     return withParams(path, next) + (next.size ? "#contact-form" : "");
   }
-  if (/^\/(?:en|tr)\/certificates$/.test(path)) {
+  if (/^\/(?:en|tr|pt-br|es)\/certificates$/.test(path)) {
     const index = certificateGroup(params.get("group"));
     return index ? path + "?group=" + certificateGroups[index] : path;
   }
-  const catalog = /^\/(?:en|tr)\/products$/.test(path);
-  if (!catalog && !/^\/(?:en|tr)\/products\/[^/]+$/.test(path)) return path;
+  const catalog = /^\/(?:en|tr|pt-br|es)\/products$/.test(path);
+  if (!catalog && !/^\/(?:en|tr|pt-br|es)\/products\/[^/]+$/.test(path)) return path;
   const keep = catalog ? ["q", "category", "page"] : ["sku", "variant", "tab", "edit"];
   const next = new URLSearchParams();
   for (const key of keep) {

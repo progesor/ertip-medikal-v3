@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import Link from "next/link";
 import { ArrowRight, Video } from "lucide-react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
@@ -165,7 +166,7 @@ export async function VideoMediaBlock({
       (buttonText && buttonLink),
   );
   const fallbackVideoLabel =
-    locale === "en" ? "Ertıp Medical video content" : "Ertıp Medikal video içeriği";
+    storefrontText(locale, "Ertıp Medikal video içeriği", "Ertıp Medical video content");
 
   if (!hasPlayableMedia && !hasText) return null;
 
@@ -207,9 +208,7 @@ export async function VideoMediaBlock({
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-surface-muted text-text-muted">
             <Video className="h-12 w-12" />
             <p className="px-6 text-center font-semibold">
-              {locale === "en"
-                ? "Select a valid YouTube/Vimeo URL or video file."
-                : "Geçerli bir YouTube/Vimeo bağlantısı veya video dosyası seçin."}
+              {storefrontText(locale, "Geçerli bir YouTube/Vimeo bağlantısı veya video dosyası seçin.", "Select a valid YouTube/Vimeo URL or video file.")}
             </p>
           </div>
         )}

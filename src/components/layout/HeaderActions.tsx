@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { QuickSearch } from "./QuickSearch";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
@@ -23,14 +24,9 @@ export function HeaderActions({
   const { cartItems } = useCart();
   const cart = useUiDictionary().quote.title;
   const labels =
-    locale === "en"
-      ? {
-          product: "product",
-          products: "products",
-        }
-      : {
-          product: "ürün",
-          products: "ürün",
+    {
+          product: storefrontText(locale, "ürün", "product"),
+          products: storefrontText(locale, "ürün", "products"),
         };
 
   return (

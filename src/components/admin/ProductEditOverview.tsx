@@ -1,5 +1,6 @@
 "use client";
 
+import { isSiteLocale } from "@/lib/i18n/config";
 import { Boxes, Image as ImageIcon, Layers3, PackageCheck } from "lucide-react";
 import Link from "next/link";
 import { ProductWorkspaceStudio } from "./ProductWorkspaceStudio";
@@ -44,7 +45,7 @@ export function ProductEditOverview() {
   });
 
   const publicUrl =
-    summary.slug && hasPublishedDoc ? getProductsPath(locale.code === "en" ? "en" : "tr", summary.slug) : "";
+    summary.slug && hasPublishedDoc ? getProductsPath(locale?.code && isSiteLocale(locale.code) ? locale.code : "tr", summary.slug) : "";
 
   const docCount = summary.publicDocCount + summary.protectedDocCount;
 

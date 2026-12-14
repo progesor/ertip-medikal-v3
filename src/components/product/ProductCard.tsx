@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { getResolvedUiDictionary } from "@/lib/i18n/resolvedUiDictionary";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
@@ -39,7 +40,7 @@ export async function ProductCard({
     const units = dimensionLabel(attr.name, values);
     const range = values.length <= 2 ? values.map(value => catalogLabel(value, locale)).join(" / ") :
       values.every(value => /^\d+([.,]\d+)?$/.test(value)) ?
-        [values[0], values.at(-1)].join(" – ") : values.length + (locale === "en" ? " options" : " seçenek");
+        [values[0], values.at(-1)].join(" – ") : values.length + (storefrontText(locale, " seçenek", " options"));
     return catalogLabel(attr.name, locale) + units + " · " + range;
   });
   return (
@@ -68,7 +69,7 @@ export async function ProductCard({
         {matches.length > 0 && (
           <span className="break-words text-xs font-semibold text-primary">
             {matches[0].sku} · {matched ? catalogLabel(matched.title || "", locale)
-              : locale === "en" ? "Select an option" : "Seçenekleri incele"}
+              : storefrontText(locale, "Seçenekleri incele", "Select an option")}
           </span>
         )}
         {(product.sku || variantCount > 1) && (
@@ -78,7 +79,7 @@ export async function ProductCard({
             )}
             {variantCount > 1 && (
               <span>
-                {`${variantCount} ${locale === "en" ? "options" : "seçenek"}`}
+                {`${variantCount} ${storefrontText(locale, "seçenek", "options")}`}
               </span>
             )}
           </div>

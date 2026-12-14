@@ -1,3 +1,4 @@
+import * as migration_20261214_155009_storefront_content from './20261214_155009_storefront_content';
 import * as migration_20260727_101107_production_baseline from './20260727_101107_production_baseline';
 import * as migration_20260727_131359_image_optimization_settings from './20260727_131359_image_optimization_settings';
 import * as migration_20260728_101500_configurable_sku_rules from './20260728_101500_configurable_sku_rules';
@@ -39,6 +40,7 @@ import * as migration_20261212_210632_footer_navigation from './20261212_210632_
 import * as migration_20261214_091107_quick_contact_second_phone from './20261214_091107_quick_contact_second_phone';
 import * as migration_20261214_102014_brand_copy_defaults from './20261214_102014_brand_copy_defaults';
 import * as migration_20261214_103635_local_product_films from './20261214_103635_local_product_films';
+import * as migration_20261214_155008_storefront_locales from './20261214_155008_storefront_locales';
 
 export const migrations = [
   {
@@ -244,6 +246,16 @@ export const migrations = [
   {
     up: migration_20261214_103635_local_product_films.up,
     down: migration_20261214_103635_local_product_films.down,
-    name: '20261214_103635_local_product_films'
+    name: '20261214_103635_local_product_films',
+  },
+  {
+    up: migration_20261214_155008_storefront_locales.up,
+    down: migration_20261214_155008_storefront_locales.down,
+    name: '20261214_155008_storefront_locales'
+  },
+  {
+    up: migration_20261214_155009_storefront_content.up,
+    down: migration_20261214_155009_storefront_content.down,
+    name: '20261214_155009_storefront_content'
   },
 ];

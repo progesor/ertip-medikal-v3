@@ -1,135 +1,96 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { localizedCatalogHref } from "@/lib/catalog/selection";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Languages } from "lucide-react";
-import type { SiteLocale } from "@/lib/i18n/config";
+import { Check, ChevronDown, Globe2 } from "lucide-react";
+import { localeInfo, siteLocales, type SiteLocale } from "@/lib/i18n/config";
+import type { AlternatePaths } from "@/lib/i18n/alternateLocale";
 
-type AlternateLocaleState = {
-  pathname: string;
-  href: string;
-  available: boolean;
-};
+const subscribe = () => () => {};
+const client = () => true;
+const server = () => false;
 
-type LanguageSwitcherProps = {
+export function LanguageSwitcher({ currentLocale, sourcePathname, alternates }: {
   currentLocale: SiteLocale;
   sourcePathname: string;
-  targetHref: string;
-  available: boolean;
-};
-
-const subscribeToHydration = () => () => {};
-const clientSnapshot = () => true;
-const serverSnapshot = () => false;
-
-export function LanguageSwitcher({
-  currentLocale,
-  sourcePathname,
-  targetHref,
-  available,
-}: LanguageSwitcherProps) {
+  alternates: AlternatePaths;
+}) {
   const search = useSearchParams();
   const clientPathname = usePathname();
-  const hydrated = useSyncExternalStore(
-    subscribeToHydration,
-    clientSnapshot,
-    serverSnapshot,
-  );
-  // Proxy rewrites expose different paths during SSR and in the browser.
-  // Keep the server-provided link for hydration, then track client navigation.
+  const hydrated = useSyncExternalStore(subscribe, client, server);
   const pathname = (hydrated && clientPathname) || sourcePathname;
-  const targetLocale: SiteLocale = currentLocale === "en" ? "tr" : "en";
-  const targetLabel = targetLocale.toUpperCase();
-  const ariaLabel =
-    targetLocale === "en" ? "Switch to English" : "Türkçeye geç";
-  const unavailableLabel =
-    targetLocale === "en"
-      ? "English translation is not available yet"
-      : "Türkçe çeviri henüz mevcut değil";
-  const resolvingLabel =
-    targetLocale === "en"
-      ? "Resolving English page..."
-      : "Türkçe sayfa hazırlanıyor...";
-  const [clientResolution, setClientResolution] =
-    useState<AlternateLocaleState | null>(null);
+  const [resolved, setResolved] = useState<{ path: string; links: AlternatePaths }>();
+  const root = useRef<HTMLDetailsElement>(null);
+  const current = localeInfo[currentLocale];
 
   useEffect(() => {
-    if (pathname === sourcePathname) return;
+    const menu = root.current;
+    if (!menu) return;
+    menu.open = false;
+    const outside = (event: Event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [pathname]);
 
+  const links = pathname === sourcePathname ? alternates : resolved?.path === pathname ? resolved.links : null;
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), [pathname]);
+  // Shared layouts survive client navigation. Resolve new slugs only when the menu opens.
+  async function resolve() {
+    if (!root.current?.open || links) return;
+    pending.current?.abort();
     const controller = new AbortController();
-
-    void fetch(
-      `/api/public/alternate-locale?pathname=${encodeURIComponent(pathname)}`,
-      {
-        cache: "no-store",
-        signal: controller.signal,
-      },
-    )
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Alternate locale resolution failed");
-
-        const result = (await response.json()) as Partial<AlternateLocaleState>;
-        const href = typeof result.href === "string" ? result.href : "";
-        const resolvedAvailable = result.available === true;
-
-        if (!href.startsWith("/")) {
-          throw new Error("Invalid alternate locale href");
-        }
-
-        if (!controller.signal.aborted) {
-          setClientResolution({
-            pathname,
-            href,
-            available: resolvedAvailable,
-          });
-        }
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        console.error("Alternate locale resolution error", error);
-        setClientResolution({ pathname, href: "", available: false });
-      });
-
-    return () => controller.abort();
-  }, [pathname, sourcePathname]);
-
-  const isSourcePath = pathname === sourcePathname;
-  const hasCurrentClientResolution = clientResolution?.pathname === pathname;
-  const isResolving = !isSourcePath && !hasCurrentClientResolution;
-  const alternateLocale = isSourcePath
-    ? { href: targetHref, available }
-    : clientResolution?.pathname === pathname
-      ? clientResolution
-      : { href: "", available: false };
-
-  if (isResolving || !alternateLocale.available) {
-    return (
-      <span
-        aria-disabled="true"
-        aria-busy={isResolving || undefined}
-        title={isResolving ? resolvingLabel : unavailableLabel}
-        className="inline-flex h-10 cursor-not-allowed items-center gap-1.5 rounded-[var(--radius)] border border-border bg-surface-muted px-2.5 text-xs font-black uppercase tracking-wider text-text-muted/50"
-      >
-        <Languages className="h-4 w-4" aria-hidden="true" />
-        {targetLabel}
-      </span>
-    );
+    pending.current = controller;
+    try {
+      const response = await fetch("/api/public/alternate-locale?pathname=" + encodeURIComponent(pathname), { signal: controller.signal });
+      if (!response.ok) return;
+      const data: AlternatePaths = await response.json();
+      if (!controller.signal.aborted) setResolved({ path: pathname, links: data });
+    } catch {
+      // Keep unavailable links disabled. Reopening retries the request.
+    }
   }
-
-  // Locale switching intentionally uses a native document navigation instead
-  // of Next's client-side Link. The public locale is carried in request headers
-  // by proxy.ts and shared Server Component layouts (header/menu/footer) must
-  // be reconstructed for the new locale in the same navigation.
   return (
-    <a
-      href={localizedCatalogHref(alternateLocale.href, new URLSearchParams(search.toString()))}
-      aria-label={ariaLabel}
-      title={ariaLabel}
-      className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius)] border border-border bg-surface px-2.5 text-xs font-black uppercase tracking-wider text-text-muted shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    <details ref={root} onToggle={resolve} className="group/lang relative shrink-0"
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }}
     >
-      <Languages className="h-4 w-4" aria-hidden="true" />
-      {targetLabel}
-    </a>
+      <summary aria-label={current.change + " · " + current.label}
+        className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-[var(--radius)] border border-border bg-surface px-2 text-xs font-bold text-text-main transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-ring sm:gap-1.5 sm:px-2.5 [&::-webkit-details-marker]:hidden">
+        <Globe2 className="h-4 w-4" aria-hidden />
+        {current.code}
+        <ChevronDown className="hidden h-3 w-3 transition-transform group-open/lang:rotate-180 sm:block" aria-hidden />
+      </summary>
+      <div aria-busy={!links} className="absolute right-0 z-50 mt-2 w-52 rounded-[var(--radius)] border border-border bg-surface p-1.5 text-sm shadow-xl">
+        {siteLocales.map(lang => {
+          const { label, tag } = localeInfo[lang];
+          const selected = lang === currentLocale;
+          const path = links?.[lang];
+          const href = !selected && path && /^\/(?!\/)/.test(path)
+            ? localizedCatalogHref(path, new URLSearchParams(search.toString())) : undefined;
+          // A full navigation refreshes the language-specific shared layout.
+          return (
+            <a key={lang} href={href} hrefLang={tag} lang={tag}
+              aria-current={selected ? "page" : undefined} aria-disabled={!selected && !href || undefined}
+              className={"flex min-h-11 items-center justify-between rounded-[var(--radius)] px-3 " +
+                (selected ? "bg-primary/10 font-semibold text-primary" : href ? "text-text-main hover:bg-surface-muted focus-visible:bg-surface-muted" : "text-text-muted opacity-60")}>
+              {label}
+              {selected && <Check className="h-4 w-4" aria-hidden />}
+            </a>
+          );
+        })}
+      </div>
+    </details>
   );
 }

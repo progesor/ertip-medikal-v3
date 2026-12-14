@@ -1,3 +1,4 @@
+import { isSiteLocale } from "@/lib/i18n/config";
 import Link from "next/link";
 import Image from "next/image";
 import { ContentReviewShortcuts } from "./ProductContentReview";
@@ -100,7 +101,7 @@ export default async function AdminDashboard({
       : null,
     payload.find({
       ...access,
-      locale: locale?.code === "en" ? "en" : "tr",
+      locale: locale?.code && isSiteLocale(locale.code) ? locale.code : "tr",
       draft: true,
       select: { title: true, mainImage: true, updatedAt: true, _status: true },
       collection: "products",

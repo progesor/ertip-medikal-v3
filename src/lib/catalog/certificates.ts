@@ -1,11 +1,11 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import type { Certificate } from "@/types";
 import { certificateGroup } from "./inquiry";
 import { catalogText } from "./selection";
 
-export function certificateInfo(cert: Certificate, en: boolean) {
-  const names = en
-    ? { tr: "Turkish", en: "English", both: "Turkish & English", other: "Other" }
-    : { tr: "Türkçe", en: "İngilizce", both: "Türkçe ve İngilizce", other: "Diğer" };
+export function certificateInfo(cert: Certificate, language: boolean | import("@/lib/i18n/config").SiteLocale) {
+  const locale = typeof language === "boolean" ? (language ? "en" : "tr") : language;
+  const names = { tr: storefrontText(locale, "Türkçe", "Turkish"), en: storefrontText(locale, "İngilizce", "English"), both: storefrontText(locale, "Türkçe ve İngilizce", "Turkish & English"), other: storefrontText(locale, "Diğer", "Other") };
   const lang = cert.documentLanguage ? names[cert.documentLanguage] : "";
   const label = [cert.name, lang].filter(Boolean).join(" · ");
   const terms = catalogText([label, cert.issuer, cert.description].filter(Boolean).join(" "));

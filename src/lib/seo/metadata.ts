@@ -1,8 +1,8 @@
 import type { Metadata, MetadataRoute } from "next";
-import type { SiteLocale } from "../i18n/config";
+import { localeInfo, type SiteLocale } from "../i18n/config";
 
 export function siteName(locale: SiteLocale) {
-  return locale === "en" ? "Ertıp Medical" : "Ertıp Medikal";
+  return locale !== "tr" ? "Ertıp Medical" : "Ertıp Medikal";
 }
 
 export function crawlerRules(origin: string): MetadataRoute.Robots {
@@ -60,7 +60,7 @@ export function publicMetadata({
     openGraph: {
       ...(article ? { type: "article", ...article } : { type: "website" }),
       siteName: siteName(locale),
-      locale: locale === "en" ? "en_US" : "tr_TR",
+      locale: localeInfo[locale].og,
       url:
         typeof alternates.canonical === "string"
           ? alternates.canonical

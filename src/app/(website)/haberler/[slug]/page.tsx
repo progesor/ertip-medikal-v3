@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { cache } from "react";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { publicMetadata, editorialTitle } from "@/lib/seo/metadata";
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const { payload, newsItem } = await loadArticle(locale, slug);
   if (!newsItem) {
-    return { title: locale === "en" ? "News Not Found" : "Haber Bulunamadı" };
+    return { title: storefrontText(locale, "Haber Bulunamadı", "News Not Found") };
   }
 
   const manualMeta = newsItem.meta || {};
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const finalDesc =
     manualMeta.description ||
     newsItem.excerpt ||
-    (locale === "en"
+    (locale === "pt-br" ? `${newsItem.title} · Notícias e comunicados da Ertıp Medical.` : locale === "es" ? `${newsItem.title} · Noticias y anuncios de Ertıp Medical.` : locale === "en"
       ? `${newsItem.title} - Latest news and announcements from Ertıp Medical.`
       : `${newsItem.title} - Ertıp Medikal'den en güncel gelişmeler ve duyurular.`);
 
@@ -80,25 +81,18 @@ export default async function NewsDetailPage({ params }: Args) {
 
   if (newsItem.slug && newsItem.slug !== slug) permanentRedirect(getNewsPath(locale, newsItem.slug));
   const labels =
-    locale === "en"
-      ? {
-          back: "Back to All News",
-          galleryTitle: "Event Gallery",
+    {
+          back: storefrontText(locale, "Tüm Haberlere Dön", "Back to All News"),
+          galleryTitle: storefrontText(locale, "Etkinlikten Kareler", "Event Gallery"),
           galleryDescription:
-            "Browse all images from the event in detail.",
-        }
-      : {
-          back: "Tüm Haberlere Dön",
-          galleryTitle: "Etkinlikten Kareler",
-          galleryDescription:
-            "Etkinliğimize ait tüm görselleri detaylıca inceleyebilirsiniz.",
+            storefrontText(locale, "Etkinliğimize ait tüm görselleri detaylıca inceleyebilirsiniz.", "Browse all images from the event in detail."),
         };
   const imageUrl =
     typeof newsItem.image === "object" && newsItem.image?.url
       ? newsItem.image.url
       : null;
   const formattedDate = new Date(newsItem.publishedDate).toLocaleDateString(
-    locale === "en" ? "en-US" : "tr-TR",
+    locale === "en" ? "en-US" : locale,
     {
       year: "numeric",
       month: "long",
@@ -122,7 +116,7 @@ export default async function NewsDetailPage({ params }: Args) {
   return (
     <article className="pb-16 bg-background min-h-screen">
       <JsonLd data={breadcrumbSchema(origin, locale, [
-        { label: locale === "en" ? "News and events" : "Haberler ve etkinlikler", href: getNewsPath(locale) },
+        { label: storefrontText(locale, "Haberler ve etkinlikler", "News and events"), href: getNewsPath(locale) },
         { label: newsItem.title },
       ])} />
       <JsonLd data={{

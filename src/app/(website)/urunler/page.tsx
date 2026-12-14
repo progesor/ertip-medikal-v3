@@ -1,3 +1,5 @@
+import { localeInfo, siteLocales } from "@/lib/i18n/config";
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { cmsShareImage } from "@/lib/catalog/share-image";
@@ -65,24 +67,21 @@ function catalogParams(params: Awaited<Props["searchParams"]>) {
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const locale = await getRequestLocale();
-  const en = locale === "en";
   const { query, categorySlug, currentPage } = catalogParams(await searchParams);
   const { categories } = await readCatalog(locale, query);
   const active = categories.find(row => row.slug === categorySlug);
   const heading = active?.catalogHeading?.trim() || active?.title ||
-    (en ? "Hair Transplant Instruments and Supplies" : "Saç Ekim Malzemeleri ve Ekipmanları");
+    (storefrontText(locale, "Saç Ekim Malzemeleri ve Ekipmanları", "Hair Transplant Instruments and Supplies"));
   const canonical = categoryPath(locale, active?.slug, query ? 1 : currentPage);
-  const other = en ? "tr" : "en";
   const alternateSlug = active ? (await (await getPayload({ config: configPromise })).findByID({
-    collection: "categories", id: active.id, depth: 0, locale: other, fallbackLocale: false, select: { slug: true },
-  })).slug : undefined;
-  const description = active?.description?.trim() || (en
-    ? "Explore Ertıp FUE punches, micromotors, implanters, forceps and medical chairs. Check specifications, choose options and request a quote for your clinic."
-    : "Ertıp FUE punch, mikromotor, implanter, penset ve medikal koltuklarını inceleyin. Ürün kodlarını ve ölçüleri karşılaştırıp kliniğiniz için teklif isteyin.");
-  const pageLabel = currentPage > 1 ? `${en ? "Page" : "Sayfa"} ${currentPage}` : "";
-  const languages = !query && (!active || alternateSlug)
-    ? { [locale]: canonical, [other]: categoryPath(other, alternateSlug, currentPage) }
-    : undefined;
+    collection: "categories", id: active.id, depth: 0, locale: "all", fallbackLocale: false, select: { slug: true },
+  })).slug as unknown as Record<string,string> : undefined;
+  const description = active?.description?.trim() || (storefrontText(locale, "Ertıp FUE punch, mikromotor, implanter, penset ve medikal koltuklarını inceleyin. Ürün kodlarını ve ölçüleri karşılaştırıp kliniğiniz için teklif isteyin.", "Explore Ertıp FUE punches, micromotors, implanters, forceps and medical chairs. Check specifications, choose options and request a quote for your clinic."));
+  const pageLabel = currentPage > 1 ? `${storefrontText(locale, "Sayfa", "Page")} ${currentPage}` : "";
+  const languages = query ? undefined : Object.fromEntries(siteLocales.flatMap(lang =>
+    active && !alternateSlug?.[lang] ? [] :
+      [[localeInfo[lang].tag, categoryPath(lang, alternateSlug?.[lang], currentPage)]]
+  ));
   return {
     ...publicMetadata({
       locale,
@@ -107,44 +106,24 @@ export default async function ProductsPage({ searchParams }: Props) {
   ]);
 
   const labels =
-    locale === "en"
-      ? {
-          heading: "Product Catalog",
-          searchHeading: "Product name or code",
-          searchAria: "Search products",
-          categories: "Categories",
-          allProducts: "All Products",
-          foundPrefix: "Found",
-          foundSuffix: "products.",
-          page: "Page",
-          searchChip: "Search",
-          categoryChip: "Category",
-          clearAll: "Clear All",
-          emptyTitle: "No Results Found",
+    {
+          heading: storefrontText(locale, "Ürün Kataloğu", "Product Catalog"),
+          searchHeading: storefrontText(locale, "Ürün adı veya kodu", "Product name or code"),
+          searchAria: storefrontText(locale, "Ürün ara", "Search products"),
+          categories: storefrontText(locale, "Kategoriler", "Categories"),
+          allProducts: storefrontText(locale, "Tüm Ürünler", "All Products"),
+          foundPrefix: storefrontText(locale, "Toplam", "Found"),
+          foundSuffix: storefrontText(locale, "ürün bulundu.", "products."),
+          page: storefrontText(locale, "Sayfa", "Page"),
+          searchChip: storefrontText(locale, "Arama", "Search"),
+          categoryChip: storefrontText(locale, "Kategori", "Category"),
+          clearAll: storefrontText(locale, "Tümünü Temizle", "Clear All"),
+          emptyTitle: storefrontText(locale, "Sonuç Bulunamadı", "No Results Found"),
           emptyDescription:
-            "No product or SKU matches your criteria. Try a different search term or browse the full catalog.",
-          showCatalog: "Show Full Catalog",
-          previous: "Previous page",
-          next: "Next page",
-        }
-      : {
-          heading: "Ürün Kataloğu",
-          searchHeading: "Ürün adı veya kodu",
-          searchAria: "Ürün ara",
-          categories: "Kategoriler",
-          allProducts: "Tüm Ürünler",
-          foundPrefix: "Toplam",
-          foundSuffix: "ürün bulundu.",
-          page: "Sayfa",
-          searchChip: "Arama",
-          categoryChip: "Kategori",
-          clearAll: "Tümünü Temizle",
-          emptyTitle: "Sonuç Bulunamadı",
-          emptyDescription:
-            "Ürün adını veya kodunu kontrol edin ya da tüm kataloğu inceleyin.",
-          showCatalog: "Tüm Kataloğu Göster",
-          previous: "Önceki sayfa",
-          next: "Sonraki sayfa",
+            storefrontText(locale, "Ürün adını veya kodunu kontrol edin ya da tüm kataloğu inceleyin.", "No product or SKU matches your criteria. Try a different search term or browse the full catalog."),
+          showCatalog: storefrontText(locale, "Tüm Kataloğu Göster", "Show Full Catalog"),
+          previous: storefrontText(locale, "Önceki sayfa", "Previous page"),
+          next: storefrontText(locale, "Sonraki sayfa", "Next page"),
         };
   const catalogPath = getProductsPath(locale);
 
@@ -283,8 +262,8 @@ export default async function ProductsPage({ searchParams }: Props) {
                 {intro.lead && <p>{intro.lead}</p>}
                 {intro.rest && <details className="group/intro">
                   <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-primary hover:underline [&::-webkit-details-marker]:hidden">
-                    <span className="group-open/intro:hidden">{locale === "en" ? "Read more" : "Devamını oku"}</span>
-                    <span className="hidden group-open/intro:inline">{locale === "en" ? "Show less" : "Daha az göster"}</span>
+                    <span className="group-open/intro:hidden">{storefrontText(locale, "Devamını oku", "Read more")}</span>
+                    <span className="hidden group-open/intro:inline">{storefrontText(locale, "Daha az göster", "Show less")}</span>
                     <ChevronDown className="size-4 group-open/intro:rotate-180" aria-hidden />
                   </summary>
                   <p className="whitespace-pre-line">{intro.rest}</p>
@@ -325,7 +304,7 @@ export default async function ProductsPage({ searchParams }: Props) {
             <CatalogFilters
               key={categorySlug}
               label={labels.categories}
-              activeLabel={activeCategory ? (locale === "en" ? "Change category" : "Kategori değiştir") : undefined}
+              activeLabel={activeCategory ? (storefrontText(locale, "Kategori değiştir", "Change category")) : undefined}
             >
               <h2 className="mb-3 hidden items-center gap-2 text-sm font-semibold text-text-main lg:flex">
                 <LayoutGrid className="size-4 text-primary" />{" "}
@@ -455,7 +434,7 @@ export default async function ProductsPage({ searchParams }: Props) {
 
             {exact && (
               <p className="mb-4 text-sm font-semibold text-primary">
-                {locale === "en" ? "Exact product code" : "Tam kod eşleşmesi"} · {query}
+                {storefrontText(locale, "Tam kod eşleşmesi", "Exact product code")} · {query}
               </p>
             )}
             {products.length === 0 ? (
@@ -473,7 +452,7 @@ export default async function ProductsPage({ searchParams }: Props) {
                   <Link href={catalogPath}>{labels.showCatalog}</Link>
                 </Button>
                 <Link href={`/${locale}/contact`} className="mt-5 font-semibold text-primary underline">
-                  {locale === "en" ? "Ask for product support" : "Ürün desteği al"}
+                  {storefrontText(locale, "Ürün desteği al", "Ask for product support")}
                 </Link>
               </div>
             ) : (

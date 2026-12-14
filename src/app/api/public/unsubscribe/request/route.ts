@@ -1,3 +1,5 @@
+import { isSiteLocale } from "@/lib/i18n/config";
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { getUnsubscribePath } from "@/lib/i18n/routing";
 import configPromise from "@payload-config";
 import { getPayload } from "payload";
@@ -47,9 +49,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const locale = body.locale === "en" ? "en" : "tr";
-  const en = locale === "en";
-  const genericMessage = en ? "If the address is subscribed, a confirmation link has been sent to it." : GENERIC_MESSAGE;
+  const locale = typeof body.locale === "string" && isSiteLocale(body.locale) ? body.locale : "tr";
+  const genericMessage = storefrontText(locale, GENERIC_MESSAGE, "If the address is subscribed, a confirmation link has been sent to it.");
 
   if (isHoneypotFilled(body.website)) {
     return NextResponse.json(
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
 
   if (!isValidEmail(email)) {
     return NextResponse.json(
-      { success: false, message: en ? "Enter a valid email address." : "Geçerli bir e-posta adresi girin." },
+      { success: false, message: storefrontText(locale, "Geçerli bir e-posta adresi girin.", "Enter a valid email address.") },
       { status: 400 },
     );
   }
@@ -105,15 +106,15 @@ export async function POST(request: NextRequest) {
 
       await payload.sendEmail({
         to: email,
-        subject: en ? "Confirm your Ertıp Medikal newsletter cancellation" : "Ertıp Medikal e-bülten aboneliği iptal onayı",
+        subject: storefrontText(locale, "Ertıp Medikal e-bülten aboneliği iptal onayı", "Confirm your Ertıp Medikal newsletter cancellation"),
         html: `
           <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;line-height:1.6;color:#172033;">
-            <h2 style="margin:0 0 16px;">${en ? "Unsubscribe request" : "Abonelikten ayrılma isteği"}</h2>
-            <p>${en ? "Use the link below to unsubscribe from the Ertıp Medikal newsletter." : "Ertıp Medikal e-bülten aboneliğinizi iptal etmek için aşağıdaki bağlantıyı kullanın."}</p>
+            <h2 style="margin:0 0 16px;">${storefrontText(locale, "Abonelikten ayrılma isteği", "Unsubscribe request")}</h2>
+            <p>${storefrontText(locale, "Ertıp Medikal e-bülten aboneliğinizi iptal etmek için aşağıdaki bağlantıyı kullanın.", "Use the link below to unsubscribe from the Ertıp Medikal newsletter.")}</p>
             <p style="margin:28px 0;">
-              <a href="${safeURL}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#b42318;color:#ffffff;text-decoration:none;font-weight:700;">${en ? "Unsubscribe" : "Aboneliği İptal Et"}</a>
+              <a href="${safeURL}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#b42318;color:#ffffff;text-decoration:none;font-weight:700;">${storefrontText(locale, "Aboneliği İptal Et", "Unsubscribe")}</a>
             </p>
-            <p style="font-size:13px;color:#667085;">${en ? "This link is valid for 48 hours. If you did not make this request, you can ignore this email." : "Bu bağlantı 48 saat geçerlidir. Bu isteği siz yapmadıysanız e-postayı yok sayabilirsiniz."}</p>
+            <p style="font-size:13px;color:#667085;">${storefrontText(locale, "Bu bağlantı 48 saat geçerlidir. Bu isteği siz yapmadıysanız e-postayı yok sayabilirsiniz.", "This link is valid for 48 hours. If you did not make this request, you can ignore this email.")}</p>
           </div>
         `,
       });

@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { useState } from "react";
 import { Check, Search } from "lucide-react";
 import { useSiteLocale, useUiDictionary } from "@/providers/SiteLocaleProvider";
@@ -14,7 +15,6 @@ export function VariantBrowser({ rows, selected, select, initialQuery }: {
   initialQuery: string;
 }) {
   const locale = useSiteLocale();
-  const en = locale === "en";
   const { product } = useUiDictionary();
   const [query, setQuery] = useState(initialQuery);
   const terms = catalogText(query).split(/\s+/).filter(Boolean);
@@ -26,7 +26,7 @@ export function VariantBrowser({ rows, selected, select, initialQuery }: {
     filtered.splice(filtered.indexOf(selected), 1);
     filtered.unshift(selected);
   }
-  const label = en ? "Filter by code or option" : "Kod veya seçeneğe göre filtrele";
+  const label = storefrontText(locale, "Kod veya seçeneğe göre filtrele", "Filter by code or option");
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
@@ -38,25 +38,25 @@ export function VariantBrowser({ rows, selected, select, initialQuery }: {
         <span role="status" className="text-sm font-semibold tabular-nums">{filtered.length} / {rows.length}</span>
       </div>
       {!filtered.length && <button type="button" onClick={() => setQuery("")} className="text-sm font-semibold text-primary underline">
-        {en ? "No matches. Show all models" : "Eşleşme yok. Tüm modelleri göster"}
+        {storefrontText(locale, "Eşleşme yok. Tüm modelleri göster", "No matches. Show all models")}
       </button>}
       <table className="block w-full rounded-2xl border border-border bg-surface text-left md:table">
         <thead className="sr-only text-sm text-text-muted md:not-sr-only">
-          <tr>{[product.variantModel, product.skuCode, product.status, en ? "Selection" : "Seçim"].map(s =>
+          <tr>{[product.variantModel, product.skuCode, product.status, storefrontText(locale, "Seçim", "Selection")].map(s =>
             <th key={s} scope="col" className="p-4">{s}</th>)}</tr>
         </thead>
         <tbody className="block divide-y divide-border md:table-row-group">
           {filtered.map((row, index) => (
             <tr key={row.id || index} className={`grid grid-cols-2 items-center gap-2 p-4 text-sm md:table-row ${selected === row ? "bg-primary/5" : ""}`}>
               <td className="col-span-2 md:p-4">{catalogLabel(row.title || "", locale)}</td>
-              <td className="break-words font-mono font-bold text-primary md:p-4">{row.sku || (en ? "By option" : "Seçime göre")}</td>
+              <td className="break-words font-mono font-bold text-primary md:p-4">{row.sku || (storefrontText(locale, "Seçime göre", "By option"))}</td>
               <td className="text-right md:p-4 md:text-left">{row.isActive === false ? product.inactive :
                 <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-success"><Check className="size-4" />{product.inStock}</span>}</td>
               <td className="col-span-2 md:p-4 md:text-right">
                 {row.isActive !== false && <button type="button" onClick={() => select(row)} aria-pressed={selected === row}
-                  aria-label={`${en ? "Select" : "Seç"} ${row.sku || ""} ${catalogLabel(row.title || "", locale)}`}
+                  aria-label={`${storefrontText(locale, "Seç", "Select")} ${row.sku || ""} ${catalogLabel(row.title || "", locale)}`}
                   className="min-h-10 w-full rounded-lg border border-primary/30 px-4 font-semibold text-primary hover:bg-primary/10 aria-pressed:bg-primary aria-pressed:text-primary-foreground md:w-auto">
-                  {selected === row ? (en ? "Selected" : "Seçili") : en ? "Select" : "Seç"}
+                  {selected === row ? (storefrontText(locale, "Seçili", "Selected")) : storefrontText(locale, "Seç", "Select")}
                 </button>}
               </td>
             </tr>

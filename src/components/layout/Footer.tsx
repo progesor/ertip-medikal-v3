@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Phone, Mail } from "lucide-react";
@@ -37,7 +38,6 @@ function creditHref(value?: string | null) {
 
 export async function Footer() {
   const locale = await getRequestLocale();
-  const en = locale === "en";
   const { footer, general, contact, socialMedia, floatingAction } = await getPublicFooterSettings(locale);
   const columns = footer?.columns || [];
   const groups = footer?.showProductGroups === false ? [] : await getMenuGroups(locale);
@@ -60,12 +60,12 @@ export async function Footer() {
       const href = localizeInternalHref(row.url, locale);
       if (seen.has(href)) return [];
       seen.add(href);
-      return [{ href, label: href === `/${locale}/news` ? en ? "News and events" : "Haberler ve etkinlikler" : row.label }];
+      return [{ href, label: href === `/${locale}/news` ? storefrontText(locale, "Haberler ve etkinlikler", "News and events") : row.label }];
     });
   }
   if (groups.length) {
     const items = entries(groups.map(group => ({ label: group.label, url: group.href })));
-    sections.push({ title: en ? "Products" : "Ürünler", items });
+    sections.push({ title: storefrontText(locale, "Ürünler", "Products"), items });
   }
   // Bottom links have priority over duplicate links in the CMS legal column.
   legal.push(...entries(footer?.bottomLinks));
@@ -79,8 +79,8 @@ export async function Footer() {
     }
     if (["kurumsal", "corporate", "company"].includes(key)) {
       items.unshift(...entries([
-        { url: catalog, label: en ? "All products" : "Tüm ürünler" },
-        { url: "/certificates", label: en ? "Certificates" : "Sertifikalar" },
+        { url: catalog, label: storefrontText(locale, "Tüm ürünler", "All products") },
+        { url: "/certificates", label: storefrontText(locale, "Sertifikalar", "Certificates") },
       ]));
     }
     if (items.length) sections.push({ title, items });
@@ -106,13 +106,12 @@ export async function Footer() {
                 <div key={column.id || i}>
                   {column.showLogo && logo && (
                     <Link className="inline-flex min-h-11 items-center" href={getHomePath(locale)}>
-                      <Image src={logo} alt={en ? "Ertıp Medical" : "Ertıp Medikal"} width={180} height={50} className="h-9 w-auto object-contain md:h-10" />
+                      <Image src={logo} alt={storefrontText(locale, "Ertıp Medikal", "Ertıp Medical")} width={180} height={50} className="h-9 w-auto object-contain md:h-10" />
                     </Link>
                   )}
                   {column.text && <p className="my-1 max-w-sm text-pretty text-sm leading-relaxed opacity-80 md:my-2">
                     {/çeyrek asır|quarter century/i.test(column.text)
-                      ? en ? "Hair transplant instruments, clinical equipment and technical support since 2005."
-                        : "2005’ten bu yana saç ekim aletleri, klinik ekipmanları ve teknik destek."
+                      ? storefrontText(locale, "2005’ten bu yana saç ekim aletleri, klinik ekipmanları ve teknik destek.", "Hair transplant instruments, clinical equipment and technical support since 2005.")
                       : column.text}
                   </p>}
                 </div>
@@ -147,7 +146,7 @@ export async function Footer() {
                   <MapPin aria-hidden className={icon + " mt-0.5"} />
                   <span>{contact.address}
                     <span className="mt-1 flex items-center gap-1 font-medium">
-                      {en ? "Open in Maps" : "Haritada aç"}<ArrowUpRight aria-hidden className="size-4" />
+                      {storefrontText(locale, "Haritada aç", "Open in Maps")}<ArrowUpRight aria-hidden className="size-4" />
                     </span>
                   </span>
                 </a>
@@ -161,7 +160,7 @@ export async function Footer() {
 
         <div data-footer-base className="border-surface-inverse-foreground/15 md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:border-t md:py-2">
           {legal.length > 0 && (
-            <FooterMenu title={en ? "Legal" : "Yasal"} legal>
+            <FooterMenu title={storefrontText(locale, "Yasal", "Legal")} legal>
               <FooterLinks items={legal} legal />
             </FooterMenu>
           )}
@@ -170,7 +169,7 @@ export async function Footer() {
           </div>
           {credit && (
             <div data-footer-end className="flex min-h-11 flex-wrap items-center gap-x-1.5 text-xs">
-              <span className="opacity-70">{en ? "Web design by" : "Web tasarım"}</span>
+              <span className="opacity-70">{storefrontText(locale, "Web tasarım", "Web design by")}</span>
               {url ? <a href={url} target="_blank" rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center gap-1 font-semibold hover:underline">
                 {credit}<ArrowUpRight aria-hidden className="size-3.5" />

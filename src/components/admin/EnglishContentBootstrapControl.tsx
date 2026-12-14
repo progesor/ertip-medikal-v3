@@ -3,7 +3,7 @@
 import { useAuth } from "@payloadcms/ui";
 import { isAdmin } from "@/access/roles";
 import { useEffect, useState } from "react";
-import type { SiteLocale } from "@/lib/i18n/config";
+import { siteLocales, localeInfo, type SiteLocale } from "@/lib/i18n/config";
 import {
   getUiTextDefaultValue,
   uiTextOverrideSections,
@@ -233,7 +233,7 @@ function UiTextOverrideEditor() {
         </div>
 
         <div style={styles.localeSwitcher} aria-label="Düzenlenecek dil">
-          {(["tr", "en"] as const).map((option) => (
+          {siteLocales.map((option) => (
             <button
               key={option}
               type="button"
@@ -242,7 +242,7 @@ function UiTextOverrideEditor() {
               aria-pressed={locale === option}
               className="ertip-module__locale"
             >
-              {option === "tr" ? "Türkçe" : "English"}
+              {localeInfo[option].label}
             </button>
           ))}
         </div>

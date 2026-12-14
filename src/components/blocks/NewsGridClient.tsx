@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -27,20 +28,12 @@ export function NewsGridClient({
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const Heading = isHome ? "h3" : "h2";
   const labels =
-    locale === "en"
-      ? {
-          filter: "Filter:",
-          all: "All",
-          empty: "No news was found in this category.",
-          clear: "Clear Filters",
-          read: "Read News",
-        }
-      : {
-          filter: "Filtrele:",
-          all: "Tümü",
-          empty: "Bu kategoriye ait bir haber bulunamadı.",
-          clear: "Filtreleri Temizle",
-          read: "Haberi Oku",
+    {
+          filter: storefrontText(locale, "Filtrele:", "Filter:"),
+          all: storefrontText(locale, "Tümü", "All"),
+          empty: storefrontText(locale, "Bu kategoriye ait bir haber bulunamadı.", "No news was found in this category."),
+          clear: storefrontText(locale, "Filtreleri Temizle", "Clear Filters"),
+          read: storefrontText(locale, "Haberi Oku", "Read News"),
         };
 
   const filteredNews = activeCategory
@@ -102,7 +95,7 @@ export function NewsGridClient({
                 : "/placeholder.jpg";
             const formattedDate = new Date(
               item.publishedDate,
-            ).toLocaleDateString(locale === "en" ? "en-US" : "tr-TR", {
+            ).toLocaleDateString(locale === "en" ? "en-US" : locale, {
               year: "numeric",
               month: "long",
               day: "numeric",

@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { cache } from "react";
 import { pageRelations } from "@/lib/catalog/page-relations";
 import type { SiteLocale } from "@/lib/i18n/config";
@@ -45,14 +46,14 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   if (slug.toLowerCase() === "test") notFound();
   const { payload, page } = await loadPage(locale, slug);
   if (!page) {
-    return { title: locale === "en" ? "Page Not Found" : "Sayfa Bulunamadı" };
+    return { title: storefrontText(locale, "Sayfa Bulunamadı", "Page Not Found") };
   }
 
   const manualMeta = page.meta || {};
   const finalTitle = manualMeta.title || page.title;
   const finalDesc =
     manualMeta.description ||
-    (locale === "en"
+    (locale === "pt-br" ? `Informações institucionais da Ertıp Medical · ${page.title}.` : locale === "es" ? `Información corporativa de Ertıp Medical · ${page.title}.` : locale === "en"
       ? `Ertıp Medical corporate information: ${page.title}.`
       : `Ertıp Medikal kurumsal bilgi: ${page.title}.`);
   const ogImage = await cmsShareImage(locale, manualMeta.image);

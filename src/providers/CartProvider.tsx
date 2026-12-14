@@ -1,5 +1,6 @@
 "use client";
 
+import { siteLocales } from "@/lib/i18n/config";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2, X } from "lucide-react";
@@ -28,7 +29,7 @@ function readLocalizedIdentity(value: unknown): CartLocalizedIdentity | undefine
   const source = value as Record<string, unknown>;
   const localizedIdentity: CartLocalizedIdentity = {};
 
-  for (const locale of ["en", "tr"] as const) {
+  for (const locale of siteLocales) {
     const candidate = source[locale];
     if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
       continue;
@@ -214,7 +215,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug [overflow-wrap:anywhere]">{toastTitle}</p>
                 <p className="mt-1 text-xs tabular-nums text-text-muted [overflow-wrap:anywhere]">
                   {added.sku && <span className="font-mono">{added.sku} · </span>}
-                  {locale === "en" ? `In cart (${added.quantity})` : `Sepette ${added.quantity} adet`}
+                  {locale === "pt-br" ? `Na lista (${added.quantity})` : locale === "es" ? `En la lista (${added.quantity})` : locale === "en" ? `In cart (${added.quantity})` : `Sepette ${added.quantity} adet`}
                 </p>
               </div>
             </div>

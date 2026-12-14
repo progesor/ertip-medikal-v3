@@ -1,4 +1,5 @@
-import type { SiteLocale } from "../i18n/config";
+import { storefrontText } from "@/lib/i18n/storefrontText";
+import { siteLocales, localeInfo, type SiteLocale } from "../i18n/config";
 import type { BreadcrumbItem } from "../../types";
 import { getHomePath } from "../i18n/routing";
 import { siteName } from "./metadata";
@@ -13,7 +14,7 @@ export function breadcrumbSchema(
   items: BreadcrumbItem[],
 ) {
   const home = {
-    label: locale === "en" ? "Home" : "Anasayfa",
+    label: storefrontText(locale, "Anasayfa", "Home"),
     href: getHomePath(locale),
   };
   return {
@@ -78,7 +79,7 @@ export function homeSchema(
         url,
         name: "Ertıp",
         alternateName: ["Ertıp Medikal", "Ertıp Medical"],
-        inLanguage: ["tr", "en"],
+        inLanguage: siteLocales.map(lang => localeInfo[lang].tag),
         publisher: { "@id": organization["@id"] },
       },
     ],

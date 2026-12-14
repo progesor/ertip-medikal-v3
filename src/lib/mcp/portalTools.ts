@@ -1,3 +1,4 @@
+import { siteLocales } from "../i18n/config";
 import type { MCPPluginConfig } from "@payloadcms/plugin-mcp";
 import type { PayloadRequest } from "payload";
 import { z } from "zod";
@@ -34,7 +35,7 @@ const catalogQuery = z.object({
     .min(1)
     .max(160)
     .describe("Ürün veya varyantın tam katalog kodu."),
-  locale: z.enum(["tr", "en"]).default("tr"),
+  locale: z.enum(siteLocales).default("tr"),
   page: z.number().int().positive().default(1),
 });
 const reviewPage = z.object({
@@ -169,7 +170,7 @@ export const portalTools: Tool[] = [
       const access = readAccess(req);
       const reviews = [];
       // Payload updates req.locale for each Local API call.
-      for (const locale of ["tr", "en"] as const) {
+      for (const locale of siteLocales) {
         const doc = await req.payload.findByID({
           ...access,
           collection: "products",

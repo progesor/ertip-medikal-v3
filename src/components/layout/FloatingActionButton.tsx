@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import Link from "next/link";
 import { ExternalLink, Mail, Phone } from "lucide-react";
 import type { SiteSetting } from "@/payload-types";
@@ -78,18 +79,10 @@ export function ActionIcon({ type }: { type: FloatingActionType }) {
 }
 
 function getDefaultLabel(type: FloatingActionType, locale: SiteLocale) {
-  if (locale === "en") {
-    if (type === "whatsapp") return "Contact via WhatsApp";
-    if (type === "phone") return "Call Now";
-    if (type === "email") return "Send Email";
-    return "Contact Us";
-  }
-
-  if (type === "whatsapp") return "WhatsApp ile İletişim";
-  if (type === "phone") return "Hemen Ara";
-  if (type === "email") return "E-posta Gönder";
-
-  return "İletişime Geç";
+  if (type === "whatsapp") return storefrontText(locale,"WhatsApp ile İletişim","Contact via WhatsApp");
+  if (type === "phone") return storefrontText(locale,"Hemen Ara","Call Now");
+  if (type === "email") return storefrontText(locale,"E-posta Gönder","Send Email");
+  return storefrontText(locale,"İletişime Geç","Contact Us");
 }
 
 export async function FloatingActionButton() {
@@ -101,7 +94,7 @@ export async function FloatingActionButton() {
   const type = action.type || "whatsapp";
   const label = action.label || getDefaultLabel(type, locale);
   const helper = action.showHelperText && (action.helperText ||
-    (locale === "en" ? "How can we help you?" : "Size nasıl yardımcı olabiliriz?"));
+    (storefrontText(locale, "Size nasıl yardımcı olabiliriz?", "How can we help you?")));
   const newTab = action.openInNewTab !== false && !/^(tel:|mailto:)/.test(href);
   return (
     <Link href={href} aria-label={label}

@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { contactCode, technicalDepartment } from "@/lib/catalog/inquiry";
@@ -21,7 +22,7 @@ type ContactFormProps = {
 
 export function ContactForm({ idPrefix = "contact", departments, privacyHref, privacyLabel }: ContactFormProps) {
   const dictionary = useUiDictionary();
-  const en = useSiteLocale() === "en";
+  const locale = useSiteLocale();
   const topics = [...new Set(departments?.flatMap(row => row.label?.trim() ? [row.label.trim()] : []))];
   const params = useSearchParams();
   const initialCode = contactCode(params.get("sku"));
@@ -45,7 +46,7 @@ export function ContactForm({ idPrefix = "contact", departments, privacyHref, pr
       : rawMessage;
 
     if (finalMessage.length > 5000) {
-      setError(en ? "Please shorten your message. The limit includes the subject and product code." : "Lütfen mesajınızı kısaltın. Konu ve ürün kodu da karakter sınırına dahildir.");
+      setError(storefrontText(locale, "Lütfen mesajınızı kısaltın. Konu ve ürün kodu da karakter sınırına dahildir.", "Please shorten your message. The limit includes the subject and product code."));
       setIsSubmitting(false);
       return;
     }
@@ -204,7 +205,7 @@ export function ContactForm({ idPrefix = "contact", departments, privacyHref, pr
 
         <div className="space-y-2">
           <label htmlFor={`${idPrefix}-product-code`} className="text-sm font-bold text-text-main">
-            {en ? "Product code (optional)" : "Ürün kodu (isteğe bağlı)"}
+            {storefrontText(locale, "Ürün kodu (isteğe bağlı)", "Product code (optional)")}
           </label>
           <input id={`${idPrefix}-product-code`} name="productCode" defaultValue={initialCode} maxLength={80} placeholder="CV-14"
             className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text-main focus:ring-1 focus:ring-ring" />

@@ -239,7 +239,7 @@ export function getPreferredLocaleFromAcceptLanguage(
         : 1;
 
       return {
-        locale: isSiteLocale(base) ? base : null,
+        locale: isSiteLocale(tag) ? tag : base === "pt" ? "pt-br" : isSiteLocale(base) ? base : null,
         q: Number.isFinite(parsedQ) ? parsedQ : 0,
         index,
       };

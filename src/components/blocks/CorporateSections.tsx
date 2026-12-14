@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
@@ -68,9 +69,9 @@ export async function ProfileCover({ block, pageTitle, skyline }: {
       {showSkyline && <div aria-hidden className={styles.strait} />}
       <div className={cn(styles.frame, styles.intro, showSkyline && styles.withArt, photo && styles.photoIntro)}>
         {block.showBreadcrumb && pageTitle && (
-          <nav aria-label={locale === "en" ? "Breadcrumb" : "Sayfa yolu"}
+          <nav aria-label={storefrontText(locale, "Sayfa yolu", "Breadcrumb")}
             className="flex items-center gap-2 pb-8 text-sm text-white/80 sm:pb-12">
-            <Link className="hover:text-white hover:underline" href={getHomePath(locale)}>{locale === "en" ? "Home" : "Anasayfa"}</Link>
+            <Link className="hover:text-white hover:underline" href={getHomePath(locale)}>{storefrontText(locale, "Anasayfa", "Home")}</Link>
             <ChevronRight aria-hidden className="size-3.5" />
             <span aria-current="page">{pageTitle}</span>
           </nav>

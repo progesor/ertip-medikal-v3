@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { getRequestLocale } from "@/lib/i18n/requestLocale";
 import Link from "next/link";
 import { getPagePath, localizeInternalHref } from "@/lib/i18n/routing";
@@ -37,7 +38,6 @@ export async function ContactFormBlock({
   first?: boolean;
 }) {
   const locale = await getRequestLocale();
-  const en = locale === "en";
   const settings = await getPublicFooterSettings(locale);
 
   const Heading = first ? "h1" : "h2";
@@ -50,9 +50,9 @@ export async function ContactFormBlock({
     ...phones.map((phone, index) => ({
       ...phone,
       icon: PhoneCall,
-      label: index === 0 ? (en ? "Support line" : "Destek hattı") : (en ? "Alternative line" : "Alternatif hat"),
+      label: index === 0 ? (storefrontText(locale, "Destek hattı", "Support line")) : (storefrontText(locale, "Alternatif hat", "Alternative line")),
     })),
-    { icon: Mail, label: en ? "Corporate email" : "Kurumsal e-posta", text: email, href: email && `mailto:${email}` },
+    { icon: Mail, label: storefrontText(locale, "Kurumsal e-posta", "Corporate email"), text: email, href: email && `mailto:${email}` },
   ];
   const note = readText(quickContact?.descriptionText);
   return (
@@ -61,11 +61,10 @@ export async function ContactFormBlock({
         <div className="contents lg:col-span-5 lg:block lg:min-w-0 lg:space-y-9">
           <div className="min-w-0">
             <Heading className="text-balance text-4xl font-black leading-tight tracking-tight text-text-main md:text-5xl">
-              {title || (en ? "Contact us" : "Bize ulaşın")}
+              {title || (storefrontText(locale, "Bize ulaşın", "Contact us"))}
             </Heading>
             <p className="mt-4 max-w-prose text-pretty leading-relaxed text-text-muted md:mt-6 md:text-lg">
-              {description || (en ? "Contact us about our products or for technical support."
-                : "Ürünlerimiz veya teknik destek için ekibimize ulaşın.")}
+              {description || (storefrontText(locale, "Ürünlerimiz veya teknik destek için ekibimize ulaşın.", "Contact us about our products or for technical support."))}
             </p>
             <div className="mt-6 grid gap-3 empty:hidden sm:grid-cols-2 sm:max-lg:[&>a:last-child:nth-child(odd)]:col-span-2 lg:mt-9 lg:grid-cols-1 lg:gap-5">
               {direct.map(({ icon: Icon, label, text, href }) => href && text ? (
@@ -84,7 +83,7 @@ export async function ContactFormBlock({
             {locationAnchor && (
               <a href={locationAnchor} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary underline-offset-4 hover:underline lg:mt-4">
                 <MapPin className="size-5" aria-hidden />
-                {en ? "Address and hours" : "Adres ve çalışma saatleri"}
+                {storefrontText(locale, "Adres ve çalışma saatleri", "Address and hours")}
                 <Direction className="size-4" aria-hidden />
               </a>
             )}
@@ -95,17 +94,17 @@ export async function ContactFormBlock({
               <ShieldCheck aria-hidden strokeWidth={1.1} className="pointer-events-none absolute -bottom-9 -right-6 size-44 -rotate-12 opacity-10" />
               <span className="flex items-center gap-3 text-lg font-bold">
                 <ShieldCheck aria-hidden className="size-6 shrink-0" />
-                {en ? "Quality and company documents" : "Kalite ve şirket belgeleri"}
+                {storefrontText(locale, "Kalite ve şirket belgeleri", "Quality and company documents")}
               </span>
               {note && <span className="mt-3 block text-sm leading-relaxed">{note}</span>}
               <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 group-hover:underline">
-                {en ? "View certificates" : "Sertifikaları incele"} <ArrowUpRight aria-hidden className="size-4" />
+                {storefrontText(locale, "Sertifikaları incele", "View certificates")} <ArrowUpRight aria-hidden className="size-4" />
               </span>
             </Link>
           )}
         </div>
         <div id={formId} className="min-w-0 scroll-mt-24 rounded-3xl border border-border bg-surface p-5 shadow-lg shadow-surface-inverse/5 sm:p-8 lg:col-span-7 xl:p-10">
-          <h2 className="text-2xl font-black tracking-tight text-text-main md:text-3xl">{formTitle || (en ? "Send an inquiry" : "Talep formu")}</h2>
+          <h2 className="text-2xl font-black tracking-tight text-text-main md:text-3xl">{formTitle || (storefrontText(locale, "Talep formu", "Send an inquiry"))}</h2>
           <div aria-hidden className="mb-6 mt-3 h-1.5 w-12 rounded-full bg-primary md:mb-8" />
           <ContactForm
             idPrefix={formId}

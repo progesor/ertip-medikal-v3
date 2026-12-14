@@ -1,3 +1,4 @@
+import { localeInfo } from "@/lib/i18n/config";
 import { siteName } from "@/lib/seo/metadata";
 import { cmsShareImage } from "@/lib/catalog/share-image";
 import { headers } from "next/headers";
@@ -29,6 +30,16 @@ const shellMetadata = {
     description:
       "Innovative medical devices and professional solutions backed by Ertıp Medical's long-standing industry experience.",
     openGraphLocale: "en_US",
+  },
+  "pt-br": {
+    title: "Ertıp Medical | Instrumentos para transplante capilar",
+    description: "Conheça os instrumentos para transplante capilar, micromotores FUE e equipamentos clínicos da Ertıp Medical.",
+    openGraphLocale: "pt_BR",
+  },
+  es: {
+    title: "Ertıp Medical | Instrumental para trasplante capilar",
+    description: "Descubra los instrumentos para trasplante capilar, micromotores FUE y equipos clínicos de Ertıp Medical.",
+    openGraphLocale: "es_ES",
   },
   tr: {
     title: "Ertıp Medikal | Yenilikçi Medikal Çözümler",
@@ -98,7 +109,7 @@ export default async function RootLayout({
   `;
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={localeInfo[locale].tag} suppressHydrationWarning>
       <body
         className={`${inter.className} min-h-screen bg-background text-foreground antialiased flex flex-col`}
       >

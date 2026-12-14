@@ -1,3 +1,4 @@
+import { storefrontText } from "@/lib/i18n/storefrontText";
 import { getResolvedUiDictionary } from "@/lib/i18n/resolvedUiDictionary";
 import { ProfileHeading } from "./CorporateSections";
 import styles from "./CorporateSections.module.css";
@@ -103,9 +104,7 @@ export async function ProductCategoryShowcaseBlock({
   ]);
   const resolvedEmptyStateText =
     emptyStateText ||
-    (locale === "en"
-      ? "There are no categories to display yet."
-      : "Henüz gösterilecek kategori bulunmuyor.");
+    (storefrontText(locale, "Henüz gösterilecek kategori bulunmuyor.", "There are no categories to display yet."));
   const [{ docs: allCategories }, productResult] = await Promise.all([
     payload.find({
       collection: "categories",
@@ -198,7 +197,6 @@ export async function ProductCategoryShowcaseBlock({
     const { ids } = await getProtectedMediaSnapshot(payload);
     const overrides = new Map(tiles?.map(row => [relationId(row.category), row]));
     const { showcase } = await getResolvedUiDictionary(locale);
-    const en = locale === "en";
     if (corporate) return (
       <section id={section?.anchor || undefined} className={cn(styles.frame, styles.space)}>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 md:mb-9">
@@ -223,7 +221,7 @@ export async function ProductCategoryShowcaseBlock({
                 <div>
                   <h3 className="text-pretty text-[.95rem] font-semibold leading-snug xl:text-base">{tile?.title?.trim() || category.title}</h3>
                   {showDescription && category.description && <p className="mt-1 text-sm text-text-muted">{category.description}</p>}
-                  {showProductCount && <p className="mt-1 text-sm text-text-muted">{countForCategory(String(category.id)).products} {en ? "products" : "ürün"}</p>}
+                  {showProductCount && <p className="mt-1 text-sm text-text-muted">{countForCategory(String(category.id)).products} {storefrontText(locale, "ürün", "products")}</p>}
                 </div>
                 <ArrowUpRight aria-hidden className="ml-auto size-4 shrink-0 text-text-muted group-hover:text-primary" />
               </Link>
@@ -238,7 +236,7 @@ export async function ProductCategoryShowcaseBlock({
           {eyebrow && <p className="mb-2 text-xs font-bold uppercase tracking-wider">{eyebrow}</p>}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 md:mb-6">
             <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
-              {title || (en ? "Product groups" : "Ürün grupları")}
+              {title || (storefrontText(locale, "Ürün grupları", "Product groups"))}
             </h2>
             <Link href={getProductsPath(locale)} className={cn("inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:underline", !inverse && "text-primary")}>
               {showcase.allProducts} <ArrowUpRight className="size-4" aria-hidden />
@@ -263,7 +261,7 @@ export async function ProductCategoryShowcaseBlock({
                     {tile?.title?.trim() || category.title}
                   </h3>
                   {showDescription && category.description && <p className="mt-1 line-clamp-2 text-sm opacity-80">{category.description}</p>}
-                  {showProductCount && <p className="mt-1 text-sm opacity-80">{countForCategory(String(category.id)).products} {en ? "products" : "ürün"}</p>}
+                  {showProductCount && <p className="mt-1 text-sm opacity-80">{countForCategory(String(category.id)).products} {storefrontText(locale, "ürün", "products")}</p>}
                 </Link>
               );
             })}
@@ -311,13 +309,13 @@ export async function ProductCategoryShowcaseBlock({
               <>
                 <Package className="h-4 w-4" />
                 <span>
-                  {productCount.products} {locale === "en" ? "products" : "ürün"}
+                  {productCount.products} {storefrontText(locale, "ürün", "products")}
                 </span>
                 {productCount.variants > 0 && (
                   <>
                     <span aria-hidden="true">•</span>
                     <span>
-                      {productCount.variants} {locale === "en" ? "variants" : "varyant"}
+                      {productCount.variants} {storefrontText(locale, "varyant", "variants")}
                     </span>
                   </>
                 )}
