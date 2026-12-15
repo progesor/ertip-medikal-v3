@@ -1,3 +1,5 @@
+import { categoryOrderEndpoints } from "@/lib/catalog/category-order-endpoint";
+import { prepareCategoryList, finishCategoryList } from "@/lib/catalog/admin-category-order";
 import { productVisualGuides } from "@/blocks/VisualGuideBlock";
 import { optionGalleryFields } from "./optionGalleryFields";
 import type { CollectionConfig, TextFieldSingleValidation } from "payload";
@@ -26,6 +28,7 @@ function getCombinations(arrays: string[][]): string[][] {
 export const Products: CollectionConfig = {
   slug: "products",
   orderable: true,
+  endpoints: categoryOrderEndpoints,
   defaultSort: "_order",
   labels: { singular: "Ürün", plural: "Ürünler" },
   admin: {
@@ -65,6 +68,13 @@ export const Products: CollectionConfig = {
   versions: { drafts: true },
   // --- AKILLI SKU VE VARYANT MOTORU (HOOK) ---
   hooks: {
+    beforeOperation: [async ({args, operation, req}) => {
+      if (operation === "read" && "where" in args && !("id" in args)) await prepareCategoryList(args, req);
+    }],
+    afterOperation: [(event) => {
+      if (event.operation === "find") finishCategoryList(event.args, event.result);
+      return event.result;
+    }],
     afterChange: [
       async ({ doc, req }) => {
         // Payload moves the draft when an editor has unpublished changes.

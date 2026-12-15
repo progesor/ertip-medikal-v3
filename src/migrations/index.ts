@@ -44,6 +44,7 @@ import * as migration_20261214_155009_storefront_content from './20261214_155009
 import * as migration_20261214_161300_catalog_terms from './20261214_161300_catalog_terms';
 import * as migration_20261214_203213_role_permissions from './20261214_203213_role_permissions';
 import * as migration_20261215_090800_catalog_seating_covers from './20261215_090800_catalog_seating_covers';
+import * as migration_20261215_104100_category_product_order from './20261215_104100_category_product_order';
 
 export const migrations = [
   {
@@ -275,5 +276,10 @@ export const migrations = [
     up: migration_20261215_090800_catalog_seating_covers.up,
     down: migration_20261215_090800_catalog_seating_covers.down,
     name: '20261215_090800_catalog_seating_covers',
+  },
+  {
+    up: migration_20261215_104100_category_product_order.up,
+    down: migration_20261215_104100_category_product_order.down,
+    name: '20261215_104100_category_product_order',
   },
 ];

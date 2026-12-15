@@ -8,6 +8,7 @@ import { publicMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/structured-data";
 import { cache } from "react";
 import Image from "next/image";
+import { arrange, orderedIds, orderPage } from "@/lib/catalog/category-order";
 import { categoryIntro, categoryPath, categoryScope, publishedCategories } from "@/lib/catalog/category-pages";
 import { publicPhoto } from "@/lib/catalog/product-media";
 import { getProtectedMediaSnapshot } from "@/lib/security/protectedMedia";
@@ -45,7 +46,7 @@ const readCatalog = cache(async (locale: SiteLocale, query: string) => {
     where: { slug: { exists: true } },
     pagination: false,
     depth: 0,
-    select: { title: true, slug: true, parent: true, catalogHeading: true, description: true, showCatalogImage: true },
+    select: { title: true, slug: true, parent: true, catalogHeading: true, description: true, manualProductOrder: true, showCatalogImage: true },
   }), payload.find({
     collection: "products", locale, fallbackLocale: false, depth: 0, pagination: false,
     where: { _status: { equals: "published" }, slug: { exists: true } },
@@ -160,37 +161,34 @@ export default async function ProductsPage({ searchParams }: Props) {
     slug: { exists: true },
   };
 
+  const scope = categoryIds.length ? index.filter(product =>
+    product.category?.some(id => categoryIds.includes(typeof id === "number" ? id : id.id))
+  ) : index;
+  const results = query ? searchProducts(scope, query) : scope;
   let exact = false;
   if (query) {
-    const scope = categoryIds.length ? index.filter(product =>
-      product.category?.some(id => categoryIds.includes(typeof id === "number" ? id : id.id))
-    ) : index;
-    const results = searchProducts(scope, query);
     const first = results[0];
     exact = Boolean(first && exactProductCode(first, query));
     whereClause.id = results.length ? { in: results.map(item => item.id) } : { equals: -1 };
   }
 
-  if (categoryIds.length > 0) {
+  const categoryPage = activeCategory ? orderPage(
+    orderedIds(results.map(row => row.id), activeCategory.manualProductOrder),
+    currentPage, pageSize
+  ) : null;
+  if (categoryPage) {
     whereClause.category = { in: categoryIds };
+    whereClause.id = { in: categoryPage.ids.length ? categoryPage.ids : [-1] };
   }
 
-  const {
-    docs: products,
-    totalPages,
-    totalDocs,
-    hasPrevPage,
-    hasNextPage,
-    prevPage,
-    nextPage,
-  } = await payload.find({
+  const listing = await payload.find({
     collection: "products",
     locale,
     fallbackLocale: false,
     where: whereClause,
     sort: ["_order", "id"],
     limit: pageSize,
-    page: currentPage,
+    page: categoryPage ? 1 : currentPage,
     depth: 1,
     select: {
       title: true,
@@ -204,6 +202,8 @@ export default async function ProductsPage({ searchParams }: Props) {
     },
   });
 
+  const { totalPages, totalDocs, hasPrevPage, hasNextPage, prevPage, nextPage } = categoryPage?.info ?? listing;
+  const products = categoryPage ? arrange(listing.docs, categoryPage.ids) : listing.docs;
   if (currentPage > Math.max(1, totalPages)) notFound();
 
   const buildCatalogUrl = (urlParams: URLSearchParams) => {
