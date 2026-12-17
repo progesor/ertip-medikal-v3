@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useRowLabel } from "@payloadcms/ui";
+import { galleryRowLabel } from "@/lib/admin/galleryRowLabel";
 
 type RowData = Record<string, any>;
 
@@ -21,12 +22,7 @@ export function SpecRowLabel() {
 
 export function GalleryRowLabel() {
   const { data, rowNumber } = useAdminRow();
-  const imageName =
-    typeof data?.image === "object"
-      ? data.image.alt || data.image.filename
-      : undefined;
-
-  return <span>{imageName || `Galeri görseli ${(rowNumber ?? 0) + 1}`}</span>;
+  return <span>{galleryRowLabel(data?.image, rowNumber)}</span>;
 }
 
 export function AttributeRowLabel() {
